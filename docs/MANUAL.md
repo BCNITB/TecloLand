@@ -1,0 +1,67 @@
+# Manual para docentes y familias
+
+## Qué hace falta
+
+Un ordenador o Chromebook con teclado español de España y un navegador actualizado. Para la voz, altavoz o auriculares
+y una voz en español instalada en el dispositivo; sin ella, los mensajes salen escritos. Está probada con Edge;
+falta probarla en Chromebook, Safari, Firefox e iPad. En Mac no se admiten los símbolos de la tecla Opción (@, €).
+
+## Primer día
+
+1. Abrir la app con conexión. Después funciona sin ella; el navegador también puede ofrecer instalarla.
+2. En **Ajustes**, «Probar la voz» y «Probar el teclado». Si no hay voz, instalar una en español en el sistema
+   y volver a abrir el navegador.
+3. En **Perfil**, crear uno por niño o niña: un apodo (sin apellidos, o vacío) y un dibujo, que será su guía.
+4. En **Inicio**, «Empezar». La primera pulsación activa la voz.
+
+## Cómo se juega
+
+- La app dice la tecla, la resalta en el teclado de la pantalla e indica el dedo. Los índices descansan en F y J.
+- **Espacio** (si no es lo que se pide) o **F2** repiten la voz. **Escape** sale de la zona de escritura.
+- Un error no quita nada: se vuelve a pedir la tecla. Terminar una lección abre la siguiente, sin nota mínima.
+- Hay 30 lecciones en 7 etapas: fila del centro, de arriba, de abajo, números, mayúsculas y tildes, palabras y frases.
+- Los 4 juegos practican la lección elegida. Dan estrellas, pero no completan lecciones.
+  Palabras mágicas necesita una lección con palabras (desde la 4).
+
+## Estrellas y progreso
+
+Terminar da 1 estrella; con un 80 % de precisión, 2; con un 95 %, 3. La velocidad no cuenta.
+Las estrellas abren 12 pegatinas. En **Perfil** se ven las lecciones, la precisión y las teclas por practicar.
+
+## Consejos
+
+- Sesiones cortas y frecuentes, sin prisa y sin comparar: cada perfil avanza por su cuenta.
+- Primero la postura y el dedo correcto; la velocidad llega sola.
+- En clase, auriculares. En un equipo compartido, mirar «Ahora juega» en Inicio antes de empezar.
+- Para trabajar vocabulario propio, [crear una lección con un archivo .txt](GUIA-LECCIONES.md). Hay que añadirla en cada equipo.
+
+## Ajustes según la necesidad
+
+| Necesidad | Ajuste |
+| --- | --- |
+| Baja visión | Alto contraste y letra hasta el doble |
+| Dislexia | Letra OpenDyslexic; voz más lenta |
+| Lector de pantalla | «Uso un lector de pantalla»: la app no habla a la vez |
+| Sensibilidad al movimiento | Poco movimiento |
+| Sensibilidad al sonido | Apagar los sonidos o la voz (queda el texto), o bajar el volumen de la voz |
+| Más tiempo | «Jugar sin límite de tiempo», activado desde el principio |
+
+Los ajustes valen para todo el navegador, no por perfil. La app se maneja entera con el teclado.
+Todavía no se ha probado con personas que usan lector de pantalla: ver el [informe](INFORME-WCAG.md).
+
+## Datos y copias
+
+Todo se guarda solo en ese navegador: otro equipo u otro navegador empieza de cero. Perfil → «Para personas adultas»
+permite descargar una copia o borrar. **La copia todavía no se puede volver a cargar.** Más en [Privacidad](PRIVACIDAD.md).
+
+## Si algo no va
+
+| Problema | Qué hacer |
+| --- | --- |
+| No habla | Pulsar una tecla o botón; ver el volumen y «Voz que te guía»; instalar una voz local en español |
+| Salen otras letras | Poner el teclado del sistema en «Español (España)»; mirar Bloq Mayús |
+| Las teclas no responden | Volver a la zona de escritura: pulsarla con el ratón o llegar con Tab |
+| No se ve el juego | Se puede jugar igual con el texto y el teclado |
+| Avisa de que no puede guardar | Salir del modo privado o permitir los datos del sitio |
+| No aparece la versión nueva | Abrirla con conexión, cerrar todas sus ventanas y abrirla otra vez |
+| Ha desaparecido el progreso | Mirar que sea el mismo navegador y perfil; si se borraron sus datos, no se puede recuperar |

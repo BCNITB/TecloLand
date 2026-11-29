@@ -14,6 +14,16 @@ Opcionales: lo que no tenga audio lo dice la voz del dispositivo. Los textos sal
 4. `npm run audio -- manifest` (regenera `manifest.json`) y `npm run audio -- check`.
 5. Escucharlos todos en Ajustes → «Escuchar todas las teclas».
 
+## Sustituir una voz
+
+- **Un audio:** poner el nuevo con el mismo nombre (si cambia de mp3 a m4a, borrar el viejo) y repetir el paso 4.
+- **Toda la voz:** borrar los audios de `public/audio/es/`, seguir los pasos y cambiar `LICENSE.txt`.
+- **Volver a la voz del dispositivo:** borrar el audio y repetir el paso 4.
+- **Cambiar lo que dice:** editar el texto en `es.json` y volver a grabar; el nombre del archivo no cambia.
+- **Voz del dispositivo:** se usa la primera local en español, mejor `es-ES`. Se cambia en el sistema, no en la app.
+
+Después, `npm run build` y publicar. Todos los audios se descargan para usarlos sin conexión: vigilar el peso total.
+
 ## Criterios
 
 - Español de España, voz clara y amable, sin prisa; menos de 2 s por tecla y de 100 KB por archivo.
