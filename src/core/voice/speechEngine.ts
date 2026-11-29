@@ -52,11 +52,11 @@ export function createSpeechEngine(deps: SpeechDeps | null): SpeechEngine {
       Object.assign(utterance, { voice, lang: voice.lang, volume: 0 });
       deps.synth.speak(utterance);
     },
-    async speak({ text }, { rate, volume }, signal) {
+    async speak({ text, spoken = text }, { rate, volume }, signal) {
       const voice = await findVoice();
       if (!deps || !voice || signal.aborted) return false;
       const { synth } = deps;
-      const utterance = deps.createUtterance(text);
+      const utterance = deps.createUtterance(spoken);
       Object.assign(utterance, { voice, lang: voice.lang, rate, volume });
 
       return new Promise<boolean>((resolve) => {
@@ -79,7 +79,7 @@ export function createSpeechEngine(deps: SpeechDeps | null): SpeechEngine {
         signal.addEventListener('abort', cancel);
         utterance.onstart = () => {
           clearTimeout(timer);
-          timer = setTimeout(giveUpWaiting, 5000 + (text.length * 200) / rate);
+          timer = setTimeout(giveUpWaiting, 5000 + (spoken.length * 200) / rate);
         };
         utterance.onend = () => finish(true);
         utterance.onerror = () => finish(false);

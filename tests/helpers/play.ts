@@ -2,6 +2,11 @@ import { expect, type Page } from '@playwright/test';
 import es from '../../src/i18n/es.json' with { type: 'json' };
 import { LESSONS } from './lessons';
 
+/** «5 de 20», como lo dice el juego. */
+export function of(done: number, total: number): string {
+  return es['lesson.count'].replace('{done}', String(done)).replace('{total}', String(total));
+}
+
 /** Teclas de una lección, en orden. Todas son de un carácter. */
 export function keysOf(lessonId: string): string[] {
   const lesson = LESSONS.find(({ id }) => id === lessonId);

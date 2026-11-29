@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import lesson from '../../src/data/lessons/home-01-fj.json' with { type: 'json' };
 import type { SettingsPatch } from '../../src/core/settings/model';
 import es from '../../src/i18n/es.json' with { type: 'json' };
+import { of } from '../helpers/play';
 
 const KEYS = lesson.exercises.flatMap(({ items, repeat }) =>
   Array.from({ length: repeat }, () => items).flat(),
@@ -10,7 +11,7 @@ const KEYS = lesson.exercises.flatMap(({ items, repeat }) =>
 async function start(page: Page, settings: SettingsPatch = {}) {
   await page.addInitScript(
     (value) => localStorage.setItem('tecloland.settings', value),
-    JSON.stringify({ screenReaderMode: true, ...settings }),
+    JSON.stringify({ locale: 'es', screenReaderMode: true, ...settings }),
   );
   await page.goto('/#/games');
   await page.getByRole('link', { name: es['games.play'] }).first().focus();
@@ -40,7 +41,7 @@ test('Globos se juega de principio a fin solo con teclado y sin salir a internet
     await page.keyboard.press(key);
     if (index === 4) {
       await expect(page.getByTestId('game-status')).toHaveText(
-        `${es['game.balloons.count']} 5 ${es['lesson.of']} ${KEYS.length}`,
+        `${es['game.balloons.count']} ${of(5, KEYS.length)}`,
       );
     }
   }
@@ -65,7 +66,7 @@ test('un error no avanza ni quita globos', async ({ page }) => {
   await page.keyboard.press('g');
   await expect(page.getByTestId('lesson-feedback')).toHaveText(es['voice.feedback.miss-1']);
   await expect(page.getByTestId('game-count')).toHaveText(
-    `${es['game.balloons.count']} 0 ${es['lesson.of']} ${KEYS.length}`,
+    `${es['game.balloons.count']} ${of(0, KEYS.length)}`,
   );
 });
 

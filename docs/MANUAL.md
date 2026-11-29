@@ -46,7 +46,7 @@ Las estrellas abren 12 pegatinas. En **Perfil** se ven las lecciones, la precisi
 | Sensibilidad al sonido | Apagar los sonidos o la voz (queda el texto), o bajar el volumen de la voz |
 | Más tiempo | «Jugar sin límite de tiempo», activado desde el principio |
 
-Los ajustes valen para todo el navegador, no por perfil. La app se maneja entera con el teclado.
+Cada perfil tiene sus propios ajustes e idioma; el idioma se elige en Inicio (antes de crear un perfil), al crear o cambiar el perfil y en Ajustes. La app se maneja entera con el teclado.
 Todavía no se ha probado con personas que usan lector de pantalla: ver el [informe](INFORME-WCAG.md).
 
 ## Datos y copias

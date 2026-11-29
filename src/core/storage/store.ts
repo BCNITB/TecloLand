@@ -1,3 +1,4 @@
+import type { Locale } from '../../i18n/locale';
 import type { Unsubscribe } from '../input/types';
 import type { ProgressMap, SessionResult } from '../lessons';
 import type { RewardGain } from '../rewards/rewards';
@@ -10,7 +11,10 @@ import {
   type Profile,
   type ProfileLook,
 } from './model';
-import type { ProfileRepository } from './repository';
+import type { Settings } from '../settings/model';
+import { createSettingsStore, type SettingsStore } from '../settings/store';
+import { createProfileSettings } from './profileSettings';
+import type { ProfileRepository, StoredProfiles } from './repository';
 
 export interface ProfilesState {
   readonly profiles: readonly Profile[];
@@ -22,9 +26,10 @@ export interface ProfilesState {
 export interface ProfileStore {
   init(): Promise<void>;
   get(): ProfilesState;
+  /** Del perfil activo y en su idioma. */
   progress(): ProgressMap;
   /** El perfil nuevo pasa a ser el activo. */
-  create(look: ProfileLook): Profile;
+  create(look: ProfileLook, locale?: Locale): Profile;
   edit(id: string, look: ProfileLook): void;
   select(id: string): void;
   /** Sin perfil, crea uno sin nombre: nadie pierde lo que ha hecho. */
@@ -43,18 +48,21 @@ interface Options {
   now?: () => Date;
   /** Se llama tras cada cambio guardado. */
   onsaved?: () => void;
+  /** Ajustes en uso: siguen al perfil activo. */
+  settings?: SettingsStore;
 }
 
 const byAge = (a: Profile, b: Profile) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id);
 
 export function createProfileStore(repository: ProfileRepository, options: Options = {}): ProfileStore {
-  const { now = () => new Date(), onsaved } = options;
+  const { now = () => new Date(), onsaved, settings = createSettingsStore(null) } = options;
   const listeners = new Set<(state: ProfilesState) => void>();
   let profiles: readonly Profile[] = [];
   let activeId: string | null = null;
   let persistent = true;
   let pendingWrites = 0;
   let queue: Promise<unknown> = Promise.resolve();
+  const own = createProfileSettings(settings, (...own) => void write(() => repository.saveSettings(...own)));
 
   function state(): ProfilesState {
     // Sin elegir (o borrado), el más antiguo.
@@ -62,8 +70,10 @@ export function createProfileStore(repository: ProfileRepository, options: Optio
     return { profiles, active, persistent };
   }
 
+  /** Primero los ajustes: las pantallas se pintan ya con ellos. */
   function notify() {
     const current = state();
+    own.activate(current.active?.id ?? null);
     for (const fn of listeners) fn(current);
   }
 
@@ -93,9 +103,14 @@ export function createProfileStore(repository: ProfileRepository, options: Optio
     });
   }
 
-  function put(profile: Profile) {
+  function put(profile: Profile, initial?: Settings) {
     profiles = [...profiles.filter(({ id }) => id !== profile.id), profile].sort(byAge);
-    void write(() => repository.save(profile));
+    void write(() => repository.save(profile, initial));
+  }
+
+  function read(stored: StoredProfiles, fresh: readonly Profile[] = []) {
+    profiles = [...stored.profiles, ...fresh].sort(byAge);
+    own.read(stored);
   }
 
   function activate(id: string) {
@@ -103,9 +118,9 @@ export function createProfileStore(repository: ProfileRepository, options: Optio
     void write(() => repository.setActive(id));
   }
 
-  function create(look: ProfileLook): Profile {
+  function create(look: ProfileLook, locale = settings.get().locale): Profile {
     const profile = newProfile(look, now());
-    put(profile);
+    put(profile, own.create(profile.id, locale));
     activate(profile.id);
     notify();
     return profile;
@@ -124,13 +139,13 @@ export function createProfileStore(repository: ProfileRepository, options: Optio
         const stored = await repository.load();
         // Si tardó, puede haber ya algo nuevo en memoria: no se pierde.
         const fresh = profiles.filter(({ id }) => !stored.profiles.some((profile) => profile.id === id));
-        profiles = [...stored.profiles, ...fresh].sort(byAge);
+        read(stored, fresh);
         activeId ??= stored.activeId;
         notify();
       });
     },
     get: state,
-    progress: () => state().active?.progress ?? {},
+    progress: () => state().active?.progress[settings.get().locale] ?? {},
     create,
     edit(id, look) {
       const profile = profiles.find((item) => item.id === id);
@@ -145,7 +160,7 @@ export function createProfileStore(repository: ProfileRepository, options: Optio
     },
     record(result, source) {
       const before = state().active ?? create({ alias: '', avatarId: AVATARS[0] });
-      const { profile, gain } = applyPlay(before, result, source, now());
+      const { profile, gain } = applyPlay(before, result, source, now(), settings.get().locale);
       put(profile);
       notify();
       return gain;
@@ -165,12 +180,14 @@ export function createProfileStore(repository: ProfileRepository, options: Optio
         const stored = await repository.load();
         // Con algo por guardar, lo de la memoria es más nuevo.
         if (pendingWrites > 0) return;
-        profiles = [...stored.profiles].sort(byAge);
+        read(stored);
         notify(); // cada pestaña conserva a quién ha elegido
       });
     },
-    exportJson: () =>
-      JSON.stringify({ app: 'TecloLand', exportedAt: now().toISOString(), profiles }, null, 2),
+    exportJson: () => {
+      const all = profiles.map((profile) => ({ ...profile, settings: own.of(profile.id) }));
+      return JSON.stringify({ app: 'TecloLand', exportedAt: now().toISOString(), profiles: all }, null, 2);
+    },
     subscribe(fn) {
       listeners.add(fn);
       return () => {

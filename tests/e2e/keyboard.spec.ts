@@ -77,7 +77,7 @@ test('se completa la vuelta con Ñ, tildes, Mayús y Alt Gr, señalando tecla y 
 
 test('un error no avanza ni castiga; Espacio y F2 repiten', async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.setItem('tecloland.settings', JSON.stringify({ screenReaderMode: true }));
+    localStorage.setItem('tecloland.settings', JSON.stringify({ locale: 'es', screenReaderMode: true }));
   });
   await begin(page);
   const caption = page.getByTestId('voice-caption');

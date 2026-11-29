@@ -33,7 +33,9 @@
   let hits = $state(0);
   let announcement = $state('');
 
-  const count = $derived(`${t(`game.${game}.count`)} ${hits} ${t('lesson.of')} ${session.total}`);
+  const count = $derived(
+    `${t(`game.${game}.count`)} ${t('lesson.count', { done: hits, total: session.total })}`,
+  );
 
   // Se vuelve a dibujar si cambian el tema o el movimiento; la sesión sigue donde estaba.
   $effect(() => {

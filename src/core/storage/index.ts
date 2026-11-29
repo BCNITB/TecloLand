@@ -1,3 +1,4 @@
+import { settings } from '../settings';
 import { createIdbRepository, DB_NAME } from './repository';
 import { createProfileStore } from './store';
 
@@ -9,7 +10,7 @@ const channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastCh
 
 export const profiles = createProfileStore(
   createIdbRepository(() => window.indexedDB),
-  { onsaved: () => channel?.postMessage('saved') },
+  { settings, onsaved: () => channel?.postMessage('saved') },
 );
 
 // Otra pestaña ha guardado. Si aquí no se puede guardar, lo de la memoria no se pisa.

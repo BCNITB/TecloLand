@@ -1,5 +1,6 @@
 import type { KeyStat, LessonProgress, ProgressMap, SessionResult } from '../lessons';
 import { applyResult } from '../lessons/progress';
+import { LOCALES, type Locale } from '../../i18n/locale';
 import {
   addRewards,
   COLLECTIBLES,
@@ -18,13 +19,14 @@ export type AvatarId = (typeof AVATARS)[number];
 export const MAX_ALIAS = 20;
 
 export interface Profile {
-  readonly schemaVersion: 1;
+  readonly schemaVersion: 2;
   readonly id: string;
   /** Vacío: se muestra el nombre del dibujo. */
   readonly alias: string;
   readonly avatarId: AvatarId;
   readonly createdAt: string;
-  readonly progress: ProgressMap;
+  /** Separado por idioma; las teclas y los premios son comunes. */
+  readonly progress: Readonly<Partial<Record<Locale, ProgressMap>>>;
   readonly keyStats: Readonly<Record<string, KeyStat>>;
   readonly rewards: Rewards;
 }
@@ -38,7 +40,7 @@ export function cleanAlias(alias: string): string {
 
 export function newProfile(look: ProfileLook, now: Date): Profile {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     // `crypto.randomUUID` no existe sin HTTPS (p. ej. en la red del colegio).
     id: `${now.getTime().toString(36)}-${Math.random().toString(36).slice(2, 10)}`,
     alias: cleanAlias(look.alias),
@@ -71,10 +73,16 @@ export function applyPlay(
   result: SessionResult,
   source: PlaySource,
   now: Date,
+  locale: Locale,
 ): { profile: Profile; gain: RewardGain } {
   const { rewards, gain } = addRewards(profile.rewards, computeRewards(result));
   const progress =
-    source === 'lesson' ? applyResult(profile.progress, result, now.toISOString()) : profile.progress;
+    source === 'lesson'
+      ? {
+          ...profile.progress,
+          [locale]: applyResult(profile.progress[locale] ?? {}, result, now.toISOString()),
+        }
+      : profile.progress;
   const keyStats = addKeyStats(profile.keyStats, result.keys);
   return { profile: { ...profile, progress, keyStats, rewards }, gain };
 }
@@ -107,19 +115,31 @@ function parseLessonProgress(raw: Json): LessonProgress {
   };
 }
 
-/** Lo dañado vuelve a su valor inicial; `null` si no es un perfil de esta versión. */
+/** La versión 1 no separaba el progreso: era todo en castellano. */
+function parseProgress(raw: Json): Profile['progress'] {
+  const progress: Json = raw.schemaVersion === 1 ? { es: raw.progress } : object(raw.progress);
+  return Object.fromEntries(
+    LOCALES.filter((locale) => Object.hasOwn(progress, locale)).map((locale) => [
+      locale,
+      mapValues(progress[locale], parseLessonProgress),
+    ]),
+  );
+}
+
+/** Lo dañado vuelve a su valor inicial; `null` si no es un perfil que se entienda. */
 export function parseProfile(value: unknown): Profile | null {
   const raw = object(value);
-  if (raw.schemaVersion !== 1 || typeof raw.id !== 'string' || raw.id === '') return null;
+  if (raw.schemaVersion !== 1 && raw.schemaVersion !== 2) return null;
+  if (typeof raw.id !== 'string' || raw.id === '') return null;
   const rewards = object(raw.rewards);
   const owned: unknown[] = Array.isArray(rewards.collectibles) ? rewards.collectibles : [];
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     id: raw.id,
     alias: cleanAlias(text(raw.alias)),
     avatarId: AVATARS.find((id) => id === raw.avatarId) ?? AVATARS[0],
     createdAt: text(raw.createdAt),
-    progress: mapValues(raw.progress, parseLessonProgress),
+    progress: parseProgress(raw),
     keyStats: mapValues(raw.keyStats, ({ hits, misses, totalMs }) => ({
       hits: amount(hits),
       misses: amount(misses),

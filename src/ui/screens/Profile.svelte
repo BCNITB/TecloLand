@@ -1,8 +1,9 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
   import { routeHref } from '../../core/router/router';
+  import { settings } from '../../core/settings';
   import { AVATARS, profiles, type ProfileLook } from '../../core/storage';
-  import { t, type MessageKey } from '../../i18n';
+  import { t, type Locale, type MessageKey } from '../../i18n';
   import Mascot from '../art/Mascot.svelte';
   import Button from '../components/Button.svelte';
   import Card from '../components/Card.svelte';
@@ -46,12 +47,13 @@
     (all?.[index] ?? all?.[0])?.focus();
   }
 
-  function save(look: ProfileLook) {
+  function save(look: ProfileLook, locale: Locale) {
     if (form === 'edit' && active) {
       profiles.edit(active.id, look);
+      settings.set({ locale });
       announce('profile.saved');
     } else {
-      profiles.create(look);
+      profiles.create(look, locale);
       announce('profile.created');
     }
     void close();

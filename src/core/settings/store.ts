@@ -8,6 +8,9 @@ type Listener = (settings: Readonly<Settings>) => void;
 export interface SettingsStore {
   get(): Readonly<Settings>;
   set(patch: SettingsPatch): void;
+  /** Los de otro perfil, tal cual. */
+  replace(next: Settings): void;
+  /** Valores iniciales, salvo el idioma: cambiarlo de golpe desorienta. */
   reset(): void;
   /** Falso si el navegador no deja guardar: los ajustes duran solo esta visita. */
   isPersistent(): boolean;
@@ -50,7 +53,8 @@ export function createSettingsStore(storage: SettingsStorage | null): SettingsSt
   return {
     get: () => current,
     set: (patch) => update(parseSettings({ ...current, ...patch })),
-    reset: () => update({ ...DEFAULT_SETTINGS }),
+    replace: update,
+    reset: () => update({ ...DEFAULT_SETTINGS, locale: current.locale }),
     isPersistent: () => persistent,
     subscribe(fn) {
       listeners.add(fn);

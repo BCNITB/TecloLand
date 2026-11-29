@@ -13,9 +13,12 @@ const VARIANTS: Record<string, SettingsPatch> = {
 };
 
 async function open(page: Page, route: Route, settings: SettingsPatch) {
-  await page.addInitScript((value) => {
-    localStorage.setItem('tecloland.settings', value);
-  }, JSON.stringify(settings));
+  await page.addInitScript(
+    (value) => {
+      localStorage.setItem('tecloland.settings', value);
+    },
+    JSON.stringify({ locale: 'es', ...settings }),
+  );
   await page.goto(`/${routeHref(route)}`);
   await expect(page.locator('main h1')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
@@ -163,3 +166,18 @@ test('los controles de ajustes miden al menos 44 px', async ({ page }) => {
     expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(44);
   }
 });
+
+for (const locale of ['gl', 'ca', 'eu'] as const) {
+  for (const [name, settings] of Object.entries(VARIANTS)) {
+    test(`idioma ${locale} (${name})`, async ({ page }) => {
+      const own: SettingsPatch = { ...settings, locale };
+      for (const route of ['home', 'settings', 'profile'] as const) {
+        await open(page, route, own);
+        await expect(page.locator('html')).toHaveAttribute('lang', locale);
+        if (route === 'profile') await page.locator('main button').first().click(); // perfil nuevo
+        await expect(page.getByRole('radio', { name: 'Euskara' })).toBeVisible();
+        await expectNoViolations(page, own);
+      }
+    });
+  }
+}

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { tick } from 'svelte';
-  import { t } from '../../i18n';
+  import { getLocale, t } from '../../i18n';
   import Button from '../components/Button.svelte';
   import Dialog from '../components/Dialog.svelte';
   import TextField from '../components/TextField.svelte';
@@ -26,7 +26,7 @@
 
   // Escribir la palabra evita borrados sin querer.
   async function confirm() {
-    mismatch = typed.trim().toLocaleUpperCase('es') !== t('adults.delete.word');
+    mismatch = typed.trim().toLocaleUpperCase(getLocale()) !== t('adults.delete.word');
     if (!mismatch) return onconfirm();
     await tick(); // el error ya está enlazado al campo cuando llega el foco
     field?.focus();

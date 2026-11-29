@@ -1,4 +1,4 @@
-import { t } from '../../i18n';
+import { t, tIn, VOICE_LOCALE } from '../../i18n';
 import type { ClipId, VoiceKey, VoiceMessage } from './types';
 
 type ClipName<K> = K extends `keys.${infer N}` ? N : never;
@@ -42,7 +42,11 @@ const KEY_CLIPS = new Map<string, KeyClip>(Object.entries(NAMED));
 for (const key of 'abcdefghijklmnopqrstuvwxyz0123456789') KEY_CLIPS.set(key, key as KeyClip);
 
 export function clipMessage(...clips: ClipId[]): VoiceMessage {
-  return { text: clips.map((id) => t(`voice.${id}`)).join(' '), clips };
+  return {
+    text: clips.map((id) => t(`voice.${id}`)).join(' '),
+    spoken: clips.map((id) => tIn(VOICE_LOCALE, `voice.${id}`)).join(' '),
+    clips,
+  };
 }
 
 /** Mensaje de una clave `voice.*`; «repetir» vuelve a decir la tecla, no esto. */

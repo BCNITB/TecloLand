@@ -1,12 +1,14 @@
 <script lang="ts">
   import { routeHref } from '../../core/router/router';
+  import { settings } from '../../core/settings';
   import { profiles } from '../../core/storage';
   import { spokenMessage, voice } from '../../core/voice';
-  import { t } from '../../i18n';
+  import { getLocale, t } from '../../i18n';
   import SpeechBubble from '../art/SpeechBubble.svelte';
   import Button from '../components/Button.svelte';
   import ScreenLayout from '../components/ScreenLayout.svelte';
   import { displayName, guideId } from '../profile/labels';
+  import LocaleField from '../profile/LocaleField.svelte';
 
   const active = profiles.get().active;
 
@@ -33,6 +35,9 @@
       <Button variant="secondary" onclick={listen}>{t('home.listen')}</Button>
     {/if}
   </div>
+  {#if !active}
+    <LocaleField value={getLocale()} onchange={(locale) => settings.set({ locale })} />
+  {/if}
 </ScreenLayout>
 
 <style>

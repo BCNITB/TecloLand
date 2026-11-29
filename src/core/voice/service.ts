@@ -62,21 +62,21 @@ export function createVoiceService({ engines, isMuted, prosody }: Deps): VoiceSe
   }
 
   async function play({ message, controller: { signal } }: Job): Promise<boolean> {
-    const { text } = message;
+    const { text, lang } = message;
     for (const engine of engines) {
       if (isMuted() || !unlocked) break;
       try {
         const able = await engine.canSpeak(message);
         if (signal.aborted) return false;
         if (!able) continue;
-        emit({ id: nextId++, text, channel: engine.channel });
+        emit({ id: nextId++, text, lang, channel: engine.channel });
         if (await engine.speak(message, prosody(), signal)) return !signal.aborted;
       } catch {
         // Un motor roto nunca bloquea la cola: se prueba el siguiente.
       }
       if (signal.aborted) return false;
     }
-    emit({ id: nextId++, text, channel: 'text' });
+    emit({ id: nextId++, text, lang, channel: 'text' });
     await wait(readingTime(text), signal);
     return !signal.aborted;
   }

@@ -7,7 +7,7 @@ const FIXTURE = 'tests/fixtures/animales.txt';
 
 async function readerMode(page: Page) {
   await page.addInitScript(() => {
-    localStorage.setItem('tecloland.settings', JSON.stringify({ screenReaderMode: true }));
+    localStorage.setItem('tecloland.settings', JSON.stringify({ locale: 'es', screenReaderMode: true }));
   });
 }
 

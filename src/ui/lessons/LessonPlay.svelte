@@ -10,7 +10,7 @@
   } from '../../core/lessons';
   import { routeHref } from '../../core/router/router';
   import { feedbackMessage, keyMessage, spokenMessage, voice } from '../../core/voice';
-  import { t } from '../../i18n';
+  import { t, VOICE_LOCALE } from '../../i18n';
   import Mascot, { type Mood } from '../art/Mascot.svelte';
   import Button from '../components/Button.svelte';
   import Card from '../components/Card.svelte';
@@ -49,6 +49,9 @@
   // svelte-ignore state_referenced_locally
   const session = createSession(lesson);
 
+  // Las de la ruta están en castellano; de las añadidas no se sabe.
+  const lang = $derived(lesson.stage === 'custom' ? undefined : VOICE_LOCALE);
+
   let zone = $state<KeyZone>();
   let controls: HTMLElement;
   let started = $state(false);
@@ -70,7 +73,7 @@
     if (!target) return;
     // Antes de deletrear, la palabra entera.
     const word = target.kind !== 'key' && target.position === 0;
-    if (word) void voice.say({ text: target.item, repeatable: false }, priority);
+    if (word) void voice.say({ text: target.item, lang, repeatable: false }, priority);
     const message = keyMessage(target.key);
     if (message) void voice.say(message, word ? 'normal' : priority);
   }
@@ -161,7 +164,7 @@
 
 {#if started && target}
   <Card title={zoneLabel}>
-    <p>{`${t('lesson.exercise')} ${target.exercise + 1} ${t('lesson.of')} ${lesson.exercises.length}`}</p>
+    <p>{t('lesson.exercise', { number: target.exercise + 1, total: lesson.exercises.length })}</p>
     <progress max={session.total} value={target.index} aria-label={t('lesson.progress')}></progress>
     <KeyZone
       bind:this={zone}
@@ -172,7 +175,7 @@
       onactive={(value) => (active = value)}
     >
       {@render stage?.({ session, active, announce })}
-      <TargetText {target} />
+      <TargetText {target} {lang} />
       <!-- Se oye por la voz; aquí solo se ve. -->
       <div class="guide" aria-hidden="true">
         <Mascot id={guideId()} {mood} size="4rem" />

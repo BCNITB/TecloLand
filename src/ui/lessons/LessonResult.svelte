@@ -7,7 +7,7 @@
   import { sound } from '../../core/sound';
   import { profiles } from '../../core/storage';
   import { clipMessage, voice } from '../../core/voice';
-  import { t } from '../../i18n';
+  import { t, tn } from '../../i18n';
   import Confetti from '../art/Confetti.svelte';
   import SpeechBubble from '../art/SpeechBubble.svelte';
   import Button from '../components/Button.svelte';
@@ -57,12 +57,12 @@
   </div>
   <div>
     <dt>{t('lesson.accuracy')}</dt>
-    <dd data-testid="result-accuracy">{Math.round(result.accuracy * 100)} %</dd>
+    <dd data-testid="result-accuracy">{t('common.percent', { value: Math.round(result.accuracy * 100) })}</dd>
   </div>
   {#if result.cpm > 0}
     <div>
       <dt>{t('lesson.pace')}</dt>
-      <dd>{result.cpm} {t('lesson.perMinute')}</dd>
+      <dd>{tn('lesson.perMinute', result.cpm)}</dd>
     </div>
   {/if}
 </dl>

@@ -3,7 +3,8 @@
 
   interface Props {
     legend: string;
-    options: readonly { value: T; label: string }[];
+    /** `lang`, si el texto no está en el idioma de la interfaz. */
+    options: readonly { value: T; label: string; lang?: string }[];
     value: T;
     onchange: (value: T) => void;
     /** Dibujo de cada opción; su texto va siempre al lado. */
@@ -17,7 +18,7 @@
   <legend>{legend}</legend>
   <div class="options">
     {#each options as option (option.value)}
-      <label>
+      <label lang={option.lang}>
         <input
           type="radio"
           {name}

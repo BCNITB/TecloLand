@@ -1,14 +1,14 @@
 <script lang="ts">
   import { allLessons, LESSONS, lessonTitle } from '../../core/lessons';
   import { summarizeKeys, type Profile } from '../../core/storage';
-  import { t } from '../../i18n';
+  import { getLocale, t, tn } from '../../i18n';
   import Card from '../components/Card.svelte';
 
   let { profile }: { profile: Profile } = $props();
 
   const done = $derived(
     allLessons().flatMap((lesson) => {
-      const best = profile.progress[lesson.id];
+      const best = profile.progress[getLocale()]?.[lesson.id];
       return best?.completed ? [{ lesson, best }] : [];
     }),
   );
@@ -27,8 +27,8 @@
     {#each done as { lesson, best } (lesson.id)}
       <li>
         <strong>{lessonTitle(lesson)}</strong>
-        <p>{t('profile.best')} {Math.round(best.bestAccuracy * 100)} %</p>
-        {#if best.bestCpm > 0}<p>{t('lesson.pace')} {best.bestCpm} {t('lesson.perMinute')}</p>{/if}
+        <p>{t('profile.best')} {t('common.percent', { value: Math.round(best.bestAccuracy * 100) })}</p>
+        {#if best.bestCpm > 0}<p>{t('lesson.pace')} {tn('lesson.perMinute', best.bestCpm)}</p>{/if}
         <p>{t('profile.attempts')} {best.attempts}</p>
       </li>
     {/each}

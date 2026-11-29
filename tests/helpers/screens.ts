@@ -29,9 +29,12 @@ export const VIEWS: typeof SCREENS = {
 };
 
 export async function useSettings(page: Page, settings: SettingsPatch) {
-  await page.addInitScript((value) => {
-    localStorage.setItem('tecloland.settings', value);
-  }, JSON.stringify(settings));
+  await page.addInitScript(
+    (value) => {
+      localStorage.setItem('tecloland.settings', value);
+    },
+    JSON.stringify({ locale: 'es', ...settings }),
+  );
 }
 
 /** Abre los plegables para comprobar también lo que esconden. */

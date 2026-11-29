@@ -11,6 +11,7 @@
   import RangeField from '../components/RangeField.svelte';
   import ScreenLayout from '../components/ScreenLayout.svelte';
   import Toggle from '../components/Toggle.svelte';
+  import LocaleField from '../profile/LocaleField.svelte';
 
   let current = $state.raw(settings.get());
   let persistent = $state(settings.isPersistent());
@@ -25,13 +26,18 @@
     }),
   );
 
-  const themes = SETTING_OPTIONS.theme.map((value) => ({ value, label: t(`settings.theme.${value}`) }));
-  const scales = SETTING_OPTIONS.textScale.map((value) => ({
-    value,
-    label: t(`settings.textScale.${value}`),
-  }));
-  const fonts = SETTING_OPTIONS.font.map((value) => ({ value, label: t(`settings.font.${value}`) }));
-  const motions = SETTING_OPTIONS.motion.map((value) => ({ value, label: t(`settings.motion.${value}`) }));
+  const themes = $derived(
+    SETTING_OPTIONS.theme.map((value) => ({ value, label: t(`settings.theme.${value}`) })),
+  );
+  const scales = $derived(
+    SETTING_OPTIONS.textScale.map((value) => ({ value, label: t(`settings.textScale.${value}`) })),
+  );
+  const fonts = $derived(
+    SETTING_OPTIONS.font.map((value) => ({ value, label: t(`settings.font.${value}`) })),
+  );
+  const motions = $derived(
+    SETTING_OPTIONS.motion.map((value) => ({ value, label: t(`settings.motion.${value}`) })),
+  );
 
   function reset() {
     settings.reset();
@@ -44,6 +50,10 @@
   <div role="status">
     {#if !persistent}<p>{t('settings.notSaved')}</p>{/if}
   </div>
+
+  <Card title={t('profile.locale')}>
+    <LocaleField value={current.locale} onchange={(locale) => settings.set({ locale })} />
+  </Card>
 
   <Card title={t('settings.look')}>
     <OptionGroup

@@ -3,7 +3,12 @@
   import { keyMessage } from '../../core/voice';
   import { t } from '../../i18n';
 
-  let { target }: { target: SessionTarget } = $props();
+  interface Props {
+    target: SessionTarget;
+    /** Idioma de las palabras. */
+    lang?: string;
+  }
+  let { target, lang }: Props = $props();
 
   const name = $derived(keyMessage(target.key)?.text ?? target.key);
   const symbol = $derived(target.key.trim().length === 1 ? target.key : name);
@@ -13,7 +18,7 @@
 </script>
 
 {#if target.kind !== 'key'}
-  <p class="item" data-testid="lesson-item">{before}<mark>{target.key}</mark>{after}</p>
+  <p class="item" {lang} data-testid="lesson-item">{before}<mark>{target.key}</mark>{after}</p>
 {/if}
 <p>
   {t('lesson.target')} <strong data-testid="lesson-target">{symbol}</strong>

@@ -1,48 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { SessionResult } from '../lessons';
 import { applyPlay, cleanAlias, MAX_ALIAS, newProfile, parseProfile, type Profile } from './model';
-import type { ProfileRepository } from './repository';
 import { summarizeKeys } from './stats';
-import { createProfileStore } from './store';
-
-const NOW = new Date('2026-01-02T03:04:05.000Z');
-
-function result(patch: Partial<SessionResult> = {}): SessionResult {
-  const keys = { f: { hits: 10, misses: 0, totalMs: 1000 } };
-  return { lessonId: 'home-01-fj', hits: 10, misses: 0, accuracy: 1, cpm: 60, keys, ...patch };
-}
-
-/** Guarda copias, como IndexedDB. */
-function memoryRepository() {
-  const saved = new Map<string, unknown>();
-  const meta = { activeId: null as string | null, failing: false };
-  const run = async (work: () => void) => {
-    await Promise.resolve();
-    if (meta.failing) throw new Error('sin sitio');
-    work();
-  };
-  const repository: ProfileRepository = {
-    async load() {
-      await run(() => undefined);
-      return {
-        profiles: [...saved.values()].map(parseProfile).filter((profile) => profile !== null),
-        activeId: meta.activeId,
-      };
-    },
-    save: (profile) => run(() => saved.set(profile.id, structuredClone(profile))),
-    setActive: (id) => run(() => (meta.activeId = id)),
-    remove: (id) => run(() => saved.delete(id)),
-    clear: () => run(() => saved.clear()),
-  };
-  return { repository, saved, meta };
-}
-
-async function open(memory = memoryRepository()) {
-  let time = NOW.getTime();
-  const store = createProfileStore(memory.repository, { now: () => new Date((time += 1000)) });
-  await store.init();
-  return { store, ...memory };
-}
+import { memoryRepository, NOW, open, result } from './testing';
 
 describe('modelo', () => {
   it('limpia el nombre', () => {
@@ -52,17 +11,17 @@ describe('modelo', () => {
 
   it('jugar suma estrellas y teclas, pero no completa la lección', () => {
     const start = newProfile({ alias: '', avatarId: 'cat' }, NOW);
-    const game = applyPlay(start, result(), 'game', NOW).profile;
+    const game = applyPlay(start, result(), 'game', NOW, 'es').profile;
     expect(game.progress).toEqual({});
     expect(game.rewards.stars).toBe(3);
-    const { profile } = applyPlay(game, result(), 'lesson', NOW);
-    expect(profile.progress['home-01-fj']?.completed).toBe(true);
+    const { profile } = applyPlay(game, result(), 'lesson', NOW, 'es');
+    expect(profile.progress.es?.['home-01-fj']?.completed).toBe(true);
     expect(profile.keyStats).toEqual({ f: { hits: 20, misses: 0, totalMs: 2000 } });
   });
 
   it('un perfil se lee igual que se guardó', () => {
     const start = newProfile({ alias: 'Lu', avatarId: 'fox' }, NOW);
-    const { profile } = applyPlay(start, result(), 'lesson', NOW);
+    const { profile } = applyPlay(start, result(), 'lesson', NOW, 'es');
     expect(parseProfile(JSON.parse(JSON.stringify(profile)))).toEqual(profile);
   });
 
@@ -79,9 +38,15 @@ describe('modelo', () => {
       progress: {},
       rewards: { stars: 0, collectibles: [] },
     });
-    expect(parseProfile({ schemaVersion: 2, id: 'x' })).toBeNull();
+    expect(parseProfile({ schemaVersion: 3, id: 'x' })).toBeNull();
     expect(parseProfile(null)).toBeNull();
   });
+});
+
+it('el progreso de la versión 1 pasa a castellano', () => {
+  const best = { completed: true, bestAccuracy: 1, bestCpm: 60, attempts: 2, lastPlayedAt: 'ayer' };
+  const old = { schemaVersion: 1, id: 'x', progress: { 'home-01-fj': best } };
+  expect(parseProfile(old)).toMatchObject({ schemaVersion: 2, progress: { es: { 'home-01-fj': best } } });
 });
 
 describe('perfiles', () => {
@@ -157,7 +122,10 @@ describe('perfiles', () => {
   it('exporta los perfiles', async () => {
     const { store } = await open();
     store.create({ alias: 'Ana', avatarId: 'owl' });
-    expect(JSON.parse(store.exportJson())).toMatchObject({ app: 'TecloLand', profiles: [{ alias: 'Ana' }] });
+    expect(JSON.parse(store.exportJson())).toMatchObject({
+      app: 'TecloLand',
+      profiles: [{ alias: 'Ana', settings: { schemaVersion: 2, locale: 'gl' } }],
+    });
   });
 });
 

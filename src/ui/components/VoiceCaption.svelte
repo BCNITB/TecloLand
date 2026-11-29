@@ -23,7 +23,7 @@
 <!-- La zona existe siempre; la clave fuerza el anuncio aunque se repita el texto. -->
 <div aria-live="polite" data-testid="voice-caption" bind:clientHeight={height}>
   {#if caption}
-    {#key caption.id}<p>{caption.text}</p>{/key}
+    {#key caption.id}<p lang={caption.lang}>{caption.text}</p>{/key}
   {/if}
 </div>
 

@@ -28,6 +28,24 @@ describe('parseSettings', () => {
   });
 });
 
+describe('migración', () => {
+  it('la versión 1 sigue en castellano y no pierde nada', () => {
+    const old = { schemaVersion: 1, theme: 'dark', textScale: 2, voiceRate: 0.7, soundsOn: false };
+    expect(parseSettings(old)).toEqual({ ...DEFAULT_SETTINGS, ...old, schemaVersion: 2, locale: 'es' });
+  });
+
+  it('una versión desconocida o dañada se valida campo a campo', () => {
+    const odd = { schemaVersion: 9, locale: 'eu', font: 'openDyslexic', voice: { id: 'x', source: 'nube' } };
+    expect(parseSettings(odd)).toEqual({ ...DEFAULT_SETTINGS, locale: 'eu', font: 'openDyslexic' });
+    expect(parseSettings({ schemaVersion: 2, locale: 'fr' }).locale).toBe('gl');
+  });
+
+  it('conserva la voz elegida', () => {
+    const voice = { id: 'urn:moz', source: 'system' };
+    expect(parseSettings({ voice }).voice).toEqual(voice);
+  });
+});
+
 describe('createSettingsStore', () => {
   it('guarda y recupera', () => {
     const storage = memoryStorage();
@@ -51,6 +69,13 @@ describe('createSettingsStore', () => {
     expect(store.get().font).toBe('openDyslexic');
     store.reset();
     expect(store.get()).toEqual(DEFAULT_SETTINGS);
+  });
+
+  it('restablecer no cambia el idioma', () => {
+    const store = createSettingsStore(memoryStorage());
+    store.set({ locale: 'ca', theme: 'dark' });
+    store.reset();
+    expect(store.get()).toEqual({ ...DEFAULT_SETTINGS, locale: 'ca' });
   });
 
   it('ignora un dato dañado', () => {

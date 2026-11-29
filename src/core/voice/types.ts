@@ -7,7 +7,12 @@ type ClipOf<K> = K extends `voice.${infer C}` ? C : never;
 export type ClipId = ClipOf<MessageKey>;
 
 export interface VoiceMessage {
+  /** Lo que se ve, en el idioma de la interfaz. */
   text: string;
+  /** Idioma de `text`, si no es el de la interfaz. */
+  lang?: string;
+  /** Lo que dice la síntesis, siempre en castellano; si falta, `text`. */
+  spoken?: string;
   /** Audios que, seguidos, dicen el texto. Sin ellos se usa la síntesis. */
   clips?: readonly ClipId[];
   /** Falso en el feedback: «repetir» debe volver a decir la tecla, no el «¡Muy bien!». */
@@ -21,6 +26,7 @@ export type VoiceChannel = 'audio' | 'speech' | 'text';
 export interface VoiceEvent {
   id: number;
   text: string;
+  lang?: string;
   channel: VoiceChannel;
 }
 

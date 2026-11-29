@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { t } from '../../i18n';
+
   interface Props {
     label: string;
     value: number;
@@ -7,7 +9,7 @@
   }
   let { label, value, range, onchange }: Props = $props();
   const id = $props.id();
-  const text = $derived(`${Math.round(value * 100)} %`);
+  const text = $derived(t('common.percent', { value: Math.round(value * 100) }));
 </script>
 
 <div>

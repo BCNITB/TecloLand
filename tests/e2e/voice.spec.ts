@@ -48,7 +48,9 @@ async function openTest(page: Page) {
 test('cada tecla se pronuncia con su nombre y la voz local', async ({ page }) => {
   await fakeSpeech(page, [REMOTE, LOCAL]);
   await openTest(page);
-  const expected = Object.values(KEY_GROUPS).flatMap((keys) => keys.map((key) => keyMessage(key)?.text));
+  const expected = Object.values(KEY_GROUPS).flatMap((keys) =>
+    keys.map((key) => keyMessage(key)?.spoken ?? key),
+  );
   const buttons = await page.locator('main li button').all();
   for (const [i, button] of buttons.entries()) {
     await button.click();

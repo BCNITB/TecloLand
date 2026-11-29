@@ -1,10 +1,17 @@
 import { describe, expect, it, vi } from 'vitest';
 import manifest from '../../../public/audio/es/manifest.json';
+import { setLocale } from '../../i18n';
 import es from '../../i18n/es.json';
 import { parseManifest } from './audioEngine';
 import { attachVoiceControls } from './controls';
 import { feedbackMessage, KEY_GROUPS, keyMessage } from './messages';
 import type { VoiceService } from './service';
+
+it('con otro idioma se lee en él, pero la voz sigue en castellano', () => {
+  setLocale('gl');
+  expect(keyMessage('J')).toMatchObject({ text: 'iota maiúscula', spoken: 'jota mayúscula' });
+  setLocale('es');
+});
 
 describe('keyMessage', () => {
   it.each([

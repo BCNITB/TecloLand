@@ -36,7 +36,10 @@
     <details open={next ? next.stage === stage : stage === groups[0]?.stage}>
       <summary>
         <h2>{t(`lessons.stage.${stage}`)}</h2>
-        <span>{t('lessons.done')} {lessons.filter(isDone).length} {t('lesson.of')} {lessons.length}</span>
+        <span>
+          {t('lessons.done')}
+          {t('lesson.count', { done: lessons.filter(isDone).length, total: lessons.length })}
+        </span>
       </summary>
       <ol>
         {#each lessons as lesson (lesson.id)}

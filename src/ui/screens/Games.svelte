@@ -18,10 +18,12 @@
 
   const open = allLessons().filter((lesson) => isUnlocked(lesson, profiles.progress()));
   const route = open.filter(({ stage }) => stage !== 'custom');
-  const groups = groupByStage(open).map(({ stage, lessons }) => ({
-    label: t(`lessons.stage.${stage}`),
-    options: lessons.map((lesson) => ({ value: lesson.id, label: lessonTitle(lesson) })),
-  }));
+  const groups = $derived(
+    groupByStage(open).map(({ stage, lessons }) => ({
+      label: t(`lessons.stage.${stage}`),
+      options: lessons.map((lesson) => ({ value: lesson.id, label: lessonTitle(lesson) })),
+    })),
+  );
 
   // Para empezar, la lección más avanzada.
   let chosen = $state.raw(open.find(({ id }) => id === lastChoice) ?? route.at(-1) ?? open[0]);

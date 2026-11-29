@@ -10,7 +10,7 @@ const ZONE = es['lesson.zone'];
 /** Lector de pantalla: la voz calla y lo que diría queda en el subtítulo. */
 async function open(page: Page) {
   await page.addInitScript(() => {
-    localStorage.setItem('tecloland.settings', JSON.stringify({ screenReaderMode: true }));
+    localStorage.setItem('tecloland.settings', JSON.stringify({ locale: 'es', screenReaderMode: true }));
   });
   await page.goto('/#/lessons');
 }

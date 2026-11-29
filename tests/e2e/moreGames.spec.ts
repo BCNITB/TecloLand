@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { SettingsPatch } from '../../src/core/settings/model';
 import es from '../../src/i18n/es.json' with { type: 'json' };
-import { begin, keysOf, openAllLessons, typeKeys } from '../helpers/play';
+import { begin, keysOf, of, openAllLessons, typeKeys } from '../helpers/play';
 
 const CASES = [
   ['balloons', ['home-01-fj', 'home-05-words']],
@@ -13,7 +13,7 @@ const CASES = [
 async function open(page: Page, settings: SettingsPatch = {}) {
   await page.addInitScript(
     (value) => localStorage.setItem('tecloland.settings', value),
-    JSON.stringify({ screenReaderMode: true, ...settings }),
+    JSON.stringify({ locale: 'es', screenReaderMode: true, ...settings }),
   );
   await page.goto('/#/games');
 }
@@ -39,7 +39,7 @@ for (const [game, lessons] of CASES) {
       const keys = keysOf(lesson);
       await startGame(page, game, lesson);
       await typeKeys(page, keys.slice(0, 5));
-      const status = `${es[`game.${game}.count`]} 5 ${es['lesson.of']} ${keys.length}`;
+      const status = `${es[`game.${game}.count`]} ${of(5, keys.length)}`;
       await expect(page.getByTestId('game-status')).toHaveText(status);
       await typeKeys(page, ['g']); // un error no avanza
       await expect(page.getByTestId('lesson-feedback')).toHaveText(es['voice.feedback.miss-1']);

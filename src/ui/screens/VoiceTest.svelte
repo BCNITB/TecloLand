@@ -15,14 +15,16 @@
   const { voiceOn, screenReaderMode } = settings.get();
   const muted = !voiceOn || screenReaderMode;
 
-  const groups = (Object.keys(KEY_GROUPS) as GroupId[]).map((id) => ({
-    id,
-    items: KEY_GROUPS[id].flatMap((key) => {
-      const message = keyMessage(key);
-      // Las teclas especiales no tienen símbolo: basta su nombre.
-      return message ? [{ key, message, symbol: id === 'special' ? '' : key }] : [];
-    }),
-  }));
+  const groups = $derived(
+    (Object.keys(KEY_GROUPS) as GroupId[]).map((id) => ({
+      id,
+      items: KEY_GROUPS[id].flatMap((key) => {
+        const message = keyMessage(key);
+        // Las teclas especiales no tienen símbolo: basta su nombre.
+        return message ? [{ key, message, symbol: id === 'special' ? '' : key }] : [];
+      }),
+    })),
+  );
 
   onMount(() => {
     void deviceVoiceName().then((name) => (device = name));

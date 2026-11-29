@@ -17,7 +17,7 @@ Todo queda en el navegador del dispositivo (IndexedDB y `localStorage`).
 | Lecciones añadidas (texto y nombre del archivo) | Practicarlas |
 
 No se guarda lo que se escribe, solo los totales por tecla. La app pide un apodo y aconseja no poner apellidos.
-Los ajustes pueden revelar una necesidad de apoyo (por ejemplo, el lector de pantalla): son del navegador, no del perfil.
+Los ajustes pueden revelar una necesidad de apoyo (por ejemplo, el lector de pantalla): se guardan con cada perfil, solo en el navegador (con una copia de los últimos usados), y se borran con él.
 
 ## Qué sale del dispositivo
 
