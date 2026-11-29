@@ -1,0 +1,14 @@
+#Dependencies
+node_modules/
+
+#Output files
+dist/
+
+
+#Test reports
+coverage/
+.coverage
+
+#Playwright
+test-results/
+playwright-report/

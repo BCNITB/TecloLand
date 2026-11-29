@@ -1,0 +1,35 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./node_modules/**)",
+      "Read(./dist/**)",
+      "Read(./build/**)",
+      "Read(./coverage/**)",
+      "Read(./playwright-report/**)",
+      "Read(./test-results/**)",
+      "Read(./.vite/**)",
+      "Read(./.svelte-kit/**)",
+      "Read(./package-lock.json)",
+      "Read(./pnpm-lock.yaml)",
+      "Read(./yarn.lock)",
+      "Read(./public/audio/**)",
+      "Read(./**/*.mp3)",
+      "Read(./**/*.ogg)",
+      "Read(./**/*.wav)",
+      "Read(./**/*.woff2)",
+      "Read(./**/*.png)",
+      "Read(./**/*.min.js)",
+      "Read(./**/*.map)"
+    ],
+    "allow": [
+      "Bash(npm run dev)",
+      "Bash(npm run build)",
+      "Bash(npm run lint:*)",
+      "Bash(npm run typecheck)",
+      "Bash(npm run test:*)",
+      "Bash(git status)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)"
+    ]
+  }
+}

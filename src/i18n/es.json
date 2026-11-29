@@ -1,0 +1,17 @@
+{
+  "app.name": "TecloLand",
+  "app.description": "Aprende a escribir con el teclado jugando.",
+  "app.skip": "Saltar al contenido",
+  "nav.label": "Menú principal",
+  "home.title": "Inicio",
+  "home.intro": "¡Hola! Aquí aprenderás a escribir con el teclado jugando.",
+  "home.start": "Empezar",
+  "lessons.title": "Lecciones",
+  "lessons.intro": "Muy pronto podrás practicar aquí, paso a paso.",
+  "games.title": "Juegos",
+  "games.intro": "Muy pronto podrás jugar aquí con las letras.",
+  "profile.title": "Perfil",
+  "profile.intro": "Muy pronto verás aquí tus estrellas y tu colección.",
+  "settings.title": "Ajustes",
+  "settings.intro": "Muy pronto podrás cambiar aquí la voz, los colores y el tamaño de la letra."
+}

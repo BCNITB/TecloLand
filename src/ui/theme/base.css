@@ -1,0 +1,67 @@
+/* Base mínima; los tokens y temas completos llegan en la Etapa 2. */
+:root {
+  --color-bg: #fffdf7;
+  --color-text: #1b1b1f;
+  --color-primary: #1d4e89;
+  --color-on-primary: #ffffff;
+  --focus-color: var(--color-primary);
+  font-family: system-ui, sans-serif;
+  font-size: 112.5%;
+  line-height: 1.6;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+main {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+:focus-visible,
+h1:focus {
+  outline: 0.2rem solid var(--focus-color);
+  outline-offset: 0.2rem;
+  border-radius: 0.5rem;
+}
+
+.skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 0.15rem solid var(--color-primary);
+  border-radius: 0.75rem;
+  background: var(--color-bg);
+  color: var(--color-primary);
+}
+
+.skip-link:not(:focus) {
+  transform: translateY(-200%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
