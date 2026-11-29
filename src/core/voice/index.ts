@@ -4,7 +4,7 @@ import { createVoiceService } from './service';
 import { createSpeechEngine } from './speechEngine';
 
 export { attachVoiceControls } from './controls';
-export { clipMessage, feedbackMessage, KEY_GROUPS, keyMessage } from './messages';
+export { clipMessage, feedbackMessage, KEY_GROUPS, keyMessage, spokenMessage } from './messages';
 export type { VoiceEvent, VoiceMessage, VoicePriority } from './types';
 
 const audio = createAudioEngine({

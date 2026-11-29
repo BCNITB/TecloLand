@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import { parseRoute, subscribeRoute, type Route } from './core/router/router';
+  import { parseParam, parseRoute, subscribeRoute, type Route } from './core/router/router';
   import { attachVoiceControls, voice } from './core/voice';
   import { t } from './i18n';
   import NavBar from './ui/components/NavBar.svelte';
@@ -8,6 +8,7 @@
   import { SCREENS } from './ui/screens';
 
   let route = $state<Route>(parseRoute(window.location.hash));
+  let param = $state(parseParam(window.location.hash));
   const Screen = $derived(SCREENS[route]);
 
   function focusHeading() {
@@ -30,6 +31,7 @@
     subscribeRoute(async (next) => {
       voice.stop();
       route = next;
+      param = parseParam(window.location.hash);
       await tick();
       focusHeading(); // el lector de pantalla anuncia la pantalla nueva
     }),
@@ -41,6 +43,6 @@
   <NavBar current={route} />
 </header>
 <main id="main">
-  <Screen />
+  {#key param}<Screen />{/key}
 </main>
 <VoiceCaption />

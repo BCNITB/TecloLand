@@ -35,6 +35,12 @@ export function keySequence(layout: Layout, target: string): KeyStep[] {
   return accent && letter ? [accent, letter] : [];
 }
 
+/** Carácter (o acento) que da una pulsación. */
+export function stepChar({ key, modifier }: KeyStep): string | undefined {
+  if (!modifier) return key.base;
+  return modifier.base === 'Shift' ? key.shift : key.altGr;
+}
+
 const LETTER = /^[a-zñ]$/;
 
 /** Falso si una letra sale en una tecla que no es la suya: el teclado tiene otra distribución. */

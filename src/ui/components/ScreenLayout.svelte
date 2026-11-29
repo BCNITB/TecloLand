@@ -3,9 +3,16 @@
   import type { Route } from '../../core/router/router';
   import { t } from '../../i18n';
 
-  let { route, children }: { route: Route; children?: Snippet } = $props();
+  interface Props {
+    route: Route;
+    /** Sustituyen a los textos de la ruta. */
+    title?: string;
+    intro?: string;
+    children?: Snippet;
+  }
+  let { route, title, intro, children }: Props = $props();
 </script>
 
-<h1 tabindex="-1">{t(`${route}.title`)}</h1>
-<p>{t(`${route}.intro`)}</p>
+<h1 tabindex="-1">{title ?? t(`${route}.title`)}</h1>
+<p>{intro ?? t(`${route}.intro`)}</p>
 {@render children?.()}

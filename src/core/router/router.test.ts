@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { parseRoute, routeHref, ROUTES, subscribeRoute } from './router';
+import { parseParam, parseRoute, routeHref, ROUTES, subscribeRoute } from './router';
 
 describe('router', () => {
   it('cada ruta se recupera desde su enlace', () => {
@@ -12,6 +12,13 @@ describe('router', () => {
 
   it('admite la barra final', () => {
     expect(parseRoute('#/games/')).toBe('games');
+  });
+
+  it('separa la ruta de su parámetro', () => {
+    const href = routeHref('lesson', 'home-01-fj');
+    expect(parseRoute(href)).toBe('lesson');
+    expect(parseParam(href)).toBe('home-01-fj');
+    expect(parseParam('#/lesson/')).toBe('');
   });
 
   it('avisa de los cambios hasta cancelar la suscripción', () => {

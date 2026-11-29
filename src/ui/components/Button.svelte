@@ -7,14 +7,18 @@
     onclick?: () => void;
     variant?: 'primary' | 'secondary';
     size?: 'normal' | 'large';
+    /** Id del texto que aclara a qué se refiere (p. ej. «Empezar» en una lista). */
+    describedBy?: string;
   }
-  let { children, href, onclick, variant = 'primary', size = 'normal' }: Props = $props();
+  let { children, href, onclick, variant = 'primary', size = 'normal', describedBy }: Props = $props();
 </script>
 
 {#if href !== undefined}
-  <a class={['button', variant, size]} {href}>{@render children()}</a>
+  <a class={['button', variant, size]} {href} aria-describedby={describedBy}>{@render children()}</a>
 {:else}
-  <button class={['button', variant, size]} type="button" {onclick}>{@render children()}</button>
+  <button class={['button', variant, size]} type="button" {onclick} aria-describedby={describedBy}>
+    {@render children()}
+  </button>
 {/if}
 
 <style>

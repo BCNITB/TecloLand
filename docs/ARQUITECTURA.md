@@ -57,7 +57,7 @@ interface LayoutKey {
 interface Lesson {
   schemaVersion: 1; id: string; order: number;
   stage: 'home' | 'top' | 'bottom' | 'numbers' | 'capsAccents' | 'words' | 'phrases';
-  titleKey: string; introKey: string;          // claves de i18n
+  titleKey: string; introKey: string;          // claves de i18n; introKey es `voice.*`
   newKeys: string[];
   exercises: { id: string; kind: 'key' | 'word' | 'phrase'; items: string[]; repeat: number }[];
   unlock: { requires: string[] };              // basta completarlas; sin nota mínima
@@ -84,7 +84,7 @@ Ejemplo de lección:
 ```json
 {
   "schemaVersion": 1, "id": "home-01-fj", "order": 1, "stage": "home",
-  "titleKey": "lessons.home01.title", "introKey": "lessons.home01.intro",
+  "titleKey": "lessons.home01.title", "introKey": "voice.lessons.home01-intro",
   "newKeys": ["f", "j"],
   "exercises": [{ "id": "e1", "kind": "key", "items": ["f", "j"], "repeat": 5 }],
   "unlock": { "requires": [] },

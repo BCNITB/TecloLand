@@ -1,5 +1,7 @@
 import type { MessageKey } from '../../i18n';
 
+/** Clave de `es.json` de un texto hablado. */
+export type VoiceKey = Extract<MessageKey, `voice.${string}`>;
 type ClipOf<K> = K extends `voice.${infer C}` ? C : never;
 /** Texto hablado de `es.json` sin el prefijo `voice.`; da nombre a su audio. */
 export type ClipId = ClipOf<MessageKey>;

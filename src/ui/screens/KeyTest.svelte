@@ -1,6 +1,6 @@
 <script lang="ts">
   import { routeHref } from '../../core/router/router';
-  import { ES_LAYOUT, keySequence, matchesLayout, type KeyPress } from '../../core/input';
+  import { ES_LAYOUT, keySequence, matchesLayout, stepChar, type KeyPress } from '../../core/input';
   import { feedbackMessage, keyMessage, voice } from '../../core/voice';
   import { t } from '../../i18n';
   import Button from '../components/Button.svelte';
@@ -48,9 +48,8 @@
     if (press.type === 'modifier') return;
     if (press.type === 'dead') {
       // Acento correcto: se pasa a señalar la letra.
-      const { key, modifier } = steps[0] ?? {};
-      const accent = modifier?.base === 'Shift' ? key?.shift : modifier ? key?.altGr : key?.base;
-      current = steps.length > 1 && accent === press.key ? 1 : 0;
+      const [accent, letter] = steps;
+      current = accent && letter && stepChar(accent) === press.key ? 1 : 0;
       return;
     }
     if (press.type === 'char' && !matchesLayout(ES_LAYOUT, press.code, press.key)) foreign = true;
