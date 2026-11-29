@@ -1,12 +1,67 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
-import { ROUTES, routeHref } from '../../src/core/router/router';
+import { expect, test, type Page } from '@playwright/test';
+import { ROUTES, routeHref, type Route } from '../../src/core/router/router';
+import type { SettingsPatch } from '../../src/core/settings/model';
+import es from '../../src/i18n/es.json' with { type: 'json' };
 
-for (const route of ROUTES) {
-  test(`axe sin errores: ${route}`, async ({ page }) => {
-    await page.goto(`/${routeHref(route)}`);
-    await expect(page.locator('main h1')).toBeVisible();
-    const { violations } = await new AxeBuilder({ page }).analyze();
-    expect(violations).toEqual([]);
+const VARIANTS: Record<string, SettingsPatch> = {
+  claro: { theme: 'light' },
+  oscuro: { theme: 'dark' },
+  'alto contraste': { theme: 'highContrast' },
+  'letra al 200 %': { theme: 'light', textScale: 2, font: 'openDyslexic' },
+};
+
+async function open(page: Page, route: Route, settings: SettingsPatch) {
+  await page.addInitScript((value) => {
+    localStorage.setItem('tecloland.settings', value);
+  }, JSON.stringify(settings));
+  await page.goto(`/${routeHref(route)}`);
+  await expect(page.locator('main h1')).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+}
+
+async function expectNoViolations(page: Page, settings: SettingsPatch) {
+  await expect(page.locator('html')).toHaveAttribute('data-theme', settings.theme ?? '');
+  const enhanced = settings.theme === 'highContrast'; // 7:1
+  const axe = new AxeBuilder({ page }).options({
+    rules: { 'color-contrast-enhanced': { enabled: enhanced } },
+  });
+  expect((await axe.analyze()).violations).toEqual([]);
+}
+
+for (const [name, settings] of Object.entries(VARIANTS)) {
+  for (const route of ROUTES) {
+    test(`axe sin errores: ${route}, ${name}`, async ({ page }) => {
+      await open(page, route, settings);
+      await expectNoViolations(page, settings);
+    });
+  }
+
+  test(`axe sin errores: diálogo, ${name}`, async ({ page }) => {
+    await open(page, 'settings', settings);
+    await page.getByRole('button', { name: es['settings.reset'] }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await expectNoViolations(page, settings);
   });
 }
+
+for (const route of ROUTES) {
+  test(`al 200 % en pantalla estrecha no hay desplazamiento horizontal: ${route}`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    await open(page, route, { textScale: 2, font: 'openDyslexic' });
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+}
+
+test('los controles de ajustes miden al menos 44 px', async ({ page }) => {
+  await open(page, 'settings', {});
+  const targets = await page.locator('main :is(label:has(input), button:visible, input[type=range])').all();
+  expect(targets.length).toBeGreaterThan(10);
+  for (const target of targets) {
+    const box = await target.boundingBox();
+    expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(44);
+  }
+});
