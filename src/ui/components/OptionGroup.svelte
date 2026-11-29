@@ -1,7 +1,7 @@
 <script lang="ts" generics="T extends string | number">
   interface Props {
     legend: string;
-    options: readonly { value: T; label: string }[];
+    options: readonly { value: T; label: string; icon?: string }[];
     value: T;
     onchange: (value: T) => void;
   }
@@ -21,6 +21,7 @@
           checked={option.value === value}
           onchange={() => onchange(option.value)}
         />
+        {#if option.icon}<span class="icon" aria-hidden="true">{option.icon}</span>{/if}
         {option.label}
       </label>
     {/each}
@@ -61,6 +62,11 @@
   label:has(:checked) {
     border-color: var(--color-primary);
     background: var(--color-selected);
+  }
+
+  .icon {
+    font-size: 1.75rem;
+    line-height: 1;
   }
 
   input {

@@ -5,6 +5,7 @@ export const ROUTES = [
   'games',
   'game',
   'profile',
+  'adults',
   'settings',
   'voiceTest',
   'keyTest',

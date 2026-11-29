@@ -1,0 +1,43 @@
+<script lang="ts">
+  import { t } from '../../i18n';
+  import Button from '../components/Button.svelte';
+  import Dialog from '../components/Dialog.svelte';
+  import TextField from '../components/TextField.svelte';
+
+  interface Props {
+    open: boolean;
+    title: string;
+    /** Perfil que se borra; vacío si son todos. */
+    name: string;
+    onconfirm: () => void;
+  }
+  let { open = $bindable(), title, name, onconfirm }: Props = $props();
+
+  let typed = $state('');
+  let mismatch = $state(false);
+  let field = $state<TextField>();
+
+  $effect(() => {
+    if (!open) return;
+    typed = '';
+    mismatch = false;
+  });
+
+  // Escribir la palabra evita borrados sin querer.
+  function confirm() {
+    mismatch = typed.trim().toLocaleUpperCase('es') !== t('adults.delete.word');
+    if (mismatch) field?.focus();
+    else onconfirm();
+  }
+</script>
+
+<Dialog bind:open {title}>
+  {#if name !== ''}<p><strong>{name}</strong></p>{/if}
+  <p>{t('adults.delete.warning')}</p>
+  <TextField bind:this={field} bind:value={typed} label={t('adults.delete.type')} />
+  <p role="status">{mismatch ? t('adults.delete.mismatch') : ''}</p>
+  {#snippet actions()}
+    <Button onclick={() => (open = false)}>{t('adults.delete.cancel')}</Button>
+    <Button variant="secondary" onclick={confirm}>{t('adults.delete.confirm')}</Button>
+  {/snippet}
+</Dialog>

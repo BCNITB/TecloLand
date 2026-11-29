@@ -1,5 +1,6 @@
 import type { Component } from 'svelte';
 import type { Route } from '../../core/router/router';
+import Adults from './Adults.svelte';
 import Game from './Game.svelte';
 import Games from './Games.svelte';
 import Home from './Home.svelte';
@@ -17,6 +18,7 @@ export const SCREENS: Record<Route, Component> = {
   games: Games,
   game: Game,
   profile: Profile,
+  adults: Adults,
   settings: Settings,
   voiceTest: VoiceTest,
   keyTest: KeyTest,

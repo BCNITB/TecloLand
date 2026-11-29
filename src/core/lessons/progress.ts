@@ -1,4 +1,3 @@
-import type { Unsubscribe } from '../input/types';
 import type { Lesson, ProgressMap, SessionResult } from './types';
 
 export function isUnlocked(lesson: Lesson, progress: ProgressMap): boolean {
@@ -24,30 +23,3 @@ export function applyResult(progress: ProgressMap, result: SessionResult, played
     },
   };
 }
-
-export interface ProgressStore {
-  get(): ProgressMap;
-  record(result: SessionResult): void;
-  subscribe(fn: (progress: ProgressMap) => void): Unsubscribe;
-}
-
-/** En memoria: el guardado por perfil llega en la Etapa 8 (`core/storage`). */
-export function createProgressStore(now: () => Date = () => new Date()): ProgressStore {
-  const listeners = new Set<(progress: ProgressMap) => void>();
-  let current: ProgressMap = {};
-  return {
-    get: () => current,
-    record(result) {
-      current = applyResult(current, result, now().toISOString());
-      for (const fn of listeners) fn(current);
-    },
-    subscribe(fn) {
-      listeners.add(fn);
-      return () => {
-        listeners.delete(fn);
-      };
-    },
-  };
-}
-
-export const progress = createProgressStore();

@@ -1,0 +1,129 @@
+import type { KeyStat, LessonProgress, ProgressMap, SessionResult } from '../lessons';
+import { applyResult } from '../lessons/progress';
+import {
+  addRewards,
+  COLLECTIBLES,
+  computeRewards,
+  NO_REWARDS,
+  type RewardGain,
+  type Rewards,
+} from '../rewards/rewards';
+
+export const AVATARS = ['cat', 'dog', 'fox', 'panda', 'frog', 'owl', 'turtle', 'octopus'] as const;
+export type AvatarId = (typeof AVATARS)[number];
+export const MAX_ALIAS = 20;
+
+export interface Profile {
+  readonly schemaVersion: 1;
+  readonly id: string;
+  /** Vacío: se muestra el nombre del dibujo. */
+  readonly alias: string;
+  readonly avatarId: AvatarId;
+  readonly createdAt: string;
+  readonly progress: ProgressMap;
+  readonly keyStats: Readonly<Record<string, KeyStat>>;
+  readonly rewards: Rewards;
+}
+
+export type ProfileLook = Pick<Profile, 'alias' | 'avatarId'>;
+
+export function cleanAlias(alias: string): string {
+  const text = alias.normalize('NFC').replace(/\s+/g, ' ').trim();
+  return [...text].slice(0, MAX_ALIAS).join('').trim();
+}
+
+export function newProfile(look: ProfileLook, now: Date): Profile {
+  return {
+    schemaVersion: 1,
+    // `crypto.randomUUID` no existe sin HTTPS (p. ej. en la red del colegio).
+    id: `${now.getTime().toString(36)}-${Math.random().toString(36).slice(2, 10)}`,
+    alias: cleanAlias(look.alias),
+    avatarId: look.avatarId,
+    createdAt: now.toISOString(),
+    progress: {},
+    keyStats: {},
+    rewards: NO_REWARDS,
+  };
+}
+
+function addKeyStats(old: Profile['keyStats'], added: SessionResult['keys']): Profile['keyStats'] {
+  const merged = new Map(Object.entries(old));
+  for (const [key, { hits, misses, totalMs }] of Object.entries(added)) {
+    const before = merged.get(key);
+    merged.set(key, {
+      hits: (before?.hits ?? 0) + hits,
+      misses: (before?.misses ?? 0) + misses,
+      totalMs: (before?.totalMs ?? 0) + totalMs,
+    });
+  }
+  return Object.fromEntries(merged);
+}
+
+export type PlaySource = 'lesson' | 'game';
+
+/** Los juegos dan estrellas y cuentan teclas, pero no completan la lección. */
+export function applyPlay(
+  profile: Profile,
+  result: SessionResult,
+  source: PlaySource,
+  now: Date,
+): { profile: Profile; gain: RewardGain } {
+  const { rewards, gain } = addRewards(profile.rewards, computeRewards(result));
+  const progress =
+    source === 'lesson' ? applyResult(profile.progress, result, now.toISOString()) : profile.progress;
+  const keyStats = addKeyStats(profile.keyStats, result.keys);
+  return { profile: { ...profile, progress, keyStats, rewards }, gain };
+}
+
+type Json = Record<string, unknown>;
+
+function object(value: unknown): Json {
+  return typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Json) : {};
+}
+
+function amount(value: unknown, max = Number.MAX_SAFE_INTEGER): number {
+  return typeof value === 'number' && Number.isFinite(value) ? Math.min(Math.max(value, 0), max) : 0;
+}
+
+function text(value: unknown): string {
+  return typeof value === 'string' ? value : '';
+}
+
+function mapValues<T>(value: unknown, parse: (entry: Json) => T): Record<string, T> {
+  return Object.fromEntries(Object.entries(object(value)).map(([key, entry]) => [key, parse(object(entry))]));
+}
+
+function parseLessonProgress(raw: Json): LessonProgress {
+  return {
+    completed: raw.completed === true,
+    bestAccuracy: amount(raw.bestAccuracy, 1),
+    bestCpm: amount(raw.bestCpm),
+    attempts: amount(raw.attempts),
+    lastPlayedAt: text(raw.lastPlayedAt),
+  };
+}
+
+/** Lo dañado vuelve a su valor inicial; `null` si no es un perfil de esta versión. */
+export function parseProfile(value: unknown): Profile | null {
+  const raw = object(value);
+  if (raw.schemaVersion !== 1 || typeof raw.id !== 'string' || raw.id === '') return null;
+  const rewards = object(raw.rewards);
+  const owned: unknown[] = Array.isArray(rewards.collectibles) ? rewards.collectibles : [];
+  return {
+    schemaVersion: 1,
+    id: raw.id,
+    alias: cleanAlias(text(raw.alias)),
+    avatarId: AVATARS.find((id) => id === raw.avatarId) ?? AVATARS[0],
+    createdAt: text(raw.createdAt),
+    progress: mapValues(raw.progress, parseLessonProgress),
+    keyStats: mapValues(raw.keyStats, ({ hits, misses, totalMs }) => ({
+      hits: amount(hits),
+      misses: amount(misses),
+      totalMs: amount(totalMs),
+    })),
+    rewards: {
+      stars: Math.floor(amount(rewards.stars)),
+      collectibles: COLLECTIBLES.map(({ id }) => id).filter((id) => owned.includes(id)),
+    },
+  };
+}

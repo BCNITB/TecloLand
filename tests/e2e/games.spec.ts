@@ -45,7 +45,7 @@ test('Globos se juega de principio a fin solo con teclado y sin salir a internet
     }
   }
   await expect(page.getByRole('heading', { name: es['game.balloons.result'] })).toBeFocused();
-  await expect(page.getByTestId('voice-caption')).toHaveText(es['voice.games.balloons-done']);
+  await expect(page.getByTestId('voice-caption')).toContainText(es['voice.games.balloons-done']);
   await expect(page.locator('canvas')).toHaveCount(0);
 
   await page.getByRole('button', { name: es['game.repeat'] }).click();

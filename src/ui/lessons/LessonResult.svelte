@@ -1,31 +1,42 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { LESSONS, nextLesson, progress, type SessionResult } from '../../core/lessons';
+  import { LESSONS, nextLesson, type SessionResult } from '../../core/lessons';
+  import type { RewardGain } from '../../core/rewards/rewards';
   import type { GameId } from '../../games/loader';
   import { routeHref } from '../../core/router/router';
-  import { spokenMessage, voice } from '../../core/voice';
+  import { profiles } from '../../core/storage';
+  import { clipMessage, voice } from '../../core/voice';
   import { t } from '../../i18n';
   import Button from '../components/Button.svelte';
+  import RewardSummary from '../profile/RewardSummary.svelte';
 
   interface Props {
     result: SessionResult;
+    gain: RewardGain;
     onrepeat: () => void;
     /** Al terminar un juego: adónde se vuelve. */
     game?: { id: GameId; href: string; label: string };
   }
-  let { result, onrepeat, game }: Props = $props();
+  let { result, gain, onrepeat, game }: Props = $props();
 
-  const next = $derived(game ? undefined : nextLesson(LESSONS, progress.get()));
+  const next = $derived(game ? undefined : nextLesson(LESSONS, profiles.progress()));
   let heading: HTMLElement;
 
   onMount(() => {
     // Al título y no a un botón: una tecla de más no salta la pantalla.
     heading.focus();
-    void voice.say(spokenMessage(game ? `voice.games.${game.id}-done` : 'voice.feedback.done'), 'urgent');
+    // Un solo mensaje: si va por texto, el segundo no tapa al primero.
+    const message = clipMessage(
+      game ? `games.${game.id}-done` : 'feedback.done',
+      `rewards.stars-${gain.stars}`,
+      ...(gain.collectibles.length > 0 ? (['rewards.sticker'] as const) : []),
+    );
+    void voice.say({ ...message, repeatable: false }, 'urgent');
   });
 </script>
 
 <h2 tabindex="-1" bind:this={heading}>{t(game ? `game.${game.id}.result` : 'lesson.result')}</h2>
+<RewardSummary {gain} />
 <dl>
   <div>
     <dt>{t('lesson.hits')}</dt>

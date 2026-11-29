@@ -46,7 +46,7 @@ for (const [game, lessons] of CASES) {
       await expect(page.getByTestId('game-count')).toHaveText(status);
       await typeKeys(page, keys.slice(5));
       await expect(page.getByRole('heading', { name: es[`game.${game}.result`] })).toBeFocused();
-      await expect(page.getByTestId('voice-caption')).toHaveText(es[`voice.games.${game}-done`]);
+      await expect(page.getByTestId('voice-caption')).toContainText(es[`voice.games.${game}-done`]);
       await expect(page.locator('canvas')).toHaveCount(0);
     }
     expect(errors).toEqual([]);

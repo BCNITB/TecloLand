@@ -1,13 +1,14 @@
 <script lang="ts">
-  import { isUnlocked, LESSONS, progress } from '../../core/lessons';
+  import { isUnlocked, LESSONS } from '../../core/lessons';
   import { routeHref } from '../../core/router/router';
+  import { profiles } from '../../core/storage';
   import { GAME_IDS } from '../../games/loader';
   import { t } from '../../i18n';
   import Button from '../components/Button.svelte';
   import Card from '../components/Card.svelte';
   import ScreenLayout from '../components/ScreenLayout.svelte';
 
-  const open = LESSONS.filter((lesson) => isUnlocked(lesson, progress.get()));
+  const open = LESSONS.filter((lesson) => isUnlocked(lesson, profiles.progress()));
   const pending = open.length < LESSONS.length;
 </script>
 

@@ -1,11 +1,11 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import raw from '../../data/lessons/home-01-fj.json' with { type: 'json' };
 import { ES_LAYOUT, keySequence } from '../input/layout';
 import { keyMessage } from '../voice/messages';
 import { LESSONS } from './catalog';
 import { MAX_GAP_MS } from './metrics';
 import { parseLesson } from './parse';
-import { applyResult, createProgressStore, isUnlocked, nextLesson } from './progress';
+import { applyResult, isUnlocked, nextLesson } from './progress';
 import { createSession } from './session';
 import type { Exercise, Lesson, SessionEvent, SessionResult } from './types';
 
@@ -139,21 +139,15 @@ describe('progreso', () => {
     expect(nextLesson(LESSONS, after)?.id).toBe(second.id);
   });
 
-  it('conserva las mejores marcas y avisa', () => {
-    const store = createProgressStore(() => new Date(0));
-    const fn = vi.fn();
-    const unsubscribe = store.subscribe(fn);
-    store.record(result({ accuracy: 0.9, cpm: 20 }));
-    store.record(result({ accuracy: 0.5, cpm: 30 }));
-    expect(store.get()['home-01-fj']).toEqual({
+  it('conserva las mejores marcas', () => {
+    const first = applyResult({}, result({ accuracy: 0.9, cpm: 20 }), 'ayer');
+    const after = applyResult(first, result({ accuracy: 0.5, cpm: 30 }), 'hoy');
+    expect(after['home-01-fj']).toEqual({
       completed: true,
       bestAccuracy: 0.9,
       bestCpm: 30,
       attempts: 2,
-      lastPlayedAt: '1970-01-01T00:00:00.000Z',
+      lastPlayedAt: 'hoy',
     });
-    unsubscribe();
-    store.record(result());
-    expect(fn).toHaveBeenCalledTimes(2);
   });
 });

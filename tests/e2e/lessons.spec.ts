@@ -38,7 +38,7 @@ test('la lección 1 se completa solo con teclado y abre la 2', async ({ page }) 
     await page.keyboard.press(key);
   }
   await expect(page.getByRole('heading', { name: es['lesson.result'] })).toBeFocused();
-  await expect(caption).toHaveText(es['voice.feedback.done']);
+  await expect(caption).toContainText(`${es['voice.feedback.done']} ${es['voice.rewards.stars-3']}`);
   await expect(page.getByTestId('result-hits')).toHaveText(String(KEYS.length));
   await expect(page.getByTestId('result-accuracy')).toHaveText('100 %');
 

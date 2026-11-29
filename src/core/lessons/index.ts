@@ -1,4 +1,12 @@
 export { findLesson, LESSONS } from './catalog';
-export { isUnlocked, nextLesson, progress } from './progress';
+export { isUnlocked, nextLesson } from './progress';
 export { createSession, type Session } from './session';
-export type { Lesson, SessionEvent, SessionResult, SessionTarget } from './types';
+export type {
+  KeyStat,
+  Lesson,
+  LessonProgress,
+  ProgressMap,
+  SessionEvent,
+  SessionResult,
+  SessionTarget,
+} from './types';

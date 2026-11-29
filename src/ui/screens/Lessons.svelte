@@ -1,12 +1,13 @@
 <script lang="ts">
-  import { findLesson, isUnlocked, LESSONS, nextLesson, progress, type Lesson } from '../../core/lessons';
+  import { findLesson, isUnlocked, LESSONS, nextLesson, type Lesson } from '../../core/lessons';
   import { routeHref } from '../../core/router/router';
+  import { profiles } from '../../core/storage';
   import { t } from '../../i18n';
   import Button from '../components/Button.svelte';
   import ScreenLayout from '../components/ScreenLayout.svelte';
 
   // El progreso solo cambia dentro de una lección, con esta pantalla cerrada.
-  const done = progress.get();
+  const done = profiles.progress();
   const next = nextLesson(LESSONS, done);
 
   function missing(lesson: Lesson): string {

@@ -1,6 +1,8 @@
 <script lang="ts">
-  import { findLesson, isUnlocked, progress, type SessionResult } from '../../core/lessons';
+  import { findLesson, isUnlocked, type SessionResult } from '../../core/lessons';
+  import type { RewardGain } from '../../core/rewards/rewards';
   import { parseParam, routeHref } from '../../core/router/router';
+  import { profiles } from '../../core/storage';
   import { t } from '../../i18n';
   import Button from '../components/Button.svelte';
   import ScreenLayout from '../components/ScreenLayout.svelte';
@@ -9,19 +11,18 @@
 
   // App vuelve a montar la pantalla al cambiar de lección.
   const lesson = findLesson(parseParam(window.location.hash));
-  const open = lesson !== undefined && isUnlocked(lesson, progress.get());
+  const open = lesson !== undefined && isUnlocked(lesson, profiles.progress());
 
-  let result = $state.raw<SessionResult | null>(null);
+  let done = $state.raw<{ result: SessionResult; gain: RewardGain } | null>(null);
   let repeating = $state(false);
 
   function ondone(value: SessionResult) {
-    progress.record(value);
-    result = value;
+    done = { result: value, gain: profiles.record(value, 'lesson') };
   }
 
   function onrepeat() {
     repeating = true;
-    result = null;
+    done = null;
   }
 </script>
 
@@ -32,8 +33,8 @@
 >
   {#if !lesson || !open}
     <Button href={routeHref('lessons')}>{t('lesson.back')}</Button>
-  {:else if result}
-    <LessonResult {result} {onrepeat} />
+  {:else if done}
+    <LessonResult {...done} {onrepeat} />
   {:else}
     <LessonPlay {lesson} {ondone} focusOnMount={repeating} />
   {/if}

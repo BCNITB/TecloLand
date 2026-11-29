@@ -85,6 +85,24 @@ for (const [name, settings] of Object.entries(VARIANTS)) {
     }
   });
 
+  test(`axe sin errores: perfil con datos, formulario y borrado, ${name}`, async ({ page }) => {
+    await startLesson(page, settings);
+    for (const key of 'fffjjjfjfjfjfjffjjffjj') await page.keyboard.press(key);
+    await expect(page.getByRole('heading', { name: es['lesson.result'] })).toBeVisible();
+    await page.goto(`/${routeHref('profile')}`);
+    await expect(page.getByTestId('profile-stars')).toBeVisible();
+    await expectNoViolations(page, settings);
+    await page.getByRole('button', { name: es['profile.edit'] }).click();
+    await expect(page.getByLabel(es['profile.alias'])).toBeFocused();
+    await expectNoViolations(page, settings);
+    await page.goto(`/${routeHref('adults')}`);
+    await expect(page.getByRole('button', { name: es['adults.delete.one'] })).toBeVisible();
+    await expectNoViolations(page, settings);
+    await page.getByRole('button', { name: es['adults.delete.one'] }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await expectNoViolations(page, settings);
+  });
+
   test(`axe sin errores: diálogo, ${name}`, async ({ page }) => {
     await open(page, 'settings', settings);
     await page.getByRole('button', { name: es['settings.reset'] }).click();

@@ -37,7 +37,7 @@ export async function typeKeys(page: Page, keys: readonly string[]) {
   }
 }
 
-/** Termina las cuatro primeras lecciones sin recargar: el progreso está en memoria. */
+/** Termina las cuatro primeras lecciones con el perfil que se crea solo. */
 export async function openAllLessons(page: Page) {
   for (const { id } of LESSONS.slice(0, 4)) {
     await page.goto(`/#/lesson/${id}`);

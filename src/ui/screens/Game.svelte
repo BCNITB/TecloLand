@@ -1,6 +1,8 @@
 <script lang="ts">
-  import { findLesson, isUnlocked, progress, type SessionResult } from '../../core/lessons';
+  import { findLesson, isUnlocked, type SessionResult } from '../../core/lessons';
+  import type { RewardGain } from '../../core/rewards/rewards';
   import { parseParam, routeHref } from '../../core/router/router';
+  import { profiles } from '../../core/storage';
   import { findGame } from '../../games/loader';
   import { t } from '../../i18n';
   import Button from '../components/Button.svelte';
@@ -14,16 +16,20 @@
   const game = findGame(gameId);
   const lesson = findLesson(lessonId);
   const playable =
-    game && lesson?.games.includes(game) && isUnlocked(lesson, progress.get()) ? { game, lesson } : null;
+    game && lesson?.games.includes(game) && isUnlocked(lesson, profiles.progress()) ? { game, lesson } : null;
   const back = { href: routeHref('games'), label: t('game.back') };
 
   // Jugar no da por terminada la lección: eso lo hace la lección.
-  let result = $state.raw<SessionResult | null>(null);
+  let done = $state.raw<{ result: SessionResult; gain: RewardGain } | null>(null);
   let repeating = $state(false);
+
+  function ondone(value: SessionResult) {
+    done = { result: value, gain: profiles.record(value, 'game') };
+  }
 
   function onrepeat() {
     repeating = true;
-    result = null;
+    done = null;
   }
 </script>
 
@@ -34,15 +40,15 @@
 >
   {#if !playable}
     <Button href={back.href}>{back.label}</Button>
-  {:else if result}
-    <LessonResult {result} {onrepeat} game={{ id: playable.game, ...back }} />
+  {:else if done}
+    <LessonResult {...done} {onrepeat} game={{ id: playable.game, ...back }} />
   {:else}
     <LessonPlay
       lesson={playable.lesson}
       introKey={`voice.games.${playable.game}-intro`}
       zoneLabel={t('game.zone')}
       {back}
-      ondone={(value) => (result = value)}
+      {ondone}
       focusOnMount={repeating}
     >
       {#snippet stage({ session, active, announce })}
