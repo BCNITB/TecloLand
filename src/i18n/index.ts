@@ -1,4 +1,4 @@
-import es from './es.json';
+import es from './es.json' with { type: 'json' };
 
 export type MessageKey = keyof typeof es;
 

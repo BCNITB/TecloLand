@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { routeHref } from '../../core/router/router';
   import { SETTING_OPTIONS, SETTING_RANGES, settings } from '../../core/settings';
+  import { clipMessage, voice } from '../../core/voice';
   import { t } from '../../i18n';
   import Button from '../components/Button.svelte';
   import Card from '../components/Card.svelte';
@@ -71,7 +73,6 @@
   </Card>
 
   <Card title={t('settings.sound')}>
-    <p>{t('settings.soon')}</p>
     <Toggle
       label={t('settings.voiceOn')}
       checked={current.voiceOn}
@@ -89,11 +90,18 @@
       range={SETTING_RANGES.voiceVolume}
       onchange={(voiceVolume) => settings.set({ voiceVolume })}
     />
+    <div class="row">
+      <Button variant="secondary" onclick={() => void voice.say(clipMessage('ui.sample'), 'urgent')}>
+        {t('settings.voiceSample')}
+      </Button>
+      <Button variant="secondary" href={routeHref('voiceTest')}>{t('settings.voiceTest')}</Button>
+    </div>
     <Toggle
       label={t('settings.soundsOn')}
       checked={current.soundsOn}
       onchange={(soundsOn) => settings.set({ soundsOn })}
     />
+    <p>{t('settings.soundsSoon')}</p>
     <Toggle
       label={t('settings.screenReaderMode')}
       checked={current.screenReaderMode}
@@ -121,3 +129,11 @@
     {/snippet}
   </Dialog>
 </ScreenLayout>
+
+<style>
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+</style>

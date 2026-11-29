@@ -5,6 +5,7 @@ import Home from './Home.svelte';
 import Lessons from './Lessons.svelte';
 import Profile from './Profile.svelte';
 import Settings from './Settings.svelte';
+import VoiceTest from './VoiceTest.svelte';
 
 export const SCREENS: Record<Route, Component> = {
   home: Home,
@@ -12,4 +13,5 @@ export const SCREENS: Record<Route, Component> = {
   games: Games,
   profile: Profile,
   settings: Settings,
+  voiceTest: VoiceTest,
 };

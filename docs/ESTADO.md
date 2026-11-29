@@ -1,30 +1,29 @@
 # Estado de TecloLand
 (Mantener < 30 líneas. Claude lo lee al empezar cada sesión.)
-
 ## Etapa actual
-Etapa 3 – Servicio de voz (pendiente de iniciar)
+Etapa 4 – Entrada de teclado y teclado virtual (pendiente de iniciar)
 
 ## Completado
-- Etapa 0: `docs/PLAN.md` (requisitos, etapas 0-11) y `docs/ARQUITECTURA.md` (módulos, datos, pruebas)
-- Etapa 1: Vite + Svelte 5 + TS, ESLint/Prettier, Vitest, Playwright + axe, PWA offline, rutas por hash, `t()`
-- Etapa 2: `src/core/settings/` (modelo, almacén, `settings.get/set/reset/subscribe`), `src/ui/theme/`
-  (tokens, fuentes, `applySettings`), componentes `Button`, `Card`, `Dialog`, `OptionGroup`, `Toggle`, `RangeField`,
-  panel de ajustes, fuentes OFL en `public/fonts/`, icono definitivo
-  - `test:a11y`: axe en claro, oscuro, alto contraste (7:1) y 200 %; `test:e2e`: teclado, persistencia, diálogo
+- Etapa 0: `docs/PLAN.md` y `docs/ARQUITECTURA.md`. Etapa 1: Vite + Svelte 5 + TS, lint, Vitest, Playwright, PWA, rutas, `t()`
+- Etapa 2: `src/core/settings/` (`settings.get/set/reset/subscribe`), `src/ui/theme/` (tokens, fuentes OFL, `applySettings`),
+  `Button`, `Card`, `Dialog`, `OptionGroup`, `Toggle`, `RangeField`, panel de ajustes; axe en 4 variantes
+- Etapa 3: `src/core/voice/` (`voice.say/repeat/stop/subscribe`, `keyMessage(event.key)`, `feedbackMessage`), F2 global,
+  `VoiceCaption` (subtítulo `aria-live`), pantalla `#/voiceTest` (fuera del menú), `npm run audio`, `docs/AUDIOS.md`
 
 ## Decisiones tomadas
 - Framework UI: Svelte; nombre TecloLand (provisional); `phaser@3` y `fake-indexeddb` se instalan al usarlos
 - Espacio repite la voz salvo si es la tecla objetivo; alternativas: botón y F2
 - TypeScript 6 (`typescript-eslint` y `svelte-check` no admiten la 7); versiones exactas en `package.json`
-- Playwright usa Edge del sistema; la actualización PWA espera a cerrar la app
-- Tema «sistema» se resuelve en JS (`data-theme`, `data-motion`, `data-font` en `<html>`); tokens nuevos en `tokens.css`
-- Fuentes copiadas de `@fontsource` 5.3.0 (sin dependencia npm); ajustes sin soporte caen a memoria con aviso
+- Playwright usa Edge del sistema; la PWA se actualiza al cerrar la app; fuentes copiadas de `@fontsource` 5.3.0
+- Tema «sistema» se resuelve en JS (`data-theme`, `data-motion`, `data-font`); sin soporte, los ajustes van a memoria con aviso
+- Voz: `urgent` corta y vacía la cola, `normal` espera, `low` se descarta si suena algo; `say` resuelve al terminar
+- Sin voz (apagada, lector, sin voz local, antes del primer gesto) queda el texto; con voz no se anuncia, para no duplicar
+- Textos hablados en `voice.*` de `es.json` = nombre del audio; mayúscula = letra + `keys.uppercase`
 
 ## Pendiente / problemas conocidos
-- Voz, sonidos, lector y tiempo se guardan pero aún no actúan: conectarlos y quitar `settings.soon` (Etapa 3 y ss.)
-- Origen y licencia de los audios (decidir antes de la Etapa 3); prueba manual con NVDA/VoiceOver sin hacer
-- `settings.json` sigue en la raíz, sin efecto: moverlo a `.claude/` cambia permisos; falta un sí explícito
-- `npm audit`: avisos moderados (`glob`/`minimatch` vía `vite-plugin-pwa`), solo en compilación
+- Sonidos y tiempo aún no actúan (quitar `settings.soundsSoon` y `settings.soon` al conectarlos); Espacio: Etapa 4
+- Audios 0 de 107, origen y licencia por decidir; sin probar: escucha humana de cada tecla, iOS/Safari, NVDA/VoiceOver
+- `settings.json` en la raíz, sin efecto (moverlo a `.claude/` cambia permisos: falta un sí); `npm audit` moderado, solo al compilar
 
 ## Siguiente acción
-Ejecutar `/etapa 3`.
+Ejecutar `/etapa 4`.

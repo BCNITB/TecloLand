@@ -13,6 +13,7 @@
     "lint": "eslint . && prettier --check --log-level warn .",
     "format": "prettier --write --log-level warn .",
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "audio": "node scripts/audio.mjs",
     "test": "vitest run",
     "test:e2e": "npm run build -- --logLevel warn && playwright test --project=e2e",
     "test:a11y": "npm run build -- --logLevel warn && playwright test --project=a11y"

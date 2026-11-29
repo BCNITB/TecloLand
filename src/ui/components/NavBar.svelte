@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { routeHref, ROUTES, type Route } from '../../core/router/router';
+  import { NAV_ROUTES, routeHref, type Route } from '../../core/router/router';
   import { t } from '../../i18n';
 
   let { current }: { current: Route } = $props();
@@ -7,7 +7,7 @@
 
 <nav aria-label={t('nav.label')}>
   <ul>
-    {#each ROUTES as route (route)}
+    {#each NAV_ROUTES as route (route)}
       <li>
         <a href={routeHref(route)} aria-current={route === current ? 'page' : undefined}>
           {t(`${route}.title`)}

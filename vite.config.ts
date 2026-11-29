@@ -12,7 +12,10 @@ export default defineConfig({
       // La versión nueva espera a que se cierre la app: nunca se interrumpe una partida.
       registerType: 'prompt',
       injectRegister: 'script-defer',
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2,json}'], cleanupOutdatedCaches: true },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,json,mp3,m4a}'],
+        cleanupOutdatedCaches: true,
+      },
       manifest: {
         name: es['app.name'],
         short_name: es['app.name'],

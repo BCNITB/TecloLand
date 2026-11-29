@@ -1,8 +1,10 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
   import { parseRoute, subscribeRoute, type Route } from './core/router/router';
+  import { attachVoiceControls, voice } from './core/voice';
   import { t } from './i18n';
   import NavBar from './ui/components/NavBar.svelte';
+  import VoiceCaption from './ui/components/VoiceCaption.svelte';
   import { SCREENS } from './ui/screens';
 
   let route = $state<Route>(parseRoute(window.location.hash));
@@ -22,8 +24,11 @@
     document.title = `${t(`${route}.title`)} – ${t('app.name')}`;
   });
 
+  onMount(() => attachVoiceControls(voice));
+
   onMount(() =>
     subscribeRoute(async (next) => {
+      voice.stop();
       route = next;
       await tick();
       focusHeading(); // el lector de pantalla anuncia la pantalla nueva
@@ -38,3 +43,4 @@
 <main id="main">
   <Screen />
 </main>
+<VoiceCaption />
