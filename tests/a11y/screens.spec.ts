@@ -27,6 +27,13 @@ async function startLesson(page: Page, settings: SettingsPatch) {
   await expect(page.getByRole('application')).toBeFocused();
 }
 
+async function startGame(page: Page, settings: SettingsPatch) {
+  await open(page, 'games', settings);
+  await page.getByRole('link', { name: es['games.play'] }).click();
+  await page.getByRole('button', { name: es['lesson.start'] }).click();
+  await expect(page.locator('[data-testid=game-stage] canvas')).toBeVisible({ timeout: 20_000 });
+}
+
 async function expectNoViolations(page: Page, settings: SettingsPatch) {
   await expect(page.locator('html')).toHaveAttribute('data-theme', settings.theme ?? '');
   const enhanced = settings.theme === 'highContrast'; // 7:1
@@ -49,6 +56,14 @@ for (const [name, settings] of Object.entries(VARIANTS)) {
     await expectNoViolations(page, settings);
     for (const key of 'fffjjjfjfjfjfjffjjffjj') await page.keyboard.press(key);
     await expect(page.getByRole('heading', { name: es['lesson.result'] })).toBeVisible();
+    await expectNoViolations(page, settings);
+  });
+
+  test(`axe sin errores: Globos en marcha y terminado, ${name}`, async ({ page }) => {
+    await startGame(page, settings);
+    await expectNoViolations(page, settings);
+    for (const key of 'fffjjjfjfjfjfjffjjffjj') await page.keyboard.press(key);
+    await expect(page.getByRole('heading', { name: es['game.result'] })).toBeVisible();
     await expectNoViolations(page, settings);
   });
 
@@ -76,6 +91,15 @@ test('al 200 % en pantalla estrecha no hay desplazamiento horizontal: lección e
 }) => {
   await page.setViewportSize({ width: 360, height: 640 });
   await startLesson(page, { textScale: 2, font: 'openDyslexic' });
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test('al 200 % en pantalla estrecha no hay desplazamiento horizontal: Globos', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await startGame(page, { textScale: 2, font: 'openDyslexic' });
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );

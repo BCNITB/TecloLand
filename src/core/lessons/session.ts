@@ -5,6 +5,8 @@ import type { Lesson, SessionEvent, SessionResult, SessionTarget } from './types
 export interface Session {
   /** `null` al terminar. */
   readonly target: SessionTarget | null;
+  /** La tecla de ahora y las siguientes, como mucho `count`. */
+  upcoming(count: number): readonly SessionTarget[];
   /** Teclas de toda la lección. */
   readonly total: number;
   /** `null` si la pulsación no cuenta. */
@@ -43,6 +45,7 @@ export function createSession(lesson: Lesson, now: () => number = () => performa
     get target() {
       return targets[index] ?? null;
     },
+    upcoming: (count) => targets.slice(index, index + count),
     total: targets.length,
     press({ type, key }) {
       const target = targets[index];

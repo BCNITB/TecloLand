@@ -1,7 +1,13 @@
 <script lang="ts">
-  import { onMount, tick } from 'svelte';
+  import { onMount, tick, type Snippet } from 'svelte';
   import { ES_LAYOUT, keySequence, matchesLayout, stepChar, type KeyPress } from '../../core/input';
-  import { createSession, type Lesson, type SessionEvent, type SessionResult } from '../../core/lessons';
+  import {
+    createSession,
+    type Lesson,
+    type Session,
+    type SessionEvent,
+    type SessionResult,
+  } from '../../core/lessons';
   import { routeHref } from '../../core/router/router';
   import { feedbackMessage, keyMessage, spokenMessage, voice } from '../../core/voice';
   import { t } from '../../i18n';
@@ -18,8 +24,21 @@
     ondone: (result: SessionResult) => void;
     /** Lleva el foco a «Empezar» (al repetir la lección). */
     focusOnMount?: boolean;
+    /** Los juegos cambian los textos y añaden su dibujo. */
+    introKey?: Lesson['introKey'];
+    zoneLabel?: string;
+    back?: { href: string; label: string };
+    stage?: Snippet<[{ session: Session; active: boolean; announce: (key: Lesson['introKey']) => void }]>;
   }
-  let { lesson, ondone, focusOnMount = false }: Props = $props();
+  let {
+    lesson,
+    ondone,
+    focusOnMount = false,
+    introKey = lesson.introKey,
+    zoneLabel = t('lesson.zone'),
+    back = { href: routeHref('lessons'), label: t('lesson.back') },
+    stage,
+  }: Props = $props();
 
   /** Elogio hablado cada tantos aciertos: entre medias, la siguiente tecla suena sin espera. */
   const PRAISE_EVERY = 4;
@@ -31,6 +50,7 @@
   let zone = $state<KeyZone>();
   let controls: HTMLElement;
   let started = $state(false);
+  let active = $state(false);
   let target = $state.raw(session.target);
   let current = $state(0);
   let feedback = $state('');
@@ -53,8 +73,15 @@
     started = true;
     await tick();
     zone?.focus();
-    if (first) void voice.say(spokenMessage(lesson.introKey), 'urgent');
+    if (first) void voice.say(spokenMessage(introKey), 'urgent');
     sayTarget(first ? 'normal' : 'urgent');
+  }
+
+  function announce(key: Lesson['introKey']) {
+    const message = spokenMessage(key);
+    feedback = message.text;
+    void voice.say(message, 'normal');
+    sayTarget('normal');
   }
 
   function onhit() {
@@ -120,14 +147,22 @@
   {#if started}
     <Button variant="secondary" onclick={() => void voice.repeat()}>{t('voiceTest.repeat')}</Button>
   {/if}
-  <Button variant="secondary" href={routeHref('lessons')}>{t('lesson.back')}</Button>
+  <Button variant="secondary" href={back.href}>{back.label}</Button>
 </div>
 
 {#if started && target}
-  <Card title={t('lesson.zone')}>
+  <Card title={zoneLabel}>
     <p>{`${t('lesson.exercise')} ${target.exercise + 1} ${t('lesson.of')} ${lesson.exercises.length}`}</p>
     <progress max={session.total} value={target.index} aria-label={t('lesson.progress')}></progress>
-    <KeyZone bind:this={zone} label={t('lesson.zone')} target={target.key} {onpress} {onexit}>
+    <KeyZone
+      bind:this={zone}
+      label={zoneLabel}
+      target={target.key}
+      {onpress}
+      {onexit}
+      onactive={(value) => (active = value)}
+    >
+      {@render stage?.({ session, active, announce })}
       <TargetText {target} />
       <!-- Se oye por la voz; aquí solo se ve. -->
       <p class="feedback" aria-hidden="true" data-testid="lesson-feedback">{feedback}</p>

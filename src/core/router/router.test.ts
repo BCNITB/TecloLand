@@ -19,6 +19,7 @@ describe('router', () => {
     expect(parseRoute(href)).toBe('lesson');
     expect(parseParam(href)).toBe('home-01-fj');
     expect(parseParam('#/lesson/')).toBe('');
+    expect(parseParam('#/game/balloons/home-01-fj')).toBe('balloons/home-01-fj');
   });
 
   it('avisa de los cambios hasta cancelar la suscripción', () => {

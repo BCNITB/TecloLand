@@ -6,19 +6,25 @@
   import { t } from '../../i18n';
   import Button from '../components/Button.svelte';
 
-  let { result, onrepeat }: { result: SessionResult; onrepeat: () => void } = $props();
+  interface Props {
+    result: SessionResult;
+    onrepeat: () => void;
+    /** Al terminar un juego: adónde se vuelve. */
+    game?: { href: string; label: string };
+  }
+  let { result, onrepeat, game }: Props = $props();
 
-  const next = nextLesson(LESSONS, progress.get());
+  const next = $derived(game ? undefined : nextLesson(LESSONS, progress.get()));
   let heading: HTMLElement;
 
   onMount(() => {
     // Al título y no a un botón: una tecla de más no salta la pantalla.
     heading.focus();
-    void voice.say(spokenMessage('voice.feedback.done'), 'urgent');
+    void voice.say(spokenMessage(game ? 'voice.games.done' : 'voice.feedback.done'), 'urgent');
   });
 </script>
 
-<h2 tabindex="-1" bind:this={heading}>{t('lesson.result')}</h2>
+<h2 tabindex="-1" bind:this={heading}>{t(game ? 'game.result' : 'lesson.result')}</h2>
 <dl>
   <div>
     <dt>{t('lesson.hits')}</dt>
@@ -37,8 +43,10 @@
 </dl>
 <div class="row">
   {#if next}<Button size="large" href={routeHref('lesson', next.id)}>{t('lesson.nextLesson')}</Button>{/if}
-  <Button variant="secondary" onclick={onrepeat}>{t('lesson.repeat')}</Button>
-  <Button variant="secondary" href={routeHref('lessons')}>{t('lesson.back')}</Button>
+  <Button variant="secondary" onclick={onrepeat}>{t(game ? 'game.repeat' : 'lesson.repeat')}</Button>
+  <Button variant="secondary" href={game?.href ?? routeHref('lessons')}>
+    {game?.label ?? t('lesson.back')}
+  </Button>
 </div>
 
 <style>

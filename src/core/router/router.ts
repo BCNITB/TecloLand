@@ -3,6 +3,7 @@ export const ROUTES = [
   'lessons',
   'lesson',
   'games',
+  'game',
   'profile',
   'settings',
   'voiceTest',
@@ -26,9 +27,9 @@ export function parseRoute(hash: string): Route {
   return ROUTES.find((route) => route === path) ?? 'home';
 }
 
-/** Lo que sigue a la ruta: `#/lesson/<id>`. Vacío si no hay nada. */
+/** Lo que sigue a la ruta: `#/lesson/<id>`, `#/game/<juego>/<lección>`. Vacío si no hay nada. */
 export function parseParam(hash: string): string {
-  return segments(hash)[1] ?? '';
+  return segments(hash).slice(1).join('/');
 }
 
 function segments(hash: string): string[] {

@@ -102,7 +102,6 @@
       checked={current.soundsOn}
       onchange={(soundsOn) => settings.set({ soundsOn })}
     />
-    <p>{t('settings.soundsSoon')}</p>
     <Toggle
       label={t('settings.screenReaderMode')}
       checked={current.screenReaderMode}
@@ -111,7 +110,7 @@
   </Card>
 
   <Card title={t('settings.pace')}>
-    <p>{t('settings.soon')}</p>
+    <p>{t('settings.timeHelp')}</p>
     <Toggle
       label={t('settings.noTimeLimits')}
       checked={current.noTimeLimits}

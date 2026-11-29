@@ -17,6 +17,13 @@ function result(patch: Partial<SessionResult> = {}): SessionResult {
   return { lessonId: 'home-01-fj', hits: 1, misses: 0, accuracy: 1, cpm: 10, keys: {}, ...patch };
 }
 
+it('la sesión adelanta las teclas siguientes', () => {
+  const session = createSession(lessonWith(keys('f', 'j', 'f')));
+  session.press(char('f'));
+  expect(session.upcoming(5).map(({ key }) => key)).toEqual(['j', 'f']);
+  expect(session.upcoming(1)).toEqual([session.target]);
+});
+
 describe('contenido', () => {
   it('ids y orden no se repiten, y hay una lección abierta desde el principio', () => {
     expect(new Set(LESSONS.map(({ id }) => id)).size).toBe(LESSONS.length);

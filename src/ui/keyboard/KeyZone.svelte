@@ -11,9 +11,11 @@
     onpress: (press: KeyPress) => void;
     /** Escape sale: quien usa la zona decide adónde va el foco. */
     onexit: () => void;
+    /** El foco entra en la zona o sale de ella. */
+    onactive?: (active: boolean) => void;
     children: Snippet;
   }
-  let { label, target, onpress, onexit, children }: Props = $props();
+  let { label, target, onpress, onexit, onactive, children }: Props = $props();
 
   const id = $props.id();
   let zone: HTMLElement;
@@ -31,9 +33,21 @@
     const onKeydown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onexit();
     };
+    const onFocus = () => onactive?.(true);
+    // Al desmontar también salta `blur`, en plena actualización de Svelte: se avisa después y solo si sigue.
+    let mounted = true;
+    const onBlur = () =>
+      queueMicrotask(() => {
+        if (mounted) onactive?.(false);
+      });
     zone.addEventListener('keydown', onKeydown);
+    zone.addEventListener('focus', onFocus);
+    zone.addEventListener('blur', onBlur);
     return () => {
+      mounted = false;
       zone.removeEventListener('keydown', onKeydown);
+      zone.removeEventListener('focus', onFocus);
+      zone.removeEventListener('blur', onBlur);
       input.destroy();
     };
   });
