@@ -31,6 +31,12 @@ describe('contenido', () => {
     expect(nextLesson(LESSONS, {})?.id).toBe('home-01-fj');
   });
 
+  it('la ruta tiene 30 lecciones y enseña todas las letras y cifras', () => {
+    expect(LESSONS).toHaveLength(30);
+    const taught = new Set(LESSONS.flatMap(({ newKeys }) => newKeys));
+    for (const key of 'abcdefghijklmnñopqrstuvwxyz0123456789áéíóúü') expect(taught).toContain(key);
+  });
+
   it.each(LESSONS.map((lesson) => [lesson.id, lesson] as const))(
     '%s: se puede escribir y nombrar',
     (_, lesson) => {
@@ -39,7 +45,8 @@ describe('contenido', () => {
       const known = new Set([...earlier, lesson].flatMap(({ newKeys }) => newKeys));
       for (const { kind, items } of lesson.exercises) {
         for (const key of kind === 'key' ? items : items.flatMap((item) => [...item.normalize('NFC')])) {
-          expect(known).toContain(key);
+          // Con Mayús ya enseñada, vale la mayúscula de una letra conocida.
+          expect(known).toContain(known.has('Shift') && !known.has(key) ? key.toLowerCase() : key);
           expect(keySequence(ES_LAYOUT, key)).not.toEqual([]);
           expect(keyMessage(key)).not.toBeNull();
         }

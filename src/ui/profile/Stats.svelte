@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { LESSONS } from '../../core/lessons';
+  import { allLessons, LESSONS, lessonTitle } from '../../core/lessons';
   import { summarizeKeys, type Profile } from '../../core/storage';
   import { t } from '../../i18n';
   import Card from '../components/Card.svelte';
@@ -7,11 +7,12 @@
   let { profile }: { profile: Profile } = $props();
 
   const done = $derived(
-    LESSONS.flatMap((lesson) => {
+    allLessons().flatMap((lesson) => {
       const best = profile.progress[lesson.id];
       return best?.completed ? [{ lesson, best }] : [];
     }),
   );
+  const route = $derived(done.filter(({ lesson }) => lesson.stage !== 'custom'));
   const keys = $derived(summarizeKeys(profile.keyStats));
 
   function list(names: readonly string[]): string {
@@ -20,12 +21,12 @@
 </script>
 
 <Card title={t('profile.learned')}>
-  <p>{t('profile.lessonsDone')} <strong>{done.length} / {LESSONS.length}</strong></p>
+  <p>{t('profile.lessonsDone')} <strong>{route.length} / {LESSONS.length}</strong></p>
   {#if done.length === 0}<p>{t('profile.noLessons')}</p>{/if}
   <ul>
     {#each done as { lesson, best } (lesson.id)}
       <li>
-        <strong>{t(lesson.titleKey)}</strong>
+        <strong>{lessonTitle(lesson)}</strong>
         <p>{t('profile.best')} {Math.round(best.bestAccuracy * 100)} %</p>
         {#if best.bestCpm > 0}<p>{t('lesson.pace')} {best.bestCpm} {t('lesson.perMinute')}</p>{/if}
         <p>{t('profile.attempts')} {best.attempts}</p>

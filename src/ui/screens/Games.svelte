@@ -1,53 +1,80 @@
+<script lang="ts" module>
+  /** Lo último elegido: se conserva al volver de un juego. */
+  let lastChoice = '';
+</script>
+
 <script lang="ts">
-  import { isUnlocked, LESSONS } from '../../core/lessons';
+  import { allLessons, groupByStage, isUnlocked, LESSONS, lessonTitle } from '../../core/lessons';
   import { routeHref } from '../../core/router/router';
   import { profiles } from '../../core/storage';
   import { GAME_IDS } from '../../games/loader';
   import { t } from '../../i18n';
+  import Picture from '../art/Picture.svelte';
+  import { GAME_PICTURES } from '../art/pictures';
   import Button from '../components/Button.svelte';
   import Card from '../components/Card.svelte';
   import ScreenLayout from '../components/ScreenLayout.svelte';
+  import Select from '../components/Select.svelte';
 
-  const open = LESSONS.filter((lesson) => isUnlocked(lesson, profiles.progress()));
-  const pending = open.length < LESSONS.length;
+  const open = allLessons().filter((lesson) => isUnlocked(lesson, profiles.progress()));
+  const route = open.filter(({ stage }) => stage !== 'custom');
+  const groups = groupByStage(open).map(({ stage, lessons }) => ({
+    label: t(`lessons.stage.${stage}`),
+    options: lessons.map((lesson) => ({ value: lesson.id, label: lessonTitle(lesson) })),
+  }));
+
+  // Para empezar, la lección más avanzada.
+  let chosen = $state.raw(open.find(({ id }) => id === lastChoice) ?? route.at(-1) ?? open[0]);
+
+  function choose(id: string) {
+    lastChoice = id;
+    chosen = open.find((lesson) => lesson.id === id);
+  }
 </script>
 
 <ScreenLayout route="games">
-  {#each GAME_IDS as game (game)}
-    {@const lessons = open.filter((lesson) => lesson.games.includes(game))}
-    <Card title={t(`games.${game}`)}>
-      <p>{t(`games.${game}.text`)}</p>
-      {#if lessons.length === 0}<p>{t('games.locked')}</p>{/if}
-      <ul>
-        {#each lessons as lesson (lesson.id)}
-          {@const titleId = `${game}-${lesson.id}`}
-          <li>
-            <span id={titleId}>{t(lesson.titleKey)}</span>
-            <Button href={routeHref('game', `${game}/${lesson.id}`)} describedBy={titleId}>
+  <Select label={t('games.lesson')} {groups} value={chosen?.id ?? ''} onchange={choose} />
+  <div class="cards">
+    {#each GAME_IDS as game (game)}
+      {@const titleId = `game-${game}`}
+      <Card title={t(`games.${game}`)}>
+        <div class="about">
+          <Picture drawing={GAME_PICTURES[game]} size="5rem" />
+          <p id={titleId}>{t(`games.${game}.text`)}</p>
+        </div>
+        {#if chosen?.games.includes(game)}
+          <div>
+            <Button href={routeHref('game', `${game}/${chosen.id}`)} describedBy={titleId}>
               {t('games.play')}
             </Button>
-          </li>
-        {/each}
-      </ul>
-    </Card>
-  {/each}
-  {#if pending}<p>{t('games.more')}</p>{/if}
+          </div>
+        {:else if open.some((lesson) => lesson.games.includes(game))}
+          <p>{t('games.otherLesson')}</p>
+        {:else}
+          <p>{t('games.locked')}</p>
+        {/if}
+      </Card>
+    {/each}
+  </div>
+  {#if route.length < LESSONS.length}<p>{t('games.more')}</p>{/if}
 </ScreenLayout>
 
 <style>
-  ul {
+  .cards {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
+    gap: 0 var(--space-3);
+    margin-top: var(--space-2);
   }
 
-  li {
+  .about {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     gap: var(--space-3);
+  }
+
+  p {
+    min-width: 0;
+    margin: 0;
   }
 </style>

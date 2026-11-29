@@ -43,6 +43,21 @@
   <NavBar current={route} />
 </header>
 <main id="main">
-  {#key param}<Screen />{/key}
+  {#key `${route}/${param}`}
+    <div class="screen"><Screen /></div>
+  {/key}
 </main>
 <VoiceCaption />
+
+<style>
+  /* Entrada suave; sin cambiar la opacidad, el texto se lee desde el primer momento. */
+  .screen {
+    animation: enter 0.25s ease-out;
+  }
+
+  @keyframes enter {
+    from {
+      transform: translateY(0.75rem);
+    }
+  }
+</style>

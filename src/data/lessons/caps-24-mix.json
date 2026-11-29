@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "caps-24-mix",
+  "order": 24,
+  "stage": "capsAccents",
+  "titleKey": "lessons.caps24.title",
+  "introKey": "voice.lessons.caps24-intro",
+  "newKeys": [],
+  "exercises": [
+    {
+      "id": "e1",
+      "kind": "word",
+      "items": ["Perú", "Japón", "México"],
+      "repeat": 1
+    },
+    {
+      "id": "e2",
+      "kind": "word",
+      "items": ["Málaga", "Cádiz"],
+      "repeat": 1
+    },
+    {
+      "id": "e3",
+      "kind": "word",
+      "items": ["África", "Ángel"],
+      "repeat": 1
+    }
+  ],
+  "unlock": {
+    "requires": ["caps-23-ou"]
+  },
+  "games": ["balloons", "race", "catch", "magicWords"]
+}

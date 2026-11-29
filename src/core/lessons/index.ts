@@ -1,4 +1,6 @@
-export { findLesson, LESSONS } from './catalog';
+export { LESSONS } from './catalog';
+export { customLessons } from './custom';
+export { allLessons, findLesson, groupByStage, lessonTitle } from './library';
 export { isUnlocked, nextLesson } from './progress';
 export { createSession, type Session } from './session';
 export type {

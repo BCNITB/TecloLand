@@ -7,7 +7,3 @@ const files = import.meta.glob<unknown>('../../data/lessons/*.json', { eager: tr
 export const LESSONS: readonly Lesson[] = Object.values(files)
   .map(parseLesson)
   .sort((a, b) => a.order - b.order);
-
-export function findLesson(id: string): Lesson | undefined {
-  return LESSONS.find((lesson) => lesson.id === id);
-}

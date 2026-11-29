@@ -75,7 +75,7 @@ describe('modelo', () => {
     };
     expect(parseProfile(broken)).toMatchObject({
       alias: '',
-      avatarId: 'cat',
+      avatarId: 'teclo',
       progress: {},
       rewards: { stars: 0, collectibles: [] },
     });

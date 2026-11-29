@@ -3,12 +3,13 @@
   import { routeHref } from '../../core/router/router';
   import { AVATARS, profiles, type ProfileLook } from '../../core/storage';
   import { t, type MessageKey } from '../../i18n';
+  import Mascot from '../art/Mascot.svelte';
   import Button from '../components/Button.svelte';
   import Card from '../components/Card.svelte';
   import OptionGroup from '../components/OptionGroup.svelte';
   import ScreenLayout from '../components/ScreenLayout.svelte';
   import Collection from '../profile/Collection.svelte';
-  import { avatarEmoji, displayName } from '../profile/labels';
+  import { displayName } from '../profile/labels';
   import ProfileForm from '../profile/ProfileForm.svelte';
   import Stats from '../profile/Stats.svelte';
 
@@ -24,9 +25,12 @@
     current.profiles.map((profile) => ({
       value: profile.id,
       label: displayName(profile),
-      icon: avatarEmoji(profile.avatarId),
     })),
   );
+
+  function avatarOf(id: string) {
+    return current.profiles.find((profile) => profile.id === id)?.avatarId ?? AVATARS[0];
+  }
 
   function announce(key: MessageKey) {
     const now = profiles.get().active;
@@ -73,7 +77,11 @@
       />
     {:else}
       {#if active}
-        <OptionGroup legend={t('profile.choose')} {options} value={active.id} onchange={select} />
+        <OptionGroup legend={t('profile.choose')} {options} value={active.id} onchange={select}>
+          {#snippet icon(id)}
+            <Mascot id={avatarOf(id)} />
+          {/snippet}
+        </OptionGroup>
       {:else}
         <p>{t('profile.none')}</p>
       {/if}

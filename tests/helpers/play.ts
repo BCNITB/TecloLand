@@ -1,14 +1,6 @@
 import { expect, type Page } from '@playwright/test';
-import home01 from '../../src/data/lessons/home-01-fj.json' with { type: 'json' };
-import home02 from '../../src/data/lessons/home-02-dk.json' with { type: 'json' };
-import home03 from '../../src/data/lessons/home-03-sl.json' with { type: 'json' };
-import home04 from '../../src/data/lessons/home-04-aene.json' with { type: 'json' };
-import home05 from '../../src/data/lessons/home-05-words.json' with { type: 'json' };
 import es from '../../src/i18n/es.json' with { type: 'json' };
-
-type LessonJson = Pick<typeof home01, 'id' | 'exercises'>;
-
-const LESSONS: readonly LessonJson[] = [home01, home02, home03, home04, home05];
+import { LESSONS } from './lessons';
 
 /** Teclas de una lección, en orden. Todas son de un carácter. */
 export function keysOf(lessonId: string): string[] {
@@ -24,15 +16,16 @@ export async function begin(page: Page) {
   await expect(page.getByRole('application')).toBeFocused();
 }
 
-/** Playwright no sabe pulsar la Ñ: se envía la tecla del teclado español. */
+/** Playwright no sabe pulsar la Ñ ni las tildes: se envía la tecla del teclado español. */
 export async function typeKeys(page: Page, keys: readonly string[]) {
   for (const key of keys) {
-    if (key !== 'ñ') await page.keyboard.press(key);
+    if (/^[a-z0-9]$/i.test(key)) await page.keyboard.press(key);
     else {
-      await page.getByRole('application').evaluate((zone) => {
-        const init = { code: 'Semicolon', key: 'ñ', bubbles: true, cancelable: true };
+      await page.getByRole('application').evaluate((zone, value) => {
+        const code = value === 'ñ' ? 'Semicolon' : '';
+        const init = { code, key: value, bubbles: true, cancelable: true };
         zone.dispatchEvent(new KeyboardEvent('keydown', init));
-      });
+      }, key);
     }
   }
 }

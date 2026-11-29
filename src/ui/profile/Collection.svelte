@@ -1,8 +1,9 @@
 <script lang="ts">
   import { COLLECTIBLES, nextCollectible, type Rewards } from '../../core/rewards/rewards';
   import { t } from '../../i18n';
+  import Picture from '../art/Picture.svelte';
+  import { STAR, STICKERS } from '../art/pictures';
   import Card from '../components/Card.svelte';
-  import { stickerEmoji } from './labels';
 
   let { rewards }: { rewards: Rewards } = $props();
   const next = $derived(nextCollectible(rewards));
@@ -11,7 +12,8 @@
 <Card title={t('profile.stars')}>
   <p class="total">
     {t('profile.starsTotal')}
-    <strong data-testid="profile-stars">{rewards.stars}</strong> <span aria-hidden="true">⭐</span>
+    <strong data-testid="profile-stars">{rewards.stars}</strong>
+    <Picture drawing={STAR} size="2rem" />
   </p>
   <p>
     {#if next}{t('profile.nextSticker')} <strong>{next.missing}</strong>{:else}{t('profile.allStickers')}{/if}
@@ -24,7 +26,11 @@
     {#each COLLECTIBLES as { id } (id)}
       {@const owned = rewards.collectibles.includes(id)}
       <li class={{ owned }}>
-        <span class="picture" aria-hidden="true">{owned ? stickerEmoji(id) : '?'}</span>
+        {#if owned}
+          <Picture drawing={STICKERS[id]} size="4rem" />
+        {:else}
+          <span class="picture" aria-hidden="true">?</span>
+        {/if}
         {owned ? t(`sticker.${id}`) : t('profile.hidden')}
       </li>
     {/each}
@@ -65,6 +71,6 @@
 
   .picture {
     font-size: 2.5rem;
-    line-height: 1.2;
+    line-height: 4rem;
   }
 </style>

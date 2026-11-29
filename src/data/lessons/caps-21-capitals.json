@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "caps-21-capitals",
+  "order": 21,
+  "stage": "capsAccents",
+  "titleKey": "lessons.caps21.title",
+  "introKey": "voice.lessons.caps21-intro",
+  "newKeys": ["Shift"],
+  "exercises": [
+    {
+      "id": "e1",
+      "kind": "key",
+      "items": ["F", "J"],
+      "repeat": 2
+    },
+    {
+      "id": "e2",
+      "kind": "key",
+      "items": ["A", "Ñ", "S", "L"],
+      "repeat": 1
+    },
+    {
+      "id": "e3",
+      "kind": "word",
+      "items": ["Ana", "Leo", "Marta", "Hugo"],
+      "repeat": 1
+    }
+  ],
+  "unlock": {
+    "requires": ["numbers-20-7890"]
+  },
+  "games": ["balloons", "race", "catch", "magicWords"]
+}

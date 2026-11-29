@@ -9,7 +9,11 @@ import {
   type Rewards,
 } from '../rewards/rewards';
 
-export const AVATARS = ['cat', 'dog', 'fox', 'panda', 'frog', 'owl', 'turtle', 'octopus'] as const;
+/** El primero es el de quien no elige. El dibujo elegido es también la mascota guía. */
+// prettier-ignore
+export const AVATARS = [
+  'teclo', 'robot', 'hummingbird', 'cat', 'dog', 'fox', 'panda', 'frog', 'owl', 'turtle', 'octopus',
+] as const;
 export type AvatarId = (typeof AVATARS)[number];
 export const MAX_ALIAS = 20;
 

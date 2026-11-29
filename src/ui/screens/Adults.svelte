@@ -3,12 +3,13 @@
   import { routeHref } from '../../core/router/router';
   import { profiles, type Profile } from '../../core/storage';
   import { t } from '../../i18n';
+  import Mascot from '../art/Mascot.svelte';
   import Button from '../components/Button.svelte';
   import Card from '../components/Card.svelte';
   import ScreenLayout from '../components/ScreenLayout.svelte';
   import DeleteDialog from '../profile/DeleteDialog.svelte';
   import { downloadText } from '../profile/download';
-  import { avatarEmoji, displayName } from '../profile/labels';
+  import { displayName } from '../profile/labels';
 
   let current = $state.raw(profiles.get());
   let asking = $state(false);
@@ -60,7 +61,7 @@
         {#each current.profiles as profile (profile.id)}
           <li>
             <span id="delete-{profile.id}">
-              <span aria-hidden="true">{avatarEmoji(profile.avatarId)}</span>
+              <Mascot id={profile.avatarId} />
               {displayName(profile)}
             </span>
             <Button variant="secondary" onclick={() => ask(profile)} describedBy="delete-{profile.id}">

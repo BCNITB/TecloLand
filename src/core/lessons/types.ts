@@ -19,7 +19,10 @@ export interface Lesson {
   schemaVersion: 1;
   id: string;
   order: number;
-  stage: (typeof STAGES)[number];
+  /** `custom`: añadida desde un archivo, fuera de la ruta. */
+  stage: (typeof STAGES)[number] | 'custom';
+  /** Título libre de las añadidas; las de la ruta usan `titleKey`. */
+  title?: string;
   titleKey: MessageKey;
   introKey: VoiceKey;
   newKeys: readonly string[];

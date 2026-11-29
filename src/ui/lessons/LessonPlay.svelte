@@ -11,12 +11,14 @@
   import { routeHref } from '../../core/router/router';
   import { feedbackMessage, keyMessage, spokenMessage, voice } from '../../core/voice';
   import { t } from '../../i18n';
+  import Mascot, { type Mood } from '../art/Mascot.svelte';
   import Button from '../components/Button.svelte';
   import Card from '../components/Card.svelte';
   import FingerHint from '../keyboard/FingerHint.svelte';
   import Hands from '../keyboard/Hands.svelte';
   import Keyboard from '../keyboard/Keyboard.svelte';
   import KeyZone from '../keyboard/KeyZone.svelte';
+  import { guideId } from '../profile/labels';
   import TargetText from './TargetText.svelte';
 
   interface Props {
@@ -54,6 +56,7 @@
   let target = $state.raw(session.target);
   let current = $state(0);
   let feedback = $state('');
+  let mood = $state<Mood>('hello');
   let capsLock = $state(false);
   let foreign = $state(false);
   let hits = 0;
@@ -95,6 +98,7 @@
     const message = feedbackMessage('hit', praises);
     struggled = false;
     feedback = `✓ ${message.text}`;
+    mood = 'party';
     if (praise) {
       praises += 1;
       void voice.say(message, 'urgent');
@@ -106,6 +110,7 @@
     const message = feedbackMessage('miss', misses);
     misses += 1;
     struggled = true;
+    mood = 'cheer';
     feedback = message.text;
     void voice.say(message, 'urgent');
     sayTarget('normal');
@@ -169,7 +174,10 @@
       {@render stage?.({ session, active, announce })}
       <TargetText {target} />
       <!-- Se oye por la voz; aquí solo se ve. -->
-      <p class="feedback" aria-hidden="true" data-testid="lesson-feedback">{feedback}</p>
+      <div class="guide" aria-hidden="true">
+        <Mascot id={guideId()} {mood} size="4rem" />
+        <p class="feedback" data-testid="lesson-feedback">{feedback}</p>
+      </div>
       <FingerHint {steps} {current} />
       <Keyboard step={steps[current] ?? null} />
       <Hands step={steps[current] ?? null} />
@@ -192,6 +200,12 @@
     width: 100%;
     height: 1.5rem;
     accent-color: var(--color-primary);
+  }
+
+  .guide {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
   }
 
   /* Altura reservada: el teclado no salta al aparecer el texto. */

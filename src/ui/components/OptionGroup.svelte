@@ -1,11 +1,15 @@
 <script lang="ts" generics="T extends string | number">
+  import type { Snippet } from 'svelte';
+
   interface Props {
     legend: string;
-    options: readonly { value: T; label: string; icon?: string }[];
+    options: readonly { value: T; label: string }[];
     value: T;
     onchange: (value: T) => void;
+    /** Dibujo de cada opción; su texto va siempre al lado. */
+    icon?: Snippet<[T]>;
   }
-  let { legend, options, value, onchange }: Props = $props();
+  let { legend, options, value, onchange, icon }: Props = $props();
   const name = $props.id();
 </script>
 
@@ -21,7 +25,7 @@
           checked={option.value === value}
           onchange={() => onchange(option.value)}
         />
-        {#if option.icon}<span class="icon" aria-hidden="true">{option.icon}</span>{/if}
+        {@render icon?.(option.value)}
         {option.label}
       </label>
     {/each}
@@ -62,11 +66,6 @@
   label:has(:checked) {
     border-color: var(--color-primary);
     background: var(--color-selected);
-  }
-
-  .icon {
-    font-size: 1.75rem;
-    line-height: 1;
   }
 
   input {

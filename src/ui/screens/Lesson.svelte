@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { findLesson, isUnlocked, type SessionResult } from '../../core/lessons';
+  import { findLesson, isUnlocked, lessonTitle, type SessionResult } from '../../core/lessons';
   import type { RewardGain } from '../../core/rewards/rewards';
   import { parseParam, routeHref } from '../../core/router/router';
   import { profiles } from '../../core/storage';
@@ -28,7 +28,7 @@
 
 <ScreenLayout
   route="lesson"
-  title={lesson && t(lesson.titleKey)}
+  title={lesson && lessonTitle(lesson)}
   intro={lesson && t(open ? lesson.introKey : 'lesson.lockedIntro')}
 >
   {#if !lesson || !open}

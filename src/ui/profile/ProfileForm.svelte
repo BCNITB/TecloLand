@@ -2,10 +2,10 @@
   import { onMount } from 'svelte';
   import { AVATARS, MAX_ALIAS, type ProfileLook } from '../../core/storage';
   import { t } from '../../i18n';
+  import Mascot from '../art/Mascot.svelte';
   import Button from '../components/Button.svelte';
   import OptionGroup from '../components/OptionGroup.svelte';
   import TextField from '../components/TextField.svelte';
-  import { avatarEmoji } from './labels';
 
   interface Props {
     initial: ProfileLook;
@@ -21,7 +21,7 @@
   let avatarId = $state(initial.avatarId);
   let field: TextField;
 
-  const avatars = AVATARS.map((value) => ({ value, label: t(`avatar.${value}`), icon: avatarEmoji(value) }));
+  const avatars = AVATARS.map((value) => ({ value, label: t(`avatar.${value}`) }));
 
   function onsubmit(event: SubmitEvent) {
     event.preventDefault();
@@ -44,7 +44,9 @@
     options={avatars}
     value={avatarId}
     onchange={(value) => (avatarId = value)}
-  />
+  >
+    {#snippet icon(id)}<Mascot {id} />{/snippet}
+  </OptionGroup>
   <div class="row">
     <Button type="submit">{t('profile.save')}</Button>
     <Button variant="secondary" onclick={oncancel}>{t('profile.cancel')}</Button>

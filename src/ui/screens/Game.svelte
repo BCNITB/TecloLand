@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { findLesson, isUnlocked, type SessionResult } from '../../core/lessons';
+  import { findLesson, isUnlocked, lessonTitle, type SessionResult } from '../../core/lessons';
   import type { RewardGain } from '../../core/rewards/rewards';
   import { parseParam, routeHref } from '../../core/router/router';
   import { profiles } from '../../core/storage';
@@ -35,7 +35,7 @@
 
 <ScreenLayout
   route="game"
-  title={playable ? `${t(`games.${playable.game}`)} – ${t(playable.lesson.titleKey)}` : undefined}
+  title={playable ? `${t(`games.${playable.game}`)} – ${lessonTitle(playable.lesson)}` : undefined}
   intro={playable ? t(`voice.games.${playable.game}-intro`) : undefined}
 >
   {#if !playable}

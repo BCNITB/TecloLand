@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "words-27-long",
+  "order": 27,
+  "stage": "words",
+  "titleKey": "lessons.words27.title",
+  "introKey": "voice.lessons.words27-intro",
+  "newKeys": [],
+  "exercises": [
+    {
+      "id": "e1",
+      "kind": "word",
+      "items": ["murciélago", "dinosaurio"],
+      "repeat": 1
+    },
+    {
+      "id": "e2",
+      "kind": "word",
+      "items": ["hipopótamo", "astronauta"],
+      "repeat": 1
+    },
+    {
+      "id": "e3",
+      "kind": "word",
+      "items": ["electricidad", "imaginación"],
+      "repeat": 1
+    }
+  ],
+  "unlock": {
+    "requires": ["words-26-medium"]
+  },
+  "games": ["balloons", "race", "catch", "magicWords"]
+}

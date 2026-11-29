@@ -4,10 +4,14 @@
   import type { RewardGain } from '../../core/rewards/rewards';
   import type { GameId } from '../../games/loader';
   import { routeHref } from '../../core/router/router';
+  import { sound } from '../../core/sound';
   import { profiles } from '../../core/storage';
   import { clipMessage, voice } from '../../core/voice';
   import { t } from '../../i18n';
+  import Confetti from '../art/Confetti.svelte';
+  import SpeechBubble from '../art/SpeechBubble.svelte';
   import Button from '../components/Button.svelte';
+  import { guideId } from '../profile/labels';
   import RewardSummary from '../profile/RewardSummary.svelte';
 
   interface Props {
@@ -20,14 +24,17 @@
   let { result, gain, onrepeat, game }: Props = $props();
 
   const next = $derived(game ? undefined : nextLesson(LESSONS, profiles.progress()));
+  /** Se ha completado la ruta: gran celebración. */
+  const finished = $derived(next === null && LESSONS.some(({ id }) => id === result.lessonId));
   let heading: HTMLElement;
 
   onMount(() => {
     // Al título y no a un botón: una tecla de más no salta la pantalla.
     heading.focus();
+    if (!game) sound.play('done'); // en los juegos ya ha sonado
     // Un solo mensaje: si va por texto, el segundo no tapa al primero.
     const message = clipMessage(
-      game ? `games.${game.id}-done` : 'feedback.done',
+      game ? `games.${game.id}-done` : finished ? 'feedback.all-done' : 'feedback.done',
       `rewards.stars-${gain.stars}`,
       ...(gain.collectibles.length > 0 ? (['rewards.sticker'] as const) : []),
     );
@@ -35,8 +42,14 @@
   });
 </script>
 
-<h2 tabindex="-1" bind:this={heading}>{t(game ? `game.${game.id}.result` : 'lesson.result')}</h2>
-<RewardSummary {gain} />
+<div class="party">
+  <SpeechBubble id={guideId()} mood="party">
+    <h2 tabindex="-1" bind:this={heading}>{t(game ? `game.${game.id}.result` : 'lesson.result')}</h2>
+    {#if finished}<p><strong>{t('lesson.allDone')}</strong></p>{/if}
+    <RewardSummary {gain} />
+  </SpeechBubble>
+  <Confetti />
+</div>
 <dl>
   <div>
     <dt>{t('lesson.hits')}</dt>
@@ -62,6 +75,10 @@
 </div>
 
 <style>
+  .party {
+    position: relative;
+  }
+
   .row {
     display: flex;
     flex-wrap: wrap;

@@ -103,6 +103,18 @@ for (const [name, settings] of Object.entries(VARIANTS)) {
     await expectNoViolations(page, settings);
   });
 
+  test(`axe sin errores: lecciones abiertas, lección propia y su diálogo, ${name}`, async ({ page }) => {
+    await open(page, 'lessons', settings);
+    await page.getByLabel(es['custom.file']).setInputFiles('tests/fixtures/animales.txt');
+    await expect(page.getByRole('button', { name: es['custom.remove'] })).toBeVisible();
+    const closed = page.locator('details:not([open]) > summary');
+    while ((await closed.count()) > 0) await closed.first().click();
+    await expectNoViolations(page, settings);
+    await page.getByRole('button', { name: es['custom.remove'] }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await expectNoViolations(page, settings);
+  });
+
   test(`axe sin errores: diálogo, ${name}`, async ({ page }) => {
     await open(page, 'settings', settings);
     await page.getByRole('button', { name: es['settings.reset'] }).click();
