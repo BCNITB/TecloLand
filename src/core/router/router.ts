@@ -1,8 +1,8 @@
-export const ROUTES = ['home', 'lessons', 'games', 'profile', 'settings', 'voiceTest'] as const;
+export const ROUTES = ['home', 'lessons', 'games', 'profile', 'settings', 'voiceTest', 'keyTest'] as const;
 
 export type Route = (typeof ROUTES)[number];
-/** Las del menú; a la prueba de voz se llega desde los ajustes. */
-export const NAV_ROUTES = ROUTES.filter((route) => route !== 'voiceTest');
+/** Las del menú; a las pruebas de voz y teclado se llega desde los ajustes. */
+export const NAV_ROUTES = ROUTES.filter((route) => route !== 'voiceTest' && route !== 'keyTest');
 export type Unsubscribe = () => void;
 
 /** Convierte el hash de la URL en una ruta; lo desconocido lleva al inicio. */

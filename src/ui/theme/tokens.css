@@ -9,6 +9,11 @@
   --color-primary: #1d4e89;
   --color-on-primary: #ffffff;
   --focus-color: var(--color-primary);
+  --finger-pinky: #b3261e;
+  --finger-ring: #8a5a00;
+  --finger-middle: #1f7a3a;
+  --finger-index: #1d4e89;
+  --finger-thumb: #6b3fa0;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -36,6 +41,11 @@
   --color-accent: #ffb454;
   --color-primary: #9ccbff;
   --color-on-primary: #0e1a2b;
+  --finger-pinky: #ff9a9a;
+  --finger-ring: #f2c14e;
+  --finger-middle: #7ddc9a;
+  --finger-index: #9ccbff;
+  --finger-thumb: #d3b3ff;
   color-scheme: dark;
 }
 
@@ -48,6 +58,11 @@
   --color-accent: #ffe600;
   --color-primary: #ffe600;
   --color-on-primary: #000000;
+  --finger-pinky: #ff9a9a;
+  --finger-ring: #f2c14e;
+  --finger-middle: #7ddc9a;
+  --finger-index: #9ccbff;
+  --finger-thumb: #d3b3ff;
   color-scheme: dark;
 }
 

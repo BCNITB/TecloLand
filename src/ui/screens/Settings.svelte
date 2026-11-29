@@ -95,6 +95,7 @@
         {t('settings.voiceSample')}
       </Button>
       <Button variant="secondary" href={routeHref('voiceTest')}>{t('settings.voiceTest')}</Button>
+      <Button variant="secondary" href={routeHref('keyTest')}>{t('settings.keyTest')}</Button>
     </div>
     <Toggle
       label={t('settings.soundsOn')}

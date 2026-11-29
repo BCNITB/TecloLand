@@ -20,7 +20,7 @@ scripts/                              generación y validación de audios y lecc
 
 | Módulo | Responsabilidad | API principal |
 |---|---|---|
-| `core/input` | Normaliza teclado; combina teclas muertas | `KeyInput.subscribe(fn): Unsubscribe` |
+| `core/input` | Normaliza teclado; combina teclas muertas | `createKeyInput(zona, distribución).subscribe(fn)`, `keySequence` |
 | `core/lessons` | Estado puro de la sesión y métricas | `createSession(lesson)`, `press(input)`, `target` |
 | `core/voice` | Cola, interrupción, audio → síntesis → solo texto | `say(msg, priority)`, `repeat()`, `stop()` |
 | `core/storage` | Perfiles y progreso, migraciones | `ProfileRepository` |
@@ -52,7 +52,7 @@ Los juegos emiten eventos semánticos; la UI los anuncia. Así el equivalente ac
 type Finger = 'pinky' | 'ring' | 'middle' | 'index' | 'thumb';
 interface LayoutKey {
   code: string; base: string; shift?: string; altGr?: string;
-  dead?: boolean; hand: 'left' | 'right'; finger: Finger; row: 0 | 1 | 2 | 3 | 4;
+  dead?: ('base' | 'shift' | 'altGr')[]; hand: 'left' | 'right'; finger: Finger; row: 0 | 1 | 2 | 3 | 4; width?: number;
 }
 interface Lesson {
   schemaVersion: 1; id: string; order: number;
