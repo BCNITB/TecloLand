@@ -1,0 +1,149 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { routeHref } from '../../core/router/router';
+  import { SETTING_OPTIONS, SETTING_RANGES, settings } from '../../core/settings';
+  import { clipMessage, voice } from '../../core/voice';
+  import { t } from '../../i18n';
+  import Button from '../components/Button.svelte';
+  import Card from '../components/Card.svelte';
+  import Dialog from '../components/Dialog.svelte';
+  import OptionGroup from '../components/OptionGroup.svelte';
+  import RangeField from '../components/RangeField.svelte';
+  import ScreenLayout from '../components/ScreenLayout.svelte';
+  import Toggle from '../components/Toggle.svelte';
+  import LocaleField from '../profile/LocaleField.svelte';
+
+  let current = $state.raw(settings.get());
+  let persistent = $state(settings.isPersistent());
+  let asking = $state(false);
+  let status = $state('');
+
+  onMount(() =>
+    settings.subscribe((next) => {
+      current = next;
+      persistent = settings.isPersistent();
+      status = '';
+    }),
+  );
+
+  const themes = $derived(
+    SETTING_OPTIONS.theme.map((value) => ({ value, label: t(`settings.theme.${value}`) })),
+  );
+  const scales = $derived(
+    SETTING_OPTIONS.textScale.map((value) => ({ value, label: t(`settings.textScale.${value}`) })),
+  );
+  const fonts = $derived(
+    SETTING_OPTIONS.font.map((value) => ({ value, label: t(`settings.font.${value}`) })),
+  );
+  const motions = $derived(
+    SETTING_OPTIONS.motion.map((value) => ({ value, label: t(`settings.motion.${value}`) })),
+  );
+
+  function reset() {
+    settings.reset();
+    asking = false;
+    status = t('settings.reset.done');
+  }
+</script>
+
+<ScreenLayout route="settings">
+  <div role="status">
+    {#if !persistent}<p>{t('settings.notSaved')}</p>{/if}
+  </div>
+
+  <Card title={t('profile.locale')}>
+    <LocaleField value={current.locale} onchange={(locale) => settings.set({ locale })} />
+  </Card>
+
+  <Card title={t('settings.look')}>
+    <OptionGroup
+      legend={t('settings.theme')}
+      options={themes}
+      value={current.theme}
+      onchange={(theme) => settings.set({ theme })}
+    />
+    <OptionGroup
+      legend={t('settings.textScale')}
+      options={scales}
+      value={current.textScale}
+      onchange={(textScale) => settings.set({ textScale })}
+    />
+    <OptionGroup
+      legend={t('settings.font')}
+      options={fonts}
+      value={current.font}
+      onchange={(font) => settings.set({ font })}
+    />
+    <OptionGroup
+      legend={t('settings.motion')}
+      options={motions}
+      value={current.motion}
+      onchange={(motion) => settings.set({ motion })}
+    />
+  </Card>
+
+  <Card title={t('settings.sound')}>
+    <Toggle
+      label={t('settings.voiceOn')}
+      checked={current.voiceOn}
+      onchange={(voiceOn) => settings.set({ voiceOn })}
+    />
+    <RangeField
+      label={t('settings.voiceRate')}
+      value={current.voiceRate}
+      range={SETTING_RANGES.voiceRate}
+      onchange={(voiceRate) => settings.set({ voiceRate })}
+    />
+    <RangeField
+      label={t('settings.voiceVolume')}
+      value={current.voiceVolume}
+      range={SETTING_RANGES.voiceVolume}
+      onchange={(voiceVolume) => settings.set({ voiceVolume })}
+    />
+    <div class="row">
+      <Button variant="secondary" onclick={() => void voice.say(clipMessage('ui.sample'), 'urgent')}>
+        {t('settings.voiceSample')}
+      </Button>
+      <Button variant="secondary" href={routeHref('voiceTest')}>{t('settings.voiceTest')}</Button>
+      <Button variant="secondary" href={routeHref('keyTest')}>{t('settings.keyTest')}</Button>
+    </div>
+    <Toggle
+      label={t('settings.soundsOn')}
+      checked={current.soundsOn}
+      onchange={(soundsOn) => settings.set({ soundsOn })}
+    />
+    <Toggle
+      label={t('settings.screenReaderMode')}
+      checked={current.screenReaderMode}
+      onchange={(screenReaderMode) => settings.set({ screenReaderMode })}
+    />
+  </Card>
+
+  <Card title={t('settings.pace')}>
+    <p>{t('settings.timeHelp')}</p>
+    <Toggle
+      label={t('settings.noTimeLimits')}
+      checked={current.noTimeLimits}
+      onchange={(noTimeLimits) => settings.set({ noTimeLimits })}
+    />
+  </Card>
+
+  <Button variant="secondary" onclick={() => (asking = true)}>{t('settings.reset')}</Button>
+  <p role="status">{status}</p>
+
+  <Dialog bind:open={asking} title={t('settings.reset.title')}>
+    <p>{t('settings.reset.text')}</p>
+    {#snippet actions()}
+      <Button variant="secondary" onclick={() => (asking = false)}>{t('settings.reset.cancel')}</Button>
+      <Button onclick={reset}>{t('settings.reset.confirm')}</Button>
+    {/snippet}
+  </Dialog>
+</ScreenLayout>
+
+<style>
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+</style>

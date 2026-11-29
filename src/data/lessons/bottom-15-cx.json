@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "bottom-15-cx",
+  "order": 15,
+  "stage": "bottom",
+  "titleKey": "lessons.bottom15.title",
+  "introKey": "voice.lessons.bottom15-intro",
+  "newKeys": ["c", "x"],
+  "exercises": [
+    {
+      "id": "e1",
+      "kind": "key",
+      "items": ["c"],
+      "repeat": 3
+    },
+    {
+      "id": "e2",
+      "kind": "key",
+      "items": ["x"],
+      "repeat": 3
+    },
+    {
+      "id": "e3",
+      "kind": "key",
+      "items": ["c", "x"],
+      "repeat": 3
+    },
+    {
+      "id": "e4",
+      "kind": "word",
+      "items": ["coche", "taxi", "cometa"],
+      "repeat": 1
+    }
+  ],
+  "unlock": {
+    "requires": ["bottom-14-bn"]
+  },
+  "games": ["balloons", "race", "catch", "magicWords"]
+}

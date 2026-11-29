@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "bottom-14-bn",
+  "order": 14,
+  "stage": "bottom",
+  "titleKey": "lessons.bottom14.title",
+  "introKey": "voice.lessons.bottom14-intro",
+  "newKeys": ["b", "n"],
+  "exercises": [
+    {
+      "id": "e1",
+      "kind": "key",
+      "items": ["b"],
+      "repeat": 3
+    },
+    {
+      "id": "e2",
+      "kind": "key",
+      "items": ["n"],
+      "repeat": 3
+    },
+    {
+      "id": "e3",
+      "kind": "key",
+      "items": ["b", "n"],
+      "repeat": 3
+    },
+    {
+      "id": "e4",
+      "kind": "word",
+      "items": ["luna", "nube", "ballena"],
+      "repeat": 1
+    }
+  ],
+  "unlock": {
+    "requires": ["bottom-13-vm"]
+  },
+  "games": ["balloons", "race", "catch", "magicWords"]
+}

@@ -1,0 +1,73 @@
+@import './tokens.css';
+@import './fonts.css';
+
+:root {
+  font-family: var(--font-family);
+  font-size: calc(112.5% * var(--text-scale));
+  line-height: 1.6;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+main {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: var(--space-3);
+}
+
+h1,
+h2 {
+  line-height: 1.25;
+}
+
+:focus-visible,
+h1:focus {
+  outline: 0.2rem solid var(--focus-color);
+  outline-offset: 0.2rem;
+  border-radius: var(--radius-s);
+}
+
+.skip-link {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  padding: 0 var(--space-3);
+  border: var(--border) solid var(--color-primary);
+  border-radius: var(--radius-m);
+  background: var(--color-bg);
+  color: var(--color-primary);
+}
+
+.skip-link:not(:focus) {
+  transform: translateY(-200%);
+}
+
+/* El valor ya combina el ajuste y prefers-reduced-motion (applySettings.ts). */
+:root[data-motion='reduced'] *,
+:root[data-motion='reduced'] *::before,
+:root[data-motion='reduced'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}

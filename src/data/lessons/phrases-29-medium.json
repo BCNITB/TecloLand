@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "phrases-29-medium",
+  "order": 29,
+  "stage": "phrases",
+  "titleKey": "lessons.phrases29.title",
+  "introKey": "voice.lessons.phrases29-intro",
+  "newKeys": [],
+  "exercises": [
+    {
+      "id": "e1",
+      "kind": "phrase",
+      "items": ["Hoy leo un cuento.", "Mi perro salta mucho."],
+      "repeat": 1
+    },
+    {
+      "id": "e2",
+      "kind": "phrase",
+      "items": ["Tengo pan, queso y uvas."],
+      "repeat": 1
+    },
+    {
+      "id": "e3",
+      "kind": "phrase",
+      "items": ["El tren llega a las 9."],
+      "repeat": 1
+    }
+  ],
+  "unlock": {
+    "requires": ["phrases-28-short"]
+  },
+  "games": ["balloons", "race", "catch", "magicWords"]
+}
