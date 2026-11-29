@@ -7,10 +7,21 @@
   const caption = $derived(event?.channel === 'text' ? event : null);
 
   onMount(() => voice.subscribe((next) => (event = next)));
+
+  let height = $state(0);
+
+  // El subtítulo no tapa el elemento con foco, mida lo que mida.
+  $effect(() => {
+    document.documentElement.style.scrollPaddingBottom = `${height}px`;
+    const focused = document.activeElement;
+    if (height > 0 && focused && focused.getBoundingClientRect().top > window.innerHeight - height) {
+      focused.scrollIntoView({ block: 'nearest' });
+    }
+  });
 </script>
 
 <!-- La zona existe siempre; la clave fuerza el anuncio aunque se repita el texto. -->
-<div aria-live="polite" data-testid="voice-caption">
+<div aria-live="polite" data-testid="voice-caption" bind:clientHeight={height}>
   {#if caption}
     {#key caption.id}<p>{caption.text}</p>{/key}
   {/if}
@@ -31,10 +42,5 @@
     font-size: var(--text-l);
     font-weight: 700;
     text-align: center;
-  }
-
-  /* El subtítulo no tapa el elemento con foco. */
-  :global(html) {
-    scroll-padding-bottom: 5rem;
   }
 </style>

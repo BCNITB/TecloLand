@@ -76,7 +76,10 @@ test('la persona adulta descarga una copia y borra los datos', async ({ page }) 
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByLabel(es['adults.delete.type'])).toBeFocused();
   await dialog.getByRole('button', { name: es['adults.delete.confirm'] }).click();
-  await expect(dialog.getByRole('status')).toHaveText(es['adults.delete.mismatch']);
+  const word = dialog.getByLabel(es['adults.delete.type']);
+  await expect(word).toBeFocused();
+  await expect(word).toHaveAttribute('aria-invalid', 'true');
+  await expect(word).toHaveAccessibleDescription(es['adults.delete.mismatch']);
   await dialog.getByLabel(es['adults.delete.type']).fill('borrar');
   await dialog.getByRole('button', { name: es['adults.delete.confirm'] }).click();
   await expect(page.getByTestId('delete-status')).toHaveText(es['adults.delete.done']);

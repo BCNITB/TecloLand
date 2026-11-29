@@ -8,6 +8,8 @@ export default defineConfig({
   projects: [
     { name: 'e2e', testDir: 'tests/e2e' },
     { name: 'a11y', testDir: 'tests/a11y' },
+    // Mide tiempos: sin otras pruebas a la vez.
+    { name: 'perf', testDir: 'tests/perf', fullyParallel: false },
   ],
   webServer: {
     command: 'npm run preview -- --port 4173 --strictPort',

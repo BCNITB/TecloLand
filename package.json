@@ -16,7 +16,8 @@
     "audio": "node scripts/audio.mjs",
     "test": "vitest run",
     "test:e2e": "npm run build -- --logLevel warn && playwright test --project=e2e",
-    "test:a11y": "npm run build -- --logLevel warn && playwright test --project=a11y"
+    "test:a11y": "npm run build -- --logLevel warn && playwright test --project=a11y",
+    "test:perf": "npm run build -- --logLevel warn && node scripts/size.mjs && playwright test --project=perf --workers=1"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

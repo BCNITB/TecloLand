@@ -56,6 +56,7 @@ test('el diálogo retiene el foco, se cierra con Escape y restablece', async ({ 
   await expect(high).toBeChecked();
 
   await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: es['settings.reset.cancel'] })).toBeFocused();
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
   await expect(page.getByText(es['settings.reset.done'])).toBeVisible();

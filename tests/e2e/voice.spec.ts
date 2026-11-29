@@ -49,8 +49,12 @@ test('cada tecla se pronuncia con su nombre y la voz local', async ({ page }) =>
   await fakeSpeech(page, [REMOTE, LOCAL]);
   await openTest(page);
   const expected = Object.values(KEY_GROUPS).flatMap((keys) => keys.map((key) => keyMessage(key)?.text));
-  for (const button of await page.locator('main li button').all()) await button.click();
-  await expect.poll(async () => (await said(page)).length).toBe(expected.length);
+  const buttons = await page.locator('main li button').all();
+  for (const [i, button] of buttons.entries()) {
+    await button.click();
+    // Sin esperar, el clic siguiente (`urgent`) cortaría este.
+    await expect.poll(async () => (await said(page)).length).toBe(i + 1);
+  }
   expect((await said(page)).map(({ text }) => text)).toEqual(expected);
   expect(new Set((await said(page)).map(({ voice }) => voice))).toEqual(new Set([LOCAL.name]));
 });

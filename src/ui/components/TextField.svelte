@@ -3,11 +3,16 @@
     label: string;
     value: string;
     help?: string;
+    /** Qué corregir; se lee al volver al campo. */
+    error?: string;
     maxlength?: number;
   }
-  let { label, value = $bindable(), help, maxlength }: Props = $props();
+  let { label, value = $bindable(), help, error, maxlength }: Props = $props();
   const id = $props.id();
   let input: HTMLInputElement;
+  const described = $derived(
+    [help && `${id}-help`, error && `${id}-error`].filter(Boolean).join(' ') || undefined,
+  );
 
   export function focus() {
     input.focus();
@@ -22,11 +27,13 @@
     autocomplete="off"
     spellcheck="false"
     {maxlength}
-    aria-describedby={help ? `${id}-help` : undefined}
+    aria-describedby={described}
+    aria-invalid={error ? true : undefined}
     bind:value
     bind:this={input}
   />
   {#if help}<p id="{id}-help">{help}</p>{/if}
+  {#if error}<p id="{id}-error">{error}</p>{/if}
 </div>
 
 <style>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from 'svelte';
   import { t } from '../../i18n';
   import Button from '../components/Button.svelte';
   import Dialog from '../components/Dialog.svelte';
@@ -24,18 +25,23 @@
   });
 
   // Escribir la palabra evita borrados sin querer.
-  function confirm() {
+  async function confirm() {
     mismatch = typed.trim().toLocaleUpperCase('es') !== t('adults.delete.word');
-    if (mismatch) field?.focus();
-    else onconfirm();
+    if (!mismatch) return onconfirm();
+    await tick(); // el error ya está enlazado al campo cuando llega el foco
+    field?.focus();
   }
 </script>
 
 <Dialog bind:open {title}>
   {#if name !== ''}<p><strong>{name}</strong></p>{/if}
   <p>{t('adults.delete.warning')}</p>
-  <TextField bind:this={field} bind:value={typed} label={t('adults.delete.type')} />
-  <p role="status">{mismatch ? t('adults.delete.mismatch') : ''}</p>
+  <TextField
+    bind:this={field}
+    bind:value={typed}
+    label={t('adults.delete.type')}
+    error={mismatch ? t('adults.delete.mismatch') : undefined}
+  />
   {#snippet actions()}
     <Button onclick={() => (open = false)}>{t('adults.delete.cancel')}</Button>
     <Button variant="secondary" onclick={confirm}>{t('adults.delete.confirm')}</Button>
