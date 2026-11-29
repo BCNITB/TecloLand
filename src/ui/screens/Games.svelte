@@ -13,10 +13,12 @@
 
 <ScreenLayout route="games">
   {#each GAME_IDS as game (game)}
+    {@const lessons = open.filter((lesson) => lesson.games.includes(game))}
     <Card title={t(`games.${game}`)}>
       <p>{t(`games.${game}.text`)}</p>
+      {#if lessons.length === 0}<p>{t('games.locked')}</p>{/if}
       <ul>
-        {#each open.filter((lesson) => lesson.games.includes(game)) as lesson (lesson.id)}
+        {#each lessons as lesson (lesson.id)}
           {@const titleId = `${game}-${lesson.id}`}
           <li>
             <span id={titleId}>{t(lesson.titleKey)}</span>

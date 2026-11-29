@@ -4,6 +4,9 @@ export type { GameAdapter, GameFactory, GameLook, GameOptions } from './types';
 
 const LOADERS = {
   balloons: async (): Promise<GameFactory> => (await import('./balloons')).createBalloons,
+  race: async (): Promise<GameFactory> => (await import('./race')).createRace,
+  catch: async (): Promise<GameFactory> => (await import('./catch')).createCatch,
+  magicWords: async (): Promise<GameFactory> => (await import('./magicWords')).createMagicWords,
 };
 
 export type GameId = keyof typeof LOADERS;

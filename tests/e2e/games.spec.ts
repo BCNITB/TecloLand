@@ -13,7 +13,7 @@ async function start(page: Page, settings: SettingsPatch = {}) {
     JSON.stringify({ screenReaderMode: true, ...settings }),
   );
   await page.goto('/#/games');
-  await page.getByRole('link', { name: es['games.play'] }).focus();
+  await page.getByRole('link', { name: es['games.play'] }).first().focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
   await page.keyboard.press('Tab');
@@ -40,12 +40,12 @@ test('Globos se juega de principio a fin solo con teclado y sin salir a internet
     await page.keyboard.press(key);
     if (index === 4) {
       await expect(page.getByTestId('game-status')).toHaveText(
-        `${es['game.count']} 5 ${es['lesson.of']} ${KEYS.length}`,
+        `${es['game.balloons.count']} 5 ${es['lesson.of']} ${KEYS.length}`,
       );
     }
   }
-  await expect(page.getByRole('heading', { name: es['game.result'] })).toBeFocused();
-  await expect(page.getByTestId('voice-caption')).toHaveText(es['voice.games.done']);
+  await expect(page.getByRole('heading', { name: es['game.balloons.result'] })).toBeFocused();
+  await expect(page.getByTestId('voice-caption')).toHaveText(es['voice.games.balloons-done']);
   await expect(page.locator('canvas')).toHaveCount(0);
 
   await page.getByRole('button', { name: es['game.repeat'] }).click();
@@ -65,7 +65,7 @@ test('un error no avanza ni quita globos', async ({ page }) => {
   await page.keyboard.press('g');
   await expect(page.getByTestId('lesson-feedback')).toHaveText(es['voice.feedback.miss-1']);
   await expect(page.getByTestId('game-count')).toHaveText(
-    `${es['game.count']} 0 ${es['lesson.of']} ${KEYS.length}`,
+    `${es['game.balloons.count']} 0 ${es['lesson.of']} ${KEYS.length}`,
   );
 });
 
@@ -112,7 +112,7 @@ test.describe('sin service worker', () => {
     await page.getByRole('button', { name: es['lesson.start'] }).click();
     await expect(page.getByText(es['game.noDrawing'])).toBeVisible({ timeout: 20_000 });
     for (const key of KEYS) await page.keyboard.press(key);
-    await expect(page.getByRole('heading', { name: es['game.result'] })).toBeVisible();
+    await expect(page.getByRole('heading', { name: es['game.balloons.result'] })).toBeVisible();
   });
 });
 

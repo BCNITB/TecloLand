@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { LESSONS, nextLesson, progress, type SessionResult } from '../../core/lessons';
+  import type { GameId } from '../../games/loader';
   import { routeHref } from '../../core/router/router';
   import { spokenMessage, voice } from '../../core/voice';
   import { t } from '../../i18n';
@@ -10,7 +11,7 @@
     result: SessionResult;
     onrepeat: () => void;
     /** Al terminar un juego: adónde se vuelve. */
-    game?: { href: string; label: string };
+    game?: { id: GameId; href: string; label: string };
   }
   let { result, onrepeat, game }: Props = $props();
 
@@ -20,11 +21,11 @@
   onMount(() => {
     // Al título y no a un botón: una tecla de más no salta la pantalla.
     heading.focus();
-    void voice.say(spokenMessage(game ? 'voice.games.done' : 'voice.feedback.done'), 'urgent');
+    void voice.say(spokenMessage(game ? `voice.games.${game.id}-done` : 'voice.feedback.done'), 'urgent');
   });
 </script>
 
-<h2 tabindex="-1" bind:this={heading}>{t(game ? 'game.result' : 'lesson.result')}</h2>
+<h2 tabindex="-1" bind:this={heading}>{t(game ? `game.${game.id}.result` : 'lesson.result')}</h2>
 <dl>
   <div>
     <dt>{t('lesson.hits')}</dt>

@@ -13,5 +13,5 @@
     { "id": "e4", "kind": "key", "items": ["f", "d", "j", "k"], "repeat": 2 }
   ],
   "unlock": { "requires": ["home-01-fj"] },
-  "games": ["balloons", "race"]
+  "games": ["balloons", "race", "catch"]
 }

@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import type { Session } from '../../core/lessons';
   import { settings } from '../../core/settings';
-  import { sound } from '../../core/sound';
+  import { sound, type SoundName } from '../../core/sound';
   import { t } from '../../i18n';
   import { loadGame, type GameAdapter, type GameId } from '../../games/loader';
   import { readLook } from './look';
@@ -19,6 +19,13 @@
   /** Cada cuántos aciertos se cuenta a quien no ve el juego. */
   const ANNOUNCE_EVERY = 5;
 
+  const HIT_SOUNDS: Record<GameId, SoundName> = {
+    balloons: 'pop',
+    race: 'step',
+    catch: 'catch',
+    magicWords: 'spark',
+  };
+
   let stage: HTMLElement;
   let adapter = $state.raw<GameAdapter | null>(null);
   let lookVersion = $state(0);
@@ -26,7 +33,7 @@
   let hits = $state(0);
   let announcement = $state('');
 
-  const count = $derived(`${t('game.count')} ${hits} ${t('lesson.of')} ${session.total}`);
+  const count = $derived(`${t(`game.${game}.count`)} ${hits} ${t('lesson.of')} ${session.total}`);
 
   // Se vuelve a dibujar si cambian el tema o el movimiento; la sesión sigue donde estaba.
   $effect(() => {
@@ -62,7 +69,7 @@
     const unsubscribe = session.subscribe(({ type }) => {
       if (type === 'done') sound.play('done');
       if (type !== 'hit') return;
-      sound.play('pop');
+      sound.play(HIT_SOUNDS[game]);
       hits += 1;
       if (hits % ANNOUNCE_EVERY === 0) announcement = count;
     });

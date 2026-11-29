@@ -13,5 +13,5 @@
     { "id": "e4", "kind": "key", "items": ["f", "f", "j", "j"], "repeat": 2 }
   ],
   "unlock": { "requires": [] },
-  "games": ["balloons", "race"]
+  "games": ["balloons", "race", "catch"]
 }

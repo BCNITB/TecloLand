@@ -1,6 +1,12 @@
 /** Notas de cada efecto: frecuencia inicial y final (Hz), comienzo y duración (s). */
 const SOUNDS = {
   pop: [{ from: 620, to: 180, at: 0, length: 0.12 }],
+  step: [{ from: 260, to: 520, at: 0, length: 0.14 }],
+  catch: [{ from: 440, to: 330, at: 0, length: 0.12 }],
+  spark: [
+    { from: 880, to: 880, at: 0, length: 0.08 },
+    { from: 1175, to: 1175, at: 0.07, length: 0.12 },
+  ],
   done: [
     { from: 523, to: 523, at: 0, length: 0.18 },
     { from: 659, to: 659, at: 0.16, length: 0.18 },

@@ -64,8 +64,12 @@
   const steps = $derived(target ? keySequence(ES_LAYOUT, target.key) : []);
 
   function sayTarget(priority: 'urgent' | 'normal') {
-    const message = target && keyMessage(target.key);
-    if (message) void voice.say(message, priority);
+    if (!target) return;
+    // Antes de deletrear, la palabra entera.
+    const word = target.kind !== 'key' && target.position === 0;
+    if (word) void voice.say({ text: target.item, repeatable: false }, priority);
+    const message = keyMessage(target.key);
+    if (message) void voice.say(message, word ? 'normal' : priority);
   }
 
   async function begin() {

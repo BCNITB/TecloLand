@@ -35,7 +35,7 @@
   {#if !playable}
     <Button href={back.href}>{back.label}</Button>
   {:else if result}
-    <LessonResult {result} {onrepeat} game={back} />
+    <LessonResult {result} {onrepeat} game={{ id: playable.game, ...back }} />
   {:else}
     <LessonPlay
       lesson={playable.lesson}

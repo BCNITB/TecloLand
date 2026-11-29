@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { ROUTES, routeHref, type Route } from '../../src/core/router/router';
 import type { SettingsPatch } from '../../src/core/settings/model';
 import es from '../../src/i18n/es.json' with { type: 'json' };
+import { begin, keysOf, openAllLessons, typeKeys } from '../helpers/play';
 
 const VARIANTS: Record<string, SettingsPatch> = {
   claro: { theme: 'light' },
@@ -29,7 +30,7 @@ async function startLesson(page: Page, settings: SettingsPatch) {
 
 async function startGame(page: Page, settings: SettingsPatch) {
   await open(page, 'games', settings);
-  await page.getByRole('link', { name: es['games.play'] }).click();
+  await page.getByRole('link', { name: es['games.play'] }).first().click();
   await page.getByRole('button', { name: es['lesson.start'] }).click();
   await expect(page.locator('[data-testid=game-stage] canvas')).toBeVisible({ timeout: 20_000 });
 }
@@ -63,8 +64,25 @@ for (const [name, settings] of Object.entries(VARIANTS)) {
     await startGame(page, settings);
     await expectNoViolations(page, settings);
     for (const key of 'fffjjjfjfjfjfjffjjffjj') await page.keyboard.press(key);
-    await expect(page.getByRole('heading', { name: es['game.result'] })).toBeVisible();
+    await expect(page.getByRole('heading', { name: es['game.balloons.result'] })).toBeVisible();
     await expectNoViolations(page, settings);
+  });
+
+  test(`axe sin errores: los otros juegos y su lista, ${name}`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await open(page, 'games', settings);
+    await openAllLessons(page);
+    await page.goto(`/${routeHref('games')}`);
+    await expectNoViolations(page, settings);
+    for (const game of ['race', 'catch', 'magicWords'] as const) {
+      await page.goto(`/${routeHref('game', `${game}/home-05-words`)}`);
+      await begin(page);
+      await expect(page.locator('[data-testid=game-stage] canvas')).toBeVisible({ timeout: 20_000 });
+      await expectNoViolations(page, settings);
+      await typeKeys(page, keysOf('home-05-words'));
+      await expect(page.getByRole('heading', { name: es[`game.${game}.result`] })).toBeVisible();
+      await expectNoViolations(page, settings);
+    }
   });
 
   test(`axe sin errores: diálogo, ${name}`, async ({ page }) => {
