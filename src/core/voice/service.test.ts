@@ -43,7 +43,7 @@ function setup(...engines: VoiceEngine[]) {
   const voice = createVoiceService({
     engines,
     isMuted: () => state.muted,
-    prosody: () => ({ rate: 0.8, volume: 0.5 }),
+    prosody: () => ({ rate: 0.8, volume: 0.5, pitch: 1 }),
   });
   voice.subscribe((event) => events.push(event));
   voice.unlock();
@@ -61,7 +61,7 @@ describe('cola', () => {
     await speech.finish();
     expect(await first).toBe(true);
     expect(speech.spoken).toEqual(['efe', 'jota']);
-    expect(speech.prosodies[0]).toEqual({ rate: 0.8, volume: 0.5 });
+    expect(speech.prosodies[0]).toEqual({ rate: 0.8, volume: 0.5, pitch: 1 });
   });
 
   it('lo urgente corta lo actual y vacía la cola', async () => {
@@ -179,7 +179,7 @@ describe('respaldo', () => {
     const voice = createVoiceService({
       engines: [speech.engine],
       isMuted: () => false,
-      prosody: () => ({ rate: 1, volume: 1 }),
+      prosody: () => ({ rate: 1, volume: 1, pitch: 1 }),
     });
     void voice.say(msg('a'));
     await flush();
@@ -191,4 +191,23 @@ describe('respaldo', () => {
     await flush();
     expect(speech.spoken).toEqual(['a']);
   });
+});
+
+it('avisa de cuándo suena la voz, y no con solo texto', async () => {
+  const speech = fakeEngine('speech');
+  const { voice, state } = setup(speech.engine);
+  const speaking: boolean[] = [];
+  voice.subscribeSpeaking((value) => speaking.push(value));
+  void voice.say(msg('uno'));
+  await flush();
+  expect(speaking).toEqual([true]);
+  void voice.say(msg('dos'), 'urgent');
+  await flush();
+  await speech.finish();
+  expect(speaking.at(-1)).toBe(false);
+  const before = speaking.length;
+  state.muted = true;
+  void voice.say(msg('tres'));
+  await flush();
+  expect(speaking).toHaveLength(before);
 });

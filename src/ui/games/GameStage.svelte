@@ -4,26 +4,41 @@
   import { settings } from '../../core/settings';
   import { sound, type SoundName } from '../../core/sound';
   import { t } from '../../i18n';
-  import { loadGame, type GameAdapter, type GameId } from '../../games/loader';
+  import { loadGame, type GameAdapter, type GameStats, type StageId } from '../../games/loader';
+  import { helperStage } from '../../games/catch/model';
+  import { createRace, RACERS } from '../../games/race/model';
+  import { createNarrator } from '../../games/shared/narrator';
   import { readLook } from './look';
 
   interface Props {
-    game: GameId;
+    game: StageId;
     session: Session;
     /** Falso fuera de la zona de juego: el tiempo se para. */
     active: boolean;
-    onescape: () => void;
+    /** Ya se ha explicado el juego: puede empezar la cuenta atrás. */
+    go?: boolean;
+    onescape?: () => void;
+    /** En Carrera, el puesto tras cada tecla. */
+    onplace?: (place: number) => void;
+    /** El dibujo no ha cargado. */
+    onfail?: () => void;
+    /** Cada segundo, cómo va el dibujo. */
+    onstats?: (stats: GameStats) => void;
   }
-  let { game, session, active, onescape }: Props = $props();
+  let { game, session, active, go = false, onescape, onplace, onfail, onstats }: Props = $props();
 
   /** Cada cuántos aciertos se cuenta a quien no ve el juego. */
   const ANNOUNCE_EVERY = 5;
 
-  const HIT_SOUNDS: Record<GameId, SoundName> = {
+  /** En los juegos con rachas, cada cuántos aciertos seguidos suena un premio. */
+  const STREAKS: Partial<Record<StageId, number>> = { balloons: 5, race: 5, catch: 5 };
+
+  const HIT_SOUNDS: Record<StageId, SoundName> = {
     balloons: 'pop',
     race: 'step',
     catch: 'catch',
     magicWords: 'spark',
+    demo: 'spark',
   };
 
   let stage: HTMLElement;
@@ -33,9 +48,18 @@
   let hits = $state(0);
   let announcement = $state('');
 
+  // Fuera del dibujo: con él roto, la carrera y su puesto siguen.
+  // svelte-ignore state_referenced_locally
+  const race = game === 'race' ? createRace(session.total, settings.get().ageLevel) : undefined;
+  let place = $state(0);
+  /** Desde cuándo se espera la tecla, sin contar las pausas. */
+  let since = 0;
+
   const count = $derived(
     `${t(`game.${game}.count`)} ${t('lesson.count', { done: hits, total: session.total })}`,
   );
+
+  const standing = $derived(place > 0 ? t('game.race.place', { place, total: RACERS }) : '');
 
   // Se vuelve a dibujar si cambian el tema o el movimiento; la sesión sigue donde estaba.
   $effect(() => {
@@ -44,7 +68,10 @@
       session,
       look: readLook(document.documentElement),
       timed: !settings.get().noTimeLimits,
-      onescape: () => onescape(),
+      age: settings.get().ageLevel,
+      onescape: () => onescape?.(),
+      race,
+      onspeed: (speed: number) => sound.engine(speed),
     };
     let cancelled = false;
     let mounted: GameAdapter | null = null;
@@ -56,7 +83,9 @@
         adapter = mounted;
       })
       .catch(() => {
-        if (!cancelled) failed = true; // sin dibujo se juega igual con el texto y el teclado
+        if (cancelled) return;
+        failed = true; // sin dibujo se juega igual con el texto y el teclado
+        onfail?.();
       });
     return () => {
       cancelled = true;
@@ -66,14 +95,60 @@
 
   $effect(() => adapter?.pause(!active));
 
+  $effect(() => {
+    if (go) adapter?.start();
+  });
+
+  $effect(() => {
+    if (active) since = performance.now();
+    return () => sound.engine(0);
+  });
+
+  $effect(() => {
+    sound.music(active);
+    return () => sound.music(false);
+  });
+
+  $effect(() => {
+    if (!adapter || !onstats) return;
+    const { stats } = adapter;
+    const timer = setInterval(() => onstats(stats()), 1000);
+    return () => clearInterval(timer);
+  });
+
   onMount(() => {
     hits = session.target?.index ?? 0;
+    let streak = 0;
+    let untold = false; // ha crecido y aún no se ha dicho
+    const narrator = createNarrator((text) => (announcement = text));
     const unsubscribe = session.subscribe(({ type }) => {
       if (type === 'done') sound.play('done');
+      if (type === 'miss') {
+        sound.play('soft');
+        streak = 0;
+        race?.miss();
+      }
       if (type !== 'hit') return;
       sound.play(HIT_SOUNDS[game]);
+      if (race) {
+        race.hit(settings.get().noTimeLimits ? 0 : performance.now() - since);
+        since = performance.now();
+        place = race.place;
+        onplace?.(place);
+      }
       hits += 1;
-      if (hits % ANNOUNCE_EVERY === 0) announcement = count;
+      streak += 1;
+      // En Lluvia mágica, el ayudante crece.
+      const grown =
+        game === 'catch' && helperStage(hits, session.total) > helperStage(hits - 1, session.total);
+      if (grown || streak % (STREAKS[game] ?? Infinity) === 0) sound.play('spark');
+      untold ||= grown;
+      if (!grown && hits % ANNOUNCE_EVERY !== 0) return;
+      narrator.tell(() => {
+        const news = untold ? `${t('game.catch.grown')} ` : '';
+        untold = false;
+        return news + (standing ? `${count}. ${standing}` : count);
+      });
     });
     const observer = new MutationObserver(() => {
       lookVersion += 1;
@@ -83,12 +158,14 @@
     });
     return () => {
       unsubscribe();
+      narrator.destroy();
       observer.disconnect();
     };
   });
 </script>
 
 <p class="count" aria-hidden="true" data-testid="game-count">{count}</p>
+{#if standing}<p class="standing" aria-hidden="true" data-testid="game-place">{standing}</p>{/if}
 <p class="visually-hidden" role="status" data-testid="game-status">{announcement}</p>
 {#if failed}<p>{t('game.noDrawing')}</p>{/if}
 <!-- Dibujo: todo lo que muestra está también en el texto y en la voz. -->
@@ -98,6 +175,11 @@
   .count {
     margin: 0;
     font-size: var(--text-l);
+    font-weight: 700;
+  }
+
+  .standing {
+    margin: 0;
     font-weight: 700;
   }
 

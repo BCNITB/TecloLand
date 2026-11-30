@@ -1,5 +1,5 @@
 import type { GameObjects } from 'phaser';
-import { BaseScene, toColor } from '../BaseScene';
+import { GameScene, toColor } from '../shared/GameScene';
 import { spellOf, tileX, wordY } from './model';
 
 const GROW_MS = 200;
@@ -7,7 +7,7 @@ const GAP = 12;
 const STAR = 0xf2b705;
 
 /** Cada acierto enciende una letra de la palabra con una estrella. */
-export class MagicWordsScene extends BaseScene {
+export class MagicWordsScene extends GameScene {
   private word: GameObjects.Container | undefined;
   private tiles: GameObjects.Container[] = [];
   private at = 0;
@@ -24,7 +24,7 @@ export class MagicWordsScene extends BaseScene {
     const x = this.current()?.x ?? 0;
     const y = this.word?.y ?? 0;
     this.write();
-    this.burst(x, y, STAR);
+    this.particles.burst(x, y, [STAR]);
   }
 
   protected current() {
@@ -33,7 +33,7 @@ export class MagicWordsScene extends BaseScene {
 
   /** Se dibuja de nuevo: así vale igual para una letra más que para otra palabra. */
   private write() {
-    this.tweens.killTweensOf(this.tiles);
+    this.motion.stop(this.tiles);
     this.word?.destroy();
     this.word = undefined;
     this.tiles = [];
@@ -44,9 +44,8 @@ export class MagicWordsScene extends BaseScene {
     this.tiles = letters.map((letter, index) => this.addTile(letter, index, letters.length));
     this.word = this.add.container(0, 0, this.tiles);
     this.tick();
-    if (this.moves) {
-      this.tweens.add({ targets: this.current(), scale: { from: 0.8, to: 1 }, duration: GROW_MS });
-    }
+    const tile = this.current();
+    if (tile) this.motion.to(tile, { scale: { from: 0.8, to: 1 } }, { ms: GROW_MS });
   }
 
   private addTile(letter: string, index: number, count: number): GameObjects.Container {

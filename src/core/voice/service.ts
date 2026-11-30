@@ -10,6 +10,8 @@ export interface VoiceService {
   unlock(): void;
   /** Recibe cada mensaje al empezar y `null` al parar. */
   subscribe(fn: Listener): () => void;
+  /** Verdadero mientras suena la voz (no con solo texto). */
+  subscribeSpeaking(fn: (speaking: boolean) => void): () => void;
 }
 
 interface Deps {
@@ -41,6 +43,8 @@ function wait(ms: number, signal: AbortSignal): Promise<void> {
 
 export function createVoiceService({ engines, isMuted, prosody }: Deps): VoiceService {
   const listeners = new Set<Listener>();
+  const speakingListeners = new Set<(speaking: boolean) => void>();
+  let speaking = 0;
   let queue: Job[] = [];
   let current: Job | null = null;
   let last: VoiceMessage | null = null;
@@ -49,6 +53,13 @@ export function createVoiceService({ engines, isMuted, prosody }: Deps): VoiceSe
 
   function emit(event: VoiceEvent | null) {
     for (const fn of listeners) fn(event);
+  }
+
+  /** Al cortar, el mensaje nuevo puede empezar antes de que calle el viejo: por eso se cuentan. */
+  function count(change: 1 | -1) {
+    speaking += change;
+    const edge = change === 1 ? 1 : 0;
+    if (speaking === edge) for (const fn of speakingListeners) fn(speaking > 0);
   }
 
   function cancelAll() {
@@ -70,7 +81,12 @@ export function createVoiceService({ engines, isMuted, prosody }: Deps): VoiceSe
         if (signal.aborted) return false;
         if (!able) continue;
         emit({ id: nextId++, text, lang, channel: engine.channel });
-        if (await engine.speak(message, prosody(), signal)) return !signal.aborted;
+        count(1);
+        try {
+          if (await engine.speak(message, prosody(), signal)) return !signal.aborted;
+        } finally {
+          count(-1);
+        }
       } catch {
         // Un motor roto nunca bloquea la cola: se prueba el siguiente.
       }
@@ -118,6 +134,10 @@ export function createVoiceService({ engines, isMuted, prosody }: Deps): VoiceSe
     subscribe(fn) {
       listeners.add(fn);
       return () => listeners.delete(fn);
+    },
+    subscribeSpeaking(fn) {
+      speakingListeners.add(fn);
+      return () => speakingListeners.delete(fn);
     },
   };
 }

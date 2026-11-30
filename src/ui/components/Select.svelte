@@ -1,23 +1,37 @@
 <script lang="ts">
   interface Props {
     label: string;
+    /** Un grupo con `label` vacío no lleva título. */
     groups: readonly { label: string; options: readonly { value: string; label: string }[] }[];
     value: string;
     onchange: (value: string) => void;
+    /** Id del texto de ayuda. */
+    describedby?: string;
   }
-  let { label, groups, value, onchange }: Props = $props();
+  let { label, groups, value, onchange, describedby }: Props = $props();
   const id = $props.id();
 </script>
 
+{#snippet list(options: Props['groups'][number]['options'])}
+  {#each options as option (option.value)}
+    <option value={option.value}>{option.label}</option>
+  {/each}
+{/snippet}
+
 <div>
   <label for={id}>{label}</label>
-  <select {id} {value} onchange={(event) => onchange(event.currentTarget.value)}>
+  <select
+    {id}
+    {value}
+    aria-describedby={describedby}
+    onchange={(event) => onchange(event.currentTarget.value)}
+  >
     {#each groups as group (group.label)}
-      <optgroup label={group.label}>
-        {#each group.options as option (option.value)}
-          <option value={option.value}>{option.label}</option>
-        {/each}
-      </optgroup>
+      {#if group.label}
+        <optgroup label={group.label}>{@render list(group.options)}</optgroup>
+      {:else}
+        {@render list(group.options)}
+      {/if}
     {/each}
   </select>
 </div>

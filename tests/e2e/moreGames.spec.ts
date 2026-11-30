@@ -40,7 +40,7 @@ for (const [game, lessons] of CASES) {
       await startGame(page, game, lesson);
       await typeKeys(page, keys.slice(0, 5));
       const status = `${es[`game.${game}.count`]} ${of(5, keys.length)}`;
-      await expect(page.getByTestId('game-status')).toHaveText(status);
+      await expect(page.getByTestId('game-status')).toContainText(status);
       await typeKeys(page, ['g']); // un error no avanza
       await expect(page.getByTestId('lesson-feedback')).toHaveText(es['voice.feedback.miss-1']);
       await expect(page.getByTestId('game-count')).toHaveText(status);
@@ -87,7 +87,7 @@ test('al empezar una palabra se dice entera y luego sus letras', async ({ page }
     .toEqual(expect.arrayContaining(['sal', es['voice.keys.s']]));
 });
 
-test('con tiempo, la letra de Atrapa-letras que se va vuelve sin contar error', async ({ page }) => {
+test('con tiempo, la letra de Lluvia mágica que se va vuelve sin contar error', async ({ page }) => {
   test.setTimeout(60_000);
   await open(page, { noTimeLimits: false });
   await startGame(page, 'catch', 'home-01-fj');

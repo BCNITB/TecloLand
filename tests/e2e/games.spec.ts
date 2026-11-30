@@ -2,11 +2,15 @@ import { expect, test, type Page } from '@playwright/test';
 import lesson from '../../src/data/lessons/home-01-fj.json' with { type: 'json' };
 import type { SettingsPatch } from '../../src/core/settings/model';
 import es from '../../src/i18n/es.json' with { type: 'json' };
+import { colorDistance } from '../helpers/image';
 import { of } from '../helpers/play';
 
 const KEYS = lesson.exercises.flatMap(({ items, repeat }) =>
   Array.from({ length: repeat }, () => items).flat(),
 );
+
+/** Niveles de color (de 255) que no se aprecian. */
+const NOISE = 2;
 
 async function start(page: Page, settings: SettingsPatch = {}) {
   await page.addInitScript(
@@ -70,18 +74,132 @@ test('un error no avanza ni quita globos', async ({ page }) => {
   );
 });
 
+test('al segundo error seguido, la voz da una pista del dedo', async ({ page }) => {
+  await start(page);
+  const feedback = page.getByTestId('lesson-feedback');
+  await page.keyboard.press('g');
+  await page.keyboard.press('g');
+  await expect(feedback).toHaveText(es['voice.hints.left-index']);
+  await page.keyboard.press(KEYS[0] ?? '');
+  await expect(feedback).toContainText('✓');
+});
+
+test('la letra y la mascota están en el dibujo; fuera, solo el texto para lectores de pantalla', async ({
+  page,
+}) => {
+  await start(page);
+  const target = page.getByTestId('lesson-target');
+  await expect(target).toHaveText(KEYS[0] ?? '');
+  const box = await target.locator('xpath=../..').boundingBox();
+  expect(box?.width).toBeLessThanOrEqual(1);
+  await expect(page.getByTestId('lesson-feedback').locator('xpath=..').locator('svg')).toHaveCount(0);
+});
+
+test('el tamaño de los objetos y la dificultad se eligen en Ajustes y cambian el dibujo', async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  await start(page, { motion: 'reduced' });
+  await page.waitForTimeout(800);
+  const normal = await frame(page);
+  for (const label of [es['settings.objectScale.1.5'], es['settings.ageLevel.9-12']]) {
+    await page.goto('/#/settings');
+
+    await page.getByRole('radio', { name: label, exact: true }).last().check();
+  }
+  await page.goto('/#/game/balloons/home-01-fj');
+  await page.getByRole('button', { name: es['lesson.start'] }).click();
+  await expect(page.locator('[data-testid=game-stage] canvas')).toBeVisible({ timeout: 20_000 });
+  await page.waitForTimeout(800);
+  expect(await frame(page)).not.toBe(normal);
+});
+
 test('Escape para el movimiento', async ({ page }) => {
   test.setTimeout(60_000);
   await start(page, { noTimeLimits: false });
   const moving = await frame(page);
   await expect.poll(() => frame(page), { timeout: 20_000 }).not.toBe(moving);
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: es['lesson.resume'] })).toBeFocused();
+  await expect(page.getByTestId('voice-caption')).toContainText(es['voice.ui.paused']);
+  await expect(page.getByRole('application')).toBeFocused();
   await page.waitForTimeout(300);
   const still = await frame(page);
   await page.waitForTimeout(600);
   expect(await frame(page)).toBe(still);
 });
+
+test('en pausa no se escribe; Espacio sigue y el segundo Escape sale', async ({ page }) => {
+  await start(page);
+  const count = page.getByTestId('game-count');
+  const none = `${es['game.balloons.count']} ${of(0, KEYS.length)}`;
+  await page.keyboard.press('Escape');
+  await page.keyboard.press(KEYS[0] ?? '');
+  await expect(count).toHaveText(none);
+  await page.keyboard.press('Space');
+  await page.keyboard.press(KEYS[0] ?? '');
+  await expect(count).toHaveText(`${es['game.balloons.count']} ${of(1, KEYS.length)}`);
+
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  const resume = page.getByRole('button', { name: es['lesson.resume'] });
+  await expect(resume).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press(KEYS[1] ?? '');
+  await expect(count).toHaveText(`${es['game.balloons.count']} ${of(2, KEYS.length)}`);
+
+  await page.getByRole('button', { name: es['game.pause'], exact: true }).click();
+  await expect(resume).toBeFocused();
+  await expect(page.getByTestId('lesson-feedback')).toHaveText(es['voice.ui.paused']);
+});
+
+test('el teclado y las manos solo salen en los juegos si se piden', async ({ page }) => {
+  await start(page);
+  await expect(page.getByTestId('keyboard')).toHaveCount(0);
+  await expect(page.getByTestId('finger-hint')).toHaveCount(0);
+  await page.goto('/#/settings');
+  await page.getByRole('switch', { name: es['settings.gameKeyboardHelp'] }).check();
+  await page.goto('/#/game/balloons/home-01-fj');
+  await page.getByRole('button', { name: es['lesson.start'] }).click();
+  await expect(page.getByTestId('keyboard')).toBeVisible();
+  await expect(page.getByTestId('finger-hint')).toBeVisible();
+});
+
+test('la escena de prueba dibuja, responde y empieza de nuevo sin guardar nada', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/#/settings');
+  await page.getByRole('link', { name: es['settings.gameDemo'] }).click();
+  await page.getByRole('button', { name: es['lesson.start'] }).click();
+  await expect(page.getByTestId('game-stage').locator('canvas')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId('demo-stats')).not.toBeEmpty();
+  await page.keyboard.press('g');
+  for (const key of KEYS) await page.keyboard.press(key);
+  await expect(page.getByRole('button', { name: es['lesson.start'] })).toBeFocused();
+  await page.goto('/#/profile');
+  await expect(page.getByTestId('profile-stars')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+for (const theme of ['light', 'dark', 'highContrast'] as const) {
+  test(`la escena de prueba está quieta con poco movimiento: ${theme}`, async ({ page }) => {
+    await page.addInitScript(
+      (value) => localStorage.setItem('tecloland.settings', value),
+      JSON.stringify({ locale: 'es', screenReaderMode: true, motion: 'reduced', theme }),
+    );
+    await page.goto('/#/gameDemo');
+    await page.getByRole('button', { name: es['lesson.start'] }).click();
+    await expect(page.getByTestId('demo-stats')).not.toBeEmpty({ timeout: 20_000 });
+    await page.waitForTimeout(800);
+    const still = await frame(page);
+    await page.waitForTimeout(7000); // más que entre dos guiños
+    // El mismo dibujo puede variar un nivel en el borde de la letra; mover algo cambia muchos más.
+    expect(await colorDistance(page, still, await frame(page))).toBeLessThanOrEqual(NOISE);
+    await page.keyboard.press('f');
+    await expect
+      .poll(async () => colorDistance(page, still, await frame(page)), { timeout: 20_000 })
+      .toBeGreaterThan(NOISE);
+  });
+}
 
 test('con poco movimiento los globos están quietos, también con tiempo', async ({ page }) => {
   test.setTimeout(60_000);

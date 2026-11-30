@@ -11,6 +11,7 @@
   import RangeField from '../components/RangeField.svelte';
   import ScreenLayout from '../components/ScreenLayout.svelte';
   import Toggle from '../components/Toggle.svelte';
+  import VoiceField from '../components/VoiceField.svelte';
   import LocaleField from '../profile/LocaleField.svelte';
 
   let current = $state.raw(settings.get());
@@ -37,6 +38,13 @@
   );
   const motions = $derived(
     SETTING_OPTIONS.motion.map((value) => ({ value, label: t(`settings.motion.${value}`) })),
+  );
+
+  const objectScales = $derived(
+    SETTING_OPTIONS.objectScale.map((value) => ({ value, label: t(`settings.objectScale.${value}`) })),
+  );
+  const ages = $derived(
+    SETTING_OPTIONS.ageLevel.map((value) => ({ value, label: t(`settings.ageLevel.${value}`) })),
   );
 
   function reset() {
@@ -88,11 +96,18 @@
       checked={current.voiceOn}
       onchange={(voiceOn) => settings.set({ voiceOn })}
     />
+    <VoiceField value={current.voice} onchange={(choice) => settings.set({ voice: choice })} />
     <RangeField
       label={t('settings.voiceRate')}
       value={current.voiceRate}
       range={SETTING_RANGES.voiceRate}
       onchange={(voiceRate) => settings.set({ voiceRate })}
+    />
+    <RangeField
+      label={t('settings.voicePitch')}
+      value={current.voicePitch}
+      range={SETTING_RANGES.voicePitch}
+      onchange={(voicePitch) => settings.set({ voicePitch })}
     />
     <RangeField
       label={t('settings.voiceVolume')}
@@ -112,6 +127,23 @@
       checked={current.soundsOn}
       onchange={(soundsOn) => settings.set({ soundsOn })}
     />
+    <RangeField
+      label={t('settings.effectsVolume')}
+      value={current.effectsVolume}
+      range={SETTING_RANGES.effectsVolume}
+      onchange={(effectsVolume) => settings.set({ effectsVolume })}
+    />
+    <Toggle
+      label={t('settings.musicOn')}
+      checked={current.musicOn}
+      onchange={(musicOn) => settings.set({ musicOn })}
+    />
+    <RangeField
+      label={t('settings.musicVolume')}
+      value={current.musicVolume}
+      range={SETTING_RANGES.musicVolume}
+      onchange={(musicVolume) => settings.set({ musicVolume })}
+    />
     <Toggle
       label={t('settings.screenReaderMode')}
       checked={current.screenReaderMode}
@@ -126,6 +158,29 @@
       checked={current.noTimeLimits}
       onchange={(noTimeLimits) => settings.set({ noTimeLimits })}
     />
+  </Card>
+
+  <Card title={t('games.title')}>
+    <OptionGroup
+      legend={t('settings.objectScale')}
+      options={objectScales}
+      value={current.objectScale}
+      onchange={(objectScale) => settings.set({ objectScale })}
+    />
+    <OptionGroup
+      legend={t('settings.ageLevel')}
+      options={ages}
+      value={current.ageLevel}
+      onchange={(ageLevel) => settings.set({ ageLevel })}
+    />
+    <Toggle
+      label={t('settings.gameKeyboardHelp')}
+      checked={current.gameKeyboardHelp}
+      onchange={(gameKeyboardHelp) => settings.set({ gameKeyboardHelp })}
+    />
+    <div class="row">
+      <Button variant="secondary" href={routeHref('gameDemo')}>{t('settings.gameDemo')}</Button>
+    </div>
   </Card>
 
   <Button variant="secondary" onclick={() => (asking = true)}>{t('settings.reset')}</Button>

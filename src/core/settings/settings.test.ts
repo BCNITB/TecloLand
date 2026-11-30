@@ -37,7 +37,7 @@ describe('migración', () => {
   it('una versión desconocida o dañada se valida campo a campo', () => {
     const odd = { schemaVersion: 9, locale: 'eu', font: 'openDyslexic', voice: { id: 'x', source: 'nube' } };
     expect(parseSettings(odd)).toEqual({ ...DEFAULT_SETTINGS, locale: 'eu', font: 'openDyslexic' });
-    expect(parseSettings({ schemaVersion: 2, locale: 'fr' }).locale).toBe('gl');
+    expect(parseSettings({ schemaVersion: 2, locale: 'fr' }).locale).toBe('es');
   });
 
   it('conserva la voz elegida', () => {

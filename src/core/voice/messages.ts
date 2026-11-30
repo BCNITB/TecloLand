@@ -1,3 +1,4 @@
+import type { LayoutKey } from '../input';
 import { t, tIn, VOICE_LOCALE } from '../../i18n';
 import type { ClipId, VoiceKey, VoiceMessage } from './types';
 
@@ -62,6 +63,11 @@ export function keyMessage(key: string): VoiceMessage | null {
   if ([...normal].length !== 1) return null; // «Dead», «F5»…
   const lower = KEY_CLIPS.get(normal.toLowerCase());
   return lower ? clipMessage(`keys.${lower}`, 'keys.uppercase') : { text: normal };
+}
+
+/** Pista breve: con qué dedo se pulsa. */
+export function fingerHintMessage({ hand, finger }: Pick<LayoutKey, 'hand' | 'finger'>): VoiceMessage {
+  return spokenMessage(`voice.hints.${hand}-${finger}`);
 }
 
 const FEEDBACK = {

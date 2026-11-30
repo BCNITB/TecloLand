@@ -9,6 +9,7 @@ export const ROUTES = [
   'settings',
   'voiceTest',
   'keyTest',
+  'gameDemo',
 ] as const;
 
 export type Route = (typeof ROUTES)[number];

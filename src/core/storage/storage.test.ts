@@ -50,6 +50,21 @@ it('el progreso de la versión 1 pasa a castellano', () => {
 });
 
 describe('perfiles', () => {
+  it('`saved` espera a que esté guardado, y termina también si no se puede', async () => {
+    const memory = memoryRepository();
+    const { store } = await open(memory);
+    store.create({ alias: 'Ana', avatarId: 'owl' });
+    expect(memory.saved.size).toBe(0);
+    await store.saved();
+    const stored = await memory.repository.load();
+    expect(stored.profiles).toHaveLength(1);
+    expect(stored.activeId).toBe(store.get().active?.id);
+    memory.meta.failing = true;
+    store.create({ alias: 'Leo', avatarId: 'frog' });
+    await store.saved();
+    expect(store.get().persistent).toBe(false);
+  });
+
   it('el progreso y el perfil elegido siguen al volver a abrir', async () => {
     const memory = memoryRepository();
     const { store } = await open(memory);
@@ -124,7 +139,7 @@ describe('perfiles', () => {
     store.create({ alias: 'Ana', avatarId: 'owl' });
     expect(JSON.parse(store.exportJson())).toMatchObject({
       app: 'TecloLand',
-      profiles: [{ alias: 'Ana', settings: { schemaVersion: 2, locale: 'gl' } }],
+      profiles: [{ alias: 'Ana', settings: { schemaVersion: 2, locale: 'es' } }],
     });
   });
 });

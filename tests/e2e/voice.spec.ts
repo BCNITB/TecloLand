@@ -1,12 +1,15 @@
 import { expect, test, type Page } from '@playwright/test';
 import { KEY_GROUPS, keyMessage } from '../../src/core/voice/messages';
+import ca from '../../src/i18n/ca.json' with { type: 'json' };
 import es from '../../src/i18n/es.json' with { type: 'json' };
 
-type Said = { text: string; rate: number; volume: number; voice: string | undefined };
+type Said = { text: string; rate: number; volume: number; pitch: number; voice: string | undefined };
 type FakeWindow = Window & { said: Said[] };
 
 /** Síntesis simulada: registra lo dicho y termina enseguida. */
-async function fakeSpeech(page: Page, voices: { lang: string; localService: boolean; name: string }[]) {
+type FakeVoice = Pick<SpeechSynthesisVoice, 'lang' | 'localService' | 'name' | 'voiceURI'>;
+
+async function fakeSpeech(page: Page, voices: FakeVoice[]) {
   await page.addInitScript((list) => {
     const said: unknown[] = [];
     class Utterance {
@@ -16,14 +19,17 @@ async function fakeSpeech(page: Page, voices: { lang: string; localService: bool
       lang = '';
       rate = 1;
       volume = 1;
+      pitch = 1;
       constructor(public text: string) {}
     }
     const synth = {
       getVoices: () => list,
       cancel: () => undefined,
       addEventListener: () => undefined,
+      removeEventListener: () => undefined,
       speak: (u: Utterance) => {
-        if (u.text.trim()) said.push({ text: u.text, rate: u.rate, volume: u.volume, voice: u.voice?.name });
+        const { text, rate, volume, pitch, voice } = u;
+        if (text.trim()) said.push({ text, rate, volume, pitch, voice: voice?.name });
         setTimeout(() => {
           u.onstart?.();
           u.onend?.();
@@ -36,8 +42,11 @@ async function fakeSpeech(page: Page, voices: { lang: string; localService: bool
   }, voices);
 }
 
-const LOCAL = { lang: 'es-ES', localService: true, name: 'Voz local' };
-const REMOTE = { lang: 'es-ES', localService: false, name: 'Voz remota' };
+const LOCAL = { lang: 'es-ES', localService: true, name: 'Voz local', voiceURI: 'local' };
+const REMOTE = { lang: 'es-ES', localService: false, name: 'Voz remota', voiceURI: 'remota' };
+const OTHER = { lang: 'es-MX', localService: true, name: 'Otra voz', voiceURI: 'otra' };
+const CATALAN = { lang: 'ca-ES', localService: true, name: 'Microsoft Herena', voiceURI: 'herena' };
+const ENGLISH = { lang: 'en-US', localService: true, name: 'Microsoft Zira', voiceURI: 'zira' };
 const said = (page: Page) => page.evaluate(() => (window as unknown as FakeWindow).said);
 
 async function openTest(page: Page) {
@@ -72,15 +81,57 @@ test('F2 repite y «Decir todas» sigue la cola', async ({ page }) => {
   await expect.poll(async () => (await said(page)).length).toBe(2 + Object.values(KEY_GROUPS).flat().length);
 });
 
-test('usa la velocidad y el volumen de los ajustes', async ({ page }) => {
+test('usa la velocidad, el tono y el volumen de los ajustes', async ({ page }) => {
   await fakeSpeech(page, [LOCAL]);
   await page.goto('/#/settings');
   await page.getByRole('slider', { name: es['settings.voiceRate'] }).fill('0.7');
+  await page.getByRole('slider', { name: es['settings.voicePitch'] }).fill('1.3');
   await page.getByRole('slider', { name: es['settings.voiceVolume'] }).fill('0.4');
   await page.getByRole('button', { name: es['settings.voiceSample'] }).click();
   await expect
     .poll(() => said(page))
-    .toEqual([{ text: es['voice.ui.sample'], rate: 0.7, volume: 0.4, voice: LOCAL.name }]);
+    .toEqual([{ text: es['voice.ui.sample'], rate: 0.7, volume: 0.4, pitch: 1.3, voice: LOCAL.name }]);
+});
+
+test('la voz elegida se usa y se guarda; si falta, avisa y sigue con otra', async ({ page, context }) => {
+  const picker = (where: Page) =>
+    where.getByRole('combobox', { name: es['settings.voiceChoice'], exact: true });
+  const sample = (where: Page) => where.getByRole('button', { name: es['settings.voiceSample'] });
+  await fakeSpeech(page, [LOCAL, OTHER, REMOTE]);
+  await page.goto('/#/settings');
+  await expect(picker(page).locator('option')).toHaveText([
+    es['settings.voiceChoice.recommended'],
+    LOCAL.name,
+    OTHER.name,
+  ]);
+  await picker(page).selectOption(OTHER.voiceURI);
+  await sample(page).click();
+  await expect.poll(async () => (await said(page)).map(({ voice }) => voice)).toEqual([OTHER.name]);
+  await page.reload();
+  await expect(picker(page)).toHaveValue(OTHER.voiceURI);
+
+  const later = await context.newPage();
+  await fakeSpeech(later, [LOCAL]);
+  await later.goto('/#/settings');
+  const missing = es['settings.voiceChoice.missing'];
+  await expect(later.getByTestId('voice-caption')).toHaveText(missing);
+  await expect(later.getByRole('status').filter({ hasText: missing })).toBeVisible();
+  await expect(picker(later)).toHaveValue(OTHER.voiceURI);
+  await sample(later).click();
+  await expect.poll(async () => (await said(later)).map(({ voice }) => voice)).toEqual([LOCAL.name]);
+});
+
+test('se puede elegir una voz de otro idioma, y habla en él', async ({ page }) => {
+  await fakeSpeech(page, [ENGLISH, CATALAN, LOCAL]);
+  await page.goto('/#/settings');
+  const select = page.getByRole('combobox', { name: es['settings.voiceChoice'], exact: true });
+  await expect(select).toHaveAccessibleDescription(es['settings.voiceChoice.advice']);
+  await expect
+    .poll(() => select.locator('optgroup').evaluateAll((all) => all.map((g) => g.getAttribute('label'))))
+    .toEqual(['Voces: Castellano', 'Voces: Català', 'Voces: inglés']);
+  await select.selectOption(CATALAN.voiceURI);
+  await page.getByRole('button', { name: es['settings.voiceSample'] }).click();
+  await expect.poll(() => said(page)).toMatchObject([{ text: ca['voice.ui.sample'], voice: CATALAN.name }]);
 });
 
 test('sin voz local, el texto se ve y se anuncia', async ({ page }) => {

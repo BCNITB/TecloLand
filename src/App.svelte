@@ -1,7 +1,8 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
   import { parseParam, parseRoute, subscribeRoute, type Route } from './core/router/router';
-  import { attachVoiceControls, voice } from './core/voice';
+  import { profiles } from './core/storage';
+  import { attachVoiceControls, noticeMissingVoice, voice } from './core/voice';
   import { t } from './i18n';
   import NavBar from './ui/components/NavBar.svelte';
   import VoiceCaption from './ui/components/VoiceCaption.svelte';
@@ -26,6 +27,12 @@
   });
 
   onMount(() => attachVoiceControls(voice));
+
+  onMount(() => {
+    const check = () => void noticeMissingVoice(profiles.get().active?.id ?? null);
+    check();
+    return profiles.subscribe(check);
+  });
 
   onMount(() =>
     subscribeRoute(async (next) => {

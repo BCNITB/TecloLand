@@ -39,6 +39,8 @@ export interface ProfileStore {
   clear(): Promise<boolean>;
   /** Vuelve a leer lo guardado (otra pestaña lo ha cambiado). */
   reload(): Promise<void>;
+  /** Cuando lo pedido hasta ahora ya está guardado, o se sabe que no se puede. */
+  saved(): Promise<void>;
   /** Copia legible para la persona adulta. */
   exportJson(): string;
   subscribe(fn: (state: ProfilesState) => void): Unsubscribe;
@@ -183,6 +185,9 @@ export function createProfileStore(repository: ProfileRepository, options: Optio
         read(stored);
         notify(); // cada pestaña conserva a quién ha elegido
       });
+    },
+    async saved() {
+      await queue;
     },
     exportJson: () => {
       const all = profiles.map((profile) => ({ ...profile, settings: own.of(profile.id) }));

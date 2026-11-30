@@ -21,10 +21,29 @@ async function createProfile(page: Page, alias: string, avatar: string) {
   await expect(page.getByRole('button', { name: es['profile.new'] })).toBeFocused();
 }
 
+/** Los perfiles que hay en IndexedDB, como texto. */
+const savedText = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<string>((resolve, reject) => {
+        const request = indexedDB.open('tecloland');
+        request.onerror = () => reject(new Error('IndexedDB'));
+        request.onsuccess = () => {
+          const db = request.result;
+          const all = db.transaction('profiles').objectStore('profiles').getAll();
+          all.onsuccess = () => {
+            db.close();
+            resolve(JSON.stringify(all.result));
+          };
+        };
+      }),
+  );
+
 test('el progreso y las estrellas siguen tras recargar, sin crear perfil antes', async ({ page }) => {
   await finishLesson(page);
   await expect(page.getByTestId('reward-stars')).toHaveText('3');
   await page.goto('/#/lessons');
+  await expect.poll(() => savedText(page)).toContain('"stars":3'); // terminar no avisa de que está guardado
   await page.reload();
   await expect(page.getByText(es['lessons.completed'])).toBeVisible();
   await page.goto('/#/profile');
@@ -35,6 +54,7 @@ test('el progreso y las estrellas siguen tras recargar, sin crear perfil antes',
   await page.getByLabel(es['profile.alias']).fill('Lu');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('button', { name: es['profile.edit'] })).toBeFocused();
+  await expect(page.getByTestId('profile-status')).toContainText(es['profile.saved']);
   await page.reload();
   await expect(page.getByRole('radio', { name: 'Lu' })).toBeChecked();
 });
@@ -48,6 +68,7 @@ test('cada perfil tiene su progreso y se recuerda quién juega', async ({ page }
   await expect(page.getByTestId('profile-stars')).toHaveText('0');
   await page.getByRole('radio', { name: 'Ana' }).check();
   await expect(page.getByTestId('profile-stars')).toHaveText('3');
+  await expect(page.getByTestId('profile-status')).toContainText(es['profile.selected']);
   await page.reload();
   await expect(page.getByRole('radio', { name: 'Ana' })).toBeChecked();
   await page.goto('/#/');

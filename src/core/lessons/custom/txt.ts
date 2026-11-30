@@ -18,6 +18,8 @@ const PLAIN: readonly [RegExp, string][] = [
   [/[‘’]/g, "'"],
   [/[‐‑–—]/g, '-'],
   [/…/g, '...'],
+  [/ŀ/g, 'l·'],
+  [/Ŀ/g, 'L·'],
 ];
 
 function clean(text: string): string {

@@ -15,6 +15,8 @@
   import Card from '../components/Card.svelte';
   import ScreenLayout from '../components/ScreenLayout.svelte';
   import Select from '../components/Select.svelte';
+  import CarPicker from '../games/CarPicker.svelte';
+  import ThemePicker from '../games/ThemePicker.svelte';
 
   const open = allLessons().filter((lesson) => isUnlocked(lesson, profiles.progress()));
   const route = open.filter(({ stage }) => stage !== 'custom');
@@ -44,6 +46,8 @@
           <Picture drawing={GAME_PICTURES[game]} size="5rem" />
           <p id={titleId}>{t(`games.${game}.text`)}</p>
         </div>
+        {#if game === 'race'}<CarPicker />{/if}
+        {#if game === 'catch'}<ThemePicker />{/if}
         {#if chosen?.games.includes(game)}
           <div>
             <Button href={routeHref('game', `${game}/${chosen.id}`)} describedBy={titleId}>

@@ -24,6 +24,7 @@ test('los ajustes se cambian con teclado y siguen al recargar', async ({ page })
   await page.keyboard.press('Tab');
   await expect(voice).toBeFocused();
   await page.keyboard.press('Space');
+  await page.keyboard.press('Tab'); // selector de voz
   await page.keyboard.press('Tab');
   await page.keyboard.press('ArrowLeft');
 

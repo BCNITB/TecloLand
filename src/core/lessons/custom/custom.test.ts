@@ -48,6 +48,12 @@ describe('parseTextLesson', () => {
     expect(lesson?.exercises.flatMap(({ items }) => items)).toEqual(['"hola" - sí...', 'café']);
   });
 
+  it('la ele geminada catalana se escribe con punto volado', () => {
+    const lesson = parseTextLesson(['coŀlegi', 'COĿLEGI', 'col·legi'].join('\n'), 'x.txt');
+    expect(lesson?.exercises[0]?.items).toEqual(['col·legi', 'COL·LEGI', 'col·legi']);
+    expect(lesson?.skipped).toBe(0);
+  });
+
   it('cuenta lo que no se puede escribir o no cabe', () => {
     const lines = ['sol', '太陽', '🙂', 'a'.repeat(MAX_LINE + 1), ...Array<string>(MAX_LINES).fill('luna')];
     const lesson = parseTextLesson(lines.join('\n'), 'x.txt');

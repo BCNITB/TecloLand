@@ -40,9 +40,9 @@ it('avisa solo si el idioma cambia', () => {
   unsubscribe();
 });
 
-it('un idioma no válido pasa a galego', () => {
+it('un idioma no válido pasa a castellano', () => {
   expect(parseLocale('ca')).toBe('ca');
-  expect([parseLocale('fr'), parseLocale(null)]).toEqual(['gl', 'gl']);
+  expect([parseLocale('fr'), parseLocale(null)]).toEqual(['es', 'es']);
 });
 
 it('el documento lleva el idioma', () => {

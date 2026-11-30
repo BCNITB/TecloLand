@@ -1,7 +1,7 @@
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
-import gl from './src/i18n/gl.json' with { type: 'json' };
+import es from './src/i18n/es.json' with { type: 'json' };
 
 export default defineConfig({
   // Rutas relativas: permite alojar la app en cualquier carpeta estática.
@@ -17,10 +17,10 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
       },
       manifest: {
-        name: gl['app.name'],
-        short_name: gl['app.name'],
-        description: gl['app.description'],
-        lang: 'gl',
+        name: es['app.name'],
+        short_name: es['app.name'],
+        description: es['app.description'],
+        lang: 'es',
         display: 'standalone',
         start_url: './',
         scope: './',

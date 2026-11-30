@@ -9,10 +9,10 @@ test.use({ storageState: { cookies: [], origins: [] } });
 
 const root = (page: Page) => expect(page.locator('html'));
 
-test('arranca en galego y se cambia antes de crear un perfil, sin recargar', async ({ page }) => {
+test('arranca en castellano y se cambia antes de crear un perfil, sin recargar', async ({ page }) => {
   await page.goto('/');
-  await root(page).toHaveAttribute('lang', 'gl');
-  await expect(page.getByRole('link', { name: gl['home.start'] })).toBeVisible();
+  await root(page).toHaveAttribute('lang', 'es');
+  await expect(page.getByRole('link', { name: es['home.start'] })).toBeVisible();
   const option = page.getByRole('radio', { name: 'Euskara' });
   await expect(option.locator('..')).toHaveAttribute('lang', 'eu');
   await option.check();
@@ -25,10 +25,10 @@ test('arranca en galego y se cambia antes de crear un perfil, sin recargar', asy
 
 test('dos perfiles conservan su idioma y sus ajustes', async ({ page }) => {
   await page.goto('/#/profile');
-  await page.getByRole('button', { name: gl['profile.new'] }).click();
-  await page.getByLabel(gl['profile.alias']).fill('Ana');
+  await page.getByRole('button', { name: es['profile.new'] }).click();
+  await page.getByLabel(es['profile.alias']).fill('Ana');
   await page.getByRole('radio', { name: 'Euskara' }).check();
-  await page.getByRole('button', { name: gl['profile.save'] }).click();
+  await page.getByRole('button', { name: es['profile.save'] }).click();
   await expect(page.getByTestId('profile-status')).toHaveText(`${eu['profile.created']} Ana`);
 
   await page.goto('/#/settings');
@@ -45,6 +45,7 @@ test('dos perfiles conservan su idioma y sus ajustes', async ({ page }) => {
   await root(page).toHaveAttribute('lang', 'eu');
   await root(page).toHaveAttribute('data-theme', 'highContrast');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(eu['profile.title']);
+  await expect(page.getByTestId('profile-status')).toHaveText(`${eu['profile.selected']} Ana`);
   await page.reload();
   await root(page).toHaveAttribute('data-theme', 'highContrast');
   await page.getByRole('radio', { name: 'Leo' }).check();

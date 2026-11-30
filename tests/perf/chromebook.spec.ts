@@ -62,19 +62,24 @@ test('el inicio se ve enseguida', async ({ page }) => {
   expect(elapsed).toBeLessThan(START_MS);
 });
 
-for (const game of GAME_IDS) {
+const SCENES: Record<string, string> = {
+  demo: '/#/gameDemo',
+  ...Object.fromEntries(GAME_IDS.map((game) => [game, `/#/game/${game}/home-05-words`])),
+};
+
+for (const [game, path] of Object.entries(SCENES)) {
   test(`${game} va fluido y responde a las teclas`, async ({ page }) => {
     test.setTimeout(90_000);
     await page.goto('/');
     await openAllLessons(page);
     await slowDown(page);
-    await page.goto(`/#/game/${game}/home-05-words`);
+    await page.goto(path);
     const start = Date.now();
     await begin(page);
     await expect(page.getByTestId('game-stage').locator('canvas')).toBeVisible({ timeout: 20_000 });
     const loaded = Date.now() - start;
     const still = median(await frames(page));
-    const key = median(await keyDelays(page, 'lasala'));
+    const key = median(await keyDelays(page, game === 'demo' ? 'fffjjj' : 'lasala'));
     const playing = median(await frames(page));
     const shown = [still, playing].map((ms) => ms.toFixed(1)).join(' y ');
     console.log(`${game}: carga ${loaded} ms, imagen ${shown} ms, tecla ${key.toFixed(0)} ms`);

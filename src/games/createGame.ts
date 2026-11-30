@@ -1,10 +1,10 @@
 import { AUTO, Game, Scale } from 'phaser';
-import type { BaseScene } from './BaseScene';
+import type { GameScene } from './shared/GameScene';
 import type { GameAdapter, GameOptions } from './types';
 
 /** Monta una escena sin sonido ni entrada propios: no toca el teclado, el foco ni el ratón. */
 export function createGame(
-  scene: BaseScene,
+  scene: GameScene,
   { session }: GameOptions,
   size: { width: number; height: number },
 ): GameAdapter {
@@ -26,9 +26,14 @@ export function createGame(
       unsubscribe = session.subscribe((event) => scene.handle(event));
     },
     pause(paused) {
-      scene.paused = paused;
+      scene.setPaused(paused);
     },
+    start() {
+      scene.begin();
+    },
+    stats: () => scene.stats(),
     destroy() {
+      scene.close();
       unsubscribe?.();
       game?.destroy(true);
       game = null;
