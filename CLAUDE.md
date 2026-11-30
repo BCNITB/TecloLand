@@ -16,7 +16,7 @@ Sin servidor, sin cuentas, sin analítica, sin CDN (RGPD, menores).
 
 ## Mapa de módulos (leer solo el que toque)
 - `src/ui/` interfaz y componentes accesibles
-- `src/games/` escenas Phaser (`BaseScene.ts` común)
+- `src/games/` escenas Phaser (`shared/GameScene.ts` y piezas comunes; `demo/` las muestra)
 - `src/core/lessons/` motor de lecciones · `src/core/voice/` servicio de voz
 - `src/core/input/` teclado (event.code/event.key, Ñ, acentos)
 - `src/core/storage/` perfiles y progreso · `src/data/lessons/*.json`
@@ -44,7 +44,7 @@ Sin servidor, sin cuentas, sin analítica, sin CDN (RGPD, menores).
 - Textos con `t(clave, variables)` y plurales con `tn`; en Svelte, dentro de la plantilla o de `$derived` para que cambien con el idioma.
 - Accesibilidad innegociable: operable con teclado, foco visible, `aria-live` para el estado de los juegos,
   contraste 4.5:1, objetivos ≥ 44 px, respeta `prefers-reduced-motion`, sin destellos > 3/s.
-- Tecla objetivo: siempre voz + resaltado visual en teclado en pantalla.
+- Tecla objetivo: siempre voz + resaltado en el teclado en pantalla (lecciones) o en el mundo del juego (juegos).
 - Nunca castigos ni pantallas de "fracaso" en la UX infantil.
 
 ## Definición de "hecho" (por tarea)

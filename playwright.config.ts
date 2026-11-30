@@ -7,7 +7,7 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:4173',
     channel: 'msedge',
-    // Las pruebas buscan los textos en castellano; sin esto la app arranca en galego.
+    // Las pruebas buscan los textos en castellano.
     storageState: {
       cookies: [],
       origins: [

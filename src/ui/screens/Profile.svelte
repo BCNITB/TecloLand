@@ -33,7 +33,9 @@
     return current.profiles.find((profile) => profile.id === id)?.avatarId ?? AVATARS[0];
   }
 
-  function announce(key: MessageKey) {
+  /** Se dice cuando ya está guardado: hasta entonces, recargar lo perdería. */
+  async function announce(key: MessageKey) {
+    await profiles.saved();
     const now = profiles.get().active;
     status = now ? `${t(key)} ${displayName(now)}` : '';
   }
@@ -51,17 +53,17 @@
     if (form === 'edit' && active) {
       profiles.edit(active.id, look);
       settings.set({ locale });
-      announce('profile.saved');
+      void announce('profile.saved');
     } else {
       profiles.create(look, locale);
-      announce('profile.created');
+      void announce('profile.created');
     }
     void close();
   }
 
   function select(id: string) {
     profiles.select(id);
-    announce('profile.selected');
+    void announce('profile.selected');
   }
 </script>
 

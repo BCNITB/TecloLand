@@ -1,5 +1,5 @@
 import type { SessionTarget } from '../../core/lessons';
-import { WAIT_MS, WORLD } from '../shared';
+import { WAIT_MS, WORLD } from '../shared/layout';
 
 /** Letras que caben a la vez; lo más largo se reparte en tramos. */
 const MAX_LETTERS = 8;

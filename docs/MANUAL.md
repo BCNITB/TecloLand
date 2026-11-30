@@ -9,7 +9,7 @@ falta probarla en Chromebook, Safari, Firefox e iPad. En Mac no se admiten los s
 ## Primer día
 
 1. Abrir la app con conexión. Después funciona sin ella; el navegador también puede ofrecer instalarla.
-2. En **Ajustes**, «Probar la voz» y «Probar el teclado». Si no hay voz, instalar una en español en el sistema
+2. En **Ajustes**, elegir la voz, «Probar la voz» y «Probar el teclado». Si no hay voz, instalar una en español en el sistema
    y volver a abrir el navegador.
 3. En **Perfil**, crear uno por niño o niña: un apodo (sin apellidos, o vacío) y un dibujo, que será su guía.
 4. En **Inicio**, «Empezar». La primera pulsación activa la voz.
@@ -17,10 +17,10 @@ falta probarla en Chromebook, Safari, Firefox e iPad. En Mac no se admiten los s
 ## Cómo se juega
 
 - La app dice la tecla, la resalta en el teclado de la pantalla e indica el dedo. Los índices descansan en F y J.
-- **Espacio** (si no es lo que se pide) o **F2** repiten la voz. **Escape** sale de la zona de escritura.
+- **Espacio** (si no es lo que se pide) o **F2** repiten la voz. **Escape** sale de la zona de escritura. En los juegos, la primera vez hace una pausa (Espacio para seguir).
 - Un error no quita nada: se vuelve a pedir la tecla. Terminar una lección abre la siguiente, sin nota mínima.
 - Hay 30 lecciones en 7 etapas: fila del centro, de arriba, de abajo, números, mayúsculas y tildes, palabras y frases.
-- Los 4 juegos practican la lección elegida. Dan estrellas, pero no completan lecciones.
+- Los 4 juegos practican la lección elegida. Dan estrellas, pero no completan lecciones. No enseñan el teclado, salvo que se pida en **Ajustes**.
   Palabras mágicas necesita una lección con palabras (desde la 4).
 
 ## Estrellas y progreso

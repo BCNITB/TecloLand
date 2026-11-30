@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { WAIT_MS, WORLD } from '../shared';
+import { WAIT_MS, WORLD } from '../shared/layout';
 import { spellOf, tileX, wordY } from './model';
 
 it('la palabra se enciende letra a letra', () => {

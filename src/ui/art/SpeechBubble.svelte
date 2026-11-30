@@ -1,7 +1,8 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import type { AvatarId } from '../../core/storage';
-  import Mascot, { type Mood } from './Mascot.svelte';
+  import type { Mood } from './face';
+  import Mascot from './Mascot.svelte';
 
   let { id, mood, children }: { id: AvatarId; mood: Mood; children: Snippet } = $props();
 </script>

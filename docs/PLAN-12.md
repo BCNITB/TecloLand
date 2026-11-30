@@ -6,6 +6,7 @@ Encargo completo: `docs/ENCARGO-12.md`. Estado: **aprobado con recortes** (véas
 
 - **Solo se traduce la interfaz.** Las lecciones y el vocabulario siguen en castellano: B4 y el contenido por idioma de §2 quedan fuera.
 - **Sin voces nuevas** en galego, català ni euskara: de §3 quedan fuera las grabaciones, las tablas de nombres y la voz por idioma. La voz habla siempre en castellano; la pantalla, en el idioma elegido.
+- **Cambios posteriores a B3 (mandan)**: el idioma predeterminado es el castellano (también en §2 y §4), y el selector ofrece voces locales de cualquier idioma; una voz gl, ca o eu dice los textos en su idioma, las demás en castellano.
 - **Los perfiles existentes no se migran**: se quedan en castellano.
 - **El progreso va separado por idioma**; el actual es el de castellano.
 - B2 debe poner `lang="es"` a las palabras de las lecciones cuando la interfaz esté en otro idioma.

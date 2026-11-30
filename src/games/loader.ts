@@ -1,6 +1,6 @@
 import type { GameFactory } from './types';
 
-export type { GameAdapter, GameFactory, GameLook, GameOptions } from './types';
+export type { GameAdapter, GameFactory, GameLook, GameOptions, GamePalette, GameStats } from './types';
 
 const LOADERS = {
   balloons: async (): Promise<GameFactory> => (await import('./balloons')).createBalloons,
@@ -16,7 +16,10 @@ export function findGame(id: string): GameId | undefined {
   return GAME_IDS.find((game) => game === id);
 }
 
+/** `demo`: escena de prueba, fuera del menú. */
+export type StageId = GameId | 'demo';
+
 /** Phaser se descarga solo al abrir un juego. */
-export function loadGame(id: GameId): Promise<GameFactory> {
-  return LOADERS[id]();
+export async function loadGame(id: StageId): Promise<GameFactory> {
+  return id === 'demo' ? (await import('./demo')).createDemo : LOADERS[id]();
 }

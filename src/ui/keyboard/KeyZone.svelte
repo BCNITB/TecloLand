@@ -6,6 +6,8 @@
 
   interface Props {
     label: string;
+    /** Cómo se usa; por defecto, la explicación de las lecciones. */
+    help?: string;
     /** Tecla que se pide: si no es el espacio, el espacio repite la voz. */
     target: string | null;
     onpress: (press: KeyPress) => void;
@@ -15,7 +17,7 @@
     onactive?: (active: boolean) => void;
     children: Snippet;
   }
-  let { label, target, onpress, onexit, onactive, children }: Props = $props();
+  let { label, help = t('keyboard.zoneHelp'), target, onpress, onexit, onactive, children }: Props = $props();
 
   const id = $props.id();
   let zone: HTMLElement;
@@ -53,7 +55,7 @@
   });
 </script>
 
-<p {id}>{t('keyboard.zoneHelp')}</p>
+<p {id}>{help}</p>
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div class="zone" role="application" tabindex="0" aria-label={label} aria-describedby={id} bind:this={zone}>
   {@render children()}

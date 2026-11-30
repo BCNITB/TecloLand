@@ -1,11 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import ca from '../../i18n/ca.json' with { type: 'json' };
 import { createAudioEngine, parseManifest } from './audioEngine';
-import { createSpeechEngine, pickVoice } from './speechEngine';
+import { createMissingNotice } from './missingNotice';
+import { createSpeechEngine, localVoices, pickVoice, textFor, voiceFor } from './speechEngine';
 import type { VoiceMessage } from './types';
 
 afterEach(() => void vi.useRealTimers());
 
-const prosody = { rate: 0.8, volume: 0.5 };
+const prosody = { rate: 0.8, volume: 0.5, pitch: 1.2 };
 const flush = () => new Promise((resolve) => setTimeout(resolve));
 
 function fakeVoice(lang: string, localService = true, name = lang): SpeechSynthesisVoice {
@@ -21,6 +23,51 @@ describe('pickVoice', () => {
 
   it('descarta las que envían el texto fuera y las de otro idioma', () => {
     expect(pickVoice([fakeVoice('es-ES', false), fakeVoice('est-EE'), fakeVoice('en-US')])).toBeNull();
+  });
+});
+
+describe('voz elegida', () => {
+  const [helena, pablo] = [fakeVoice('es-ES', true, 'Helena'), fakeVoice('es-ES', true, 'Pablo')];
+
+  it('se usa si está; si no, la recomendada', () => {
+    expect(pickVoice([helena, pablo], 'Pablo')).toBe(pablo);
+    expect(pickVoice([helena, pablo], 'Otra')).toBe(helena);
+  });
+
+  it('puede ser de otro idioma, pero nunca una que envía el texto fuera', () => {
+    const others = [fakeVoice('es-ES', false, 'Red'), fakeVoice('gl-ES', true, 'Sabela')];
+    expect(pickVoice([...others, helena], 'Red')).toBe(helena);
+    expect(pickVoice([...others, helena], 'Sabela')?.name).toBe('Sabela');
+    expect(localVoices([...others, helena, { ...helena }])).toHaveLength(2);
+  });
+
+  it('habla su idioma si la app lo tiene; si no, castellano', () => {
+    const message: VoiceMessage = { text: 'x', spoken: 'uve doble', clips: ['ui.sample'] };
+    expect(textFor(message, fakeVoice('ca-ES'))).toBe(ca['voice.ui.sample']);
+    expect(textFor(message, fakeVoice('en-US'))).toBe('uve doble');
+    expect(textFor(message, helena)).toBe('uve doble');
+    expect(textFor({ text: 'casa' }, fakeVoice('ca-ES'))).toBe('casa');
+  });
+
+  it('las palabras en castellano las dice una voz en castellano, si la hay', () => {
+    const word: VoiceMessage = { text: 'casa', lang: 'es' };
+    const sabela = fakeVoice('gl-ES', true, 'Sabela');
+    expect(voiceFor(word, [sabela, helena], 'Sabela')).toBe(helena);
+    expect(voiceFor(word, [sabela, pablo, helena], 'Helena')).toBe(helena);
+    expect(voiceFor(word, [sabela], 'Sabela')).toBe(sabela);
+    expect(voiceFor({ text: 'casa' }, [sabela, helena], 'Sabela')).toBe(sabela);
+  });
+
+  it('avisa una vez por perfil de que falta', async () => {
+    const said: VoiceMessage[] = [];
+    let missing = false;
+    const notice = createMissingNotice({ isMissing: async () => missing, say: (m) => void said.push(m) });
+    await notice('a');
+    expect(said).toEqual([]);
+    missing = true;
+    for (const id of ['a', 'b', 'a']) await notice(id);
+    expect(said).toHaveLength(2);
+    expect(said[0]).toMatchObject({ repeatable: false });
   });
 });
 

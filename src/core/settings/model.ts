@@ -1,3 +1,4 @@
+import { CAR_IDS } from '../rewards/cars';
 import { DEFAULT_LOCALE, isLocale, parseLocale, type Locale } from '../../i18n/locale';
 
 export const SETTING_OPTIONS = {
@@ -7,6 +8,10 @@ export const SETTING_OPTIONS = {
   motion: ['system', 'reduced'],
   objectScale: [1, 1.25, 1.5],
   ageLevel: ['6-8', '9-12'],
+  /** Coche de Carrera. */
+  car: CAR_IDS,
+  /** Escenario de Lluvia mágica. */
+  catchTheme: ['forest', 'space', 'sea'],
 } as const;
 
 export const SETTING_RANGES = {
@@ -36,7 +41,7 @@ export interface Settings extends Choices, Ranges {
   screenReaderMode: boolean;
   soundsOn: boolean;
   musicOn: boolean;
-  /** Teclado y manos también en los juegos. */
+  /** Teclado, manos y pista de dedo también en los juegos. */
   gameKeyboardHelp: boolean;
   noTimeLimits: boolean;
 }
@@ -63,6 +68,8 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   motion: 'system',
   objectScale: 1,
   ageLevel: '6-8',
+  car: 'classic',
+  catchTheme: 'forest',
   noTimeLimits: true,
 };
 
@@ -123,6 +130,8 @@ export function parseSettings(raw: unknown): Settings {
     motion: oneOf(SETTING_OPTIONS.motion, data.motion, d.motion),
     objectScale: oneOf(SETTING_OPTIONS.objectScale, data.objectScale, d.objectScale),
     ageLevel: oneOf(SETTING_OPTIONS.ageLevel, data.ageLevel, d.ageLevel),
+    car: oneOf(SETTING_OPTIONS.car, data.car, d.car),
+    catchTheme: oneOf(SETTING_OPTIONS.catchTheme, data.catchTheme, d.catchTheme),
     noTimeLimits: bool(data.noTimeLimits, d.noTimeLimits),
   };
 }

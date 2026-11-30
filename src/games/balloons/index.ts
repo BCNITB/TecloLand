@@ -1,5 +1,5 @@
 import { createGame } from '../createGame';
-import { WORLD } from '../shared';
+import { WORLD } from '../shared/layout';
 import type { GameFactory } from '../types';
 import { BalloonsScene } from './BalloonsScene';
 

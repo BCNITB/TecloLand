@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { elapse, labelSize, WAIT_MS } from './shared';
+import { elapse, labelSize, WAIT_MS } from './layout';
 
 it('una pieza que se va vuelve a empezar', () => {
   expect(elapse(0, 16)).toEqual({ waited: 16, expired: false });

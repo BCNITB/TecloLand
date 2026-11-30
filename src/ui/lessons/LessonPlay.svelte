@@ -9,16 +9,22 @@
     type SessionResult,
   } from '../../core/lessons';
   import { routeHref } from '../../core/router/router';
-  import { feedbackMessage, keyMessage, spokenMessage, voice } from '../../core/voice';
+  import { settings } from '../../core/settings';
+  import {
+    feedbackMessage,
+    fingerHintMessage,
+    spokenMessage,
+    voice,
+    type VoicePriority,
+  } from '../../core/voice';
   import { t, VOICE_LOCALE } from '../../i18n';
-  import Mascot, { type Mood } from '../art/Mascot.svelte';
-  import Button from '../components/Button.svelte';
+  import type { Mood } from '../art/face';
   import Card from '../components/Card.svelte';
-  import FingerHint from '../keyboard/FingerHint.svelte';
-  import Hands from '../keyboard/Hands.svelte';
-  import Keyboard from '../keyboard/Keyboard.svelte';
   import KeyZone from '../keyboard/KeyZone.svelte';
-  import { guideId } from '../profile/labels';
+  import { announceTarget } from './announceTarget';
+  import KeyHelp from './KeyHelp.svelte';
+  import LessonControls from './LessonControls.svelte';
+  import LessonGuide from './LessonGuide.svelte';
   import TargetText from './TargetText.svelte';
 
   interface Props {
@@ -28,17 +34,25 @@
     focusOnMount?: boolean;
     /** Los juegos cambian los textos y añaden su dibujo. */
     introKey?: Lesson['introKey'];
+    /** Se dice tras la explicación, antes de la primera tecla. */
+    startKey?: Lesson['introKey'];
     zoneLabel?: string;
     back?: { href: string; label: string };
-    stage?: Snippet<[{ session: Session; active: boolean; announce: (key: Lesson['introKey']) => void }]>;
+    /** El juego ya enseña la letra y la mascota: el texto queda solo para lectores de pantalla. */
+    inWorld?: boolean;
+    stage?: Snippet<
+      [{ session: Session; active: boolean; go: boolean; announce: (key: Lesson['introKey']) => void }]
+    >;
   }
   let {
     lesson,
     ondone,
     focusOnMount = false,
     introKey = lesson.introKey,
+    startKey,
     zoneLabel = t('lesson.zone'),
     back = { href: routeHref('lessons'), label: t('lesson.back') },
+    inWorld = false,
     stage,
   }: Props = $props();
 
@@ -53,9 +67,11 @@
   const lang = $derived(lesson.stage === 'custom' ? undefined : VOICE_LOCALE);
 
   let zone = $state<KeyZone>();
-  let controls: HTMLElement;
+  let controls = $state<LessonControls>();
   let started = $state(false);
   let active = $state(false);
+  let go = $state(false); // la explicación ha terminado o se ha cortado
+  let paused = $state(false); // solo en los juegos
   let target = $state.raw(session.target);
   let current = $state(0);
   let feedback = $state('');
@@ -67,23 +83,23 @@
   let misses = 0;
   let struggled = false;
 
+  // En los juegos, el teclado y las manos solo salen si se piden.
+  const help = $derived(!stage || settings.get().gameKeyboardHelp);
   const steps = $derived(target ? keySequence(ES_LAYOUT, target.key) : []);
 
-  function sayTarget(priority: 'urgent' | 'normal') {
-    if (!target) return;
-    // Antes de deletrear, la palabra entera.
-    const word = target.kind !== 'key' && target.position === 0;
-    if (word) void voice.say({ text: target.item, lang, repeatable: false }, priority);
-    const message = keyMessage(target.key);
-    if (message) void voice.say(message, word ? 'normal' : priority);
-  }
+  const sayTarget = (priority: VoicePriority) => announceTarget(target, lang, priority);
 
   async function begin() {
     const first = !started;
     started = true;
+    if (paused) feedback = '';
+    paused = false;
     await tick();
     zone?.focus();
-    if (first) void voice.say(spokenMessage(introKey), 'urgent');
+    if (first) {
+      void voice.say(spokenMessage(introKey), 'urgent').then(() => (go = true));
+      if (startKey) void voice.say(spokenMessage(startKey), 'normal');
+    }
     sayTarget(first ? 'normal' : 'urgent');
   }
 
@@ -110,7 +126,9 @@
   }
 
   function onmiss() {
-    const message = feedbackMessage('miss', misses);
+    // En los juegos no se ve el teclado: al segundo error seguido, con qué dedo se pulsa.
+    const key = stage && struggled ? steps.at(-1)?.key : undefined;
+    const message = key ? fingerHintMessage(key) : feedbackMessage('miss', misses);
     misses += 1;
     struggled = true;
     mood = 'cheer';
@@ -128,6 +146,10 @@
   }
 
   function onpress(press: KeyPress) {
+    if (paused) {
+      if (press.key === ' ' || press.key === 'Enter') void begin();
+      return;
+    }
     capsLock = press.capsLock;
     if (press.type === 'dead') {
       // Acento correcto: se pasa a señalar la letra.
@@ -139,28 +161,35 @@
     session.press(press);
   }
 
-  function focusStart() {
-    controls.querySelector('button')?.focus();
+  function pause() {
+    paused = true;
+    const message = { ...spokenMessage('voice.ui.paused'), repeatable: true };
+    feedback = message.text;
+    void voice.say(message, 'urgent');
   }
 
+  /** En los juegos, el primer Escape es la pausa. */
   function onexit() {
+    if (stage && !paused) {
+      pause();
+      return;
+    }
     voice.stop();
-    focusStart();
+    controls?.focus();
+  }
+
+  function pauseAndLeave() {
+    pause();
+    controls?.focus();
   }
 
   onMount(() => {
-    if (focusOnMount) focusStart();
+    if (focusOnMount) controls?.focus();
     return session.subscribe(onevent);
   });
 </script>
 
-<div class="row" bind:this={controls}>
-  <Button size="large" onclick={begin}>{t(started ? 'lesson.resume' : 'lesson.start')}</Button>
-  {#if started}
-    <Button variant="secondary" onclick={() => void voice.repeat()}>{t('voiceTest.repeat')}</Button>
-  {/if}
-  <Button variant="secondary" href={back.href}>{back.label}</Button>
-</div>
+<LessonControls bind:this={controls} {started} {back} onbegin={begin} onpause={stage && pauseAndLeave} />
 
 {#if started && target}
   <Card title={zoneLabel}>
@@ -169,21 +198,16 @@
     <KeyZone
       bind:this={zone}
       label={zoneLabel}
-      target={target.key}
+      help={stage && t('game.zoneHelp')}
+      target={paused ? ' ' : target.key}
       {onpress}
       {onexit}
       onactive={(value) => (active = value)}
     >
-      {@render stage?.({ session, active, announce })}
-      <TargetText {target} {lang} />
-      <!-- Se oye por la voz; aquí solo se ve. -->
-      <div class="guide" aria-hidden="true">
-        <Mascot id={guideId()} {mood} size="4rem" />
-        <p class="feedback" data-testid="lesson-feedback">{feedback}</p>
-      </div>
-      <FingerHint {steps} {current} />
-      <Keyboard step={steps[current] ?? null} />
-      <Hands step={steps[current] ?? null} />
+      {@render stage?.({ session, active: active && !paused, go, announce })}
+      <div class={{ 'visually-hidden': inWorld }}><TargetText {target} {lang} /></div>
+      <LessonGuide {mood} {feedback} mascot={!inWorld} />
+      {#if help}<KeyHelp {steps} {current} />{/if}
     </KeyZone>
     <div role="status">
       {#if capsLock}<p>{t('keyTest.capsLock')}</p>{/if}
@@ -193,29 +217,17 @@
 {/if}
 
 <style>
-  .row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   progress {
     width: 100%;
     height: 1.5rem;
     accent-color: var(--color-primary);
-  }
-
-  .guide {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-  }
-
-  /* Altura reservada: el teclado no salta al aparecer el texto. */
-  .feedback {
-    min-height: 1.5em;
-    margin: 0;
-    font-size: var(--text-l);
-    font-weight: 700;
   }
 </style>

@@ -55,6 +55,7 @@ test('Teclo es el dibujo de quien no elige y se puede cambiar', async ({ page })
   await expect(page.getByRole('radio', { name: es['avatar.teclo'] })).toBeChecked();
   await page.getByRole('radio', { name: es['avatar.robot'] }).check();
   await page.getByRole('button', { name: es['profile.save'] }).click();
+  await expect(page.getByTestId('profile-status')).toContainText(es['profile.created']); // ya guardado
   await page.reload();
   await page.goto('/#/');
   await expect(page.locator('main')).toContainText(es['avatar.robot']);

@@ -4,6 +4,7 @@
   import { parseParam, routeHref } from '../../core/router/router';
   import { profiles } from '../../core/storage';
   import { findGame } from '../../games/loader';
+  import { podiumOf, type Podium } from '../../games/race/model';
   import { t } from '../../i18n';
   import Button from '../components/Button.svelte';
   import ScreenLayout from '../components/ScreenLayout.svelte';
@@ -22,6 +23,11 @@
   // Jugar no da por terminada la lección: eso lo hace la lección.
   let done = $state.raw<{ result: SessionResult; gain: RewardGain } | null>(null);
   let repeating = $state(false);
+  let failed = $state(false);
+  let place = $state<Podium>(); // solo en Carrera
+
+  /** Juegos cuyo mundo ya enseña la letra y la mascota. */
+  const IN_WORLD: readonly string[] = ['balloons', 'race', 'catch'];
 
   function ondone(value: SessionResult) {
     done = { result: value, gain: profiles.record(value, 'game') };
@@ -30,6 +36,7 @@
   function onrepeat() {
     repeating = true;
     done = null;
+    place = undefined;
   }
 </script>
 
@@ -41,21 +48,26 @@
   {#if !playable}
     <Button href={back.href}>{back.label}</Button>
   {:else if done}
-    <LessonResult {...done} {onrepeat} game={{ id: playable.game, ...back }} />
+    <LessonResult {...done} {onrepeat} game={{ id: playable.game, place, ...back }} />
   {:else}
     <LessonPlay
       lesson={playable.lesson}
       introKey={`voice.games.${playable.game}-intro`}
+      startKey={playable.game === 'race' ? 'voice.games.race-go' : undefined}
       zoneLabel={t('game.zone')}
       {back}
       {ondone}
       focusOnMount={repeating}
+      inWorld={IN_WORLD.includes(playable.game) && !failed}
     >
-      {#snippet stage({ session, active, announce })}
+      {#snippet stage({ session, active, go, announce })}
         <GameStage
           game={playable.game}
           {session}
           {active}
+          {go}
+          onplace={(value) => (place = podiumOf(value))}
+          onfail={() => (failed = true)}
           onescape={() => announce(`voice.games.${playable.game}-back`)}
         />
       {/snippet}

@@ -3,6 +3,7 @@
   import { LESSONS, nextLesson, type SessionResult } from '../../core/lessons';
   import type { RewardGain } from '../../core/rewards/rewards';
   import type { GameId } from '../../games/loader';
+  import type { Podium } from '../../games/race/model';
   import { routeHref } from '../../core/router/router';
   import { sound } from '../../core/sound';
   import { profiles } from '../../core/storage';
@@ -10,6 +11,8 @@
   import { t, tn } from '../../i18n';
   import Confetti from '../art/Confetti.svelte';
   import SpeechBubble from '../art/SpeechBubble.svelte';
+  import CarPicker from '../games/CarPicker.svelte';
+  import RacePodium from '../games/RacePodium.svelte';
   import Button from '../components/Button.svelte';
   import { guideId } from '../profile/labels';
   import RewardSummary from '../profile/RewardSummary.svelte';
@@ -19,7 +22,7 @@
     gain: RewardGain;
     onrepeat: () => void;
     /** Al terminar un juego: adónde se vuelve. */
-    game?: { id: GameId; href: string; label: string };
+    game?: { id: GameId; href: string; label: string; place?: Podium };
   }
   let { result, gain, onrepeat, game }: Props = $props();
 
@@ -35,6 +38,7 @@
     // Un solo mensaje: si va por texto, el segundo no tapa al primero.
     const message = clipMessage(
       game ? `games.${game.id}-done` : finished ? 'feedback.all-done' : 'feedback.done',
+      ...(game?.place ? ([`games.race-place-${game.place}`] as const) : []),
       `rewards.stars-${gain.stars}`,
       ...(gain.collectibles.length > 0 ? (['rewards.sticker'] as const) : []),
     );
@@ -46,6 +50,7 @@
   <SpeechBubble id={guideId()} mood="party">
     <h2 tabindex="-1" bind:this={heading}>{t(game ? `game.${game.id}.result` : 'lesson.result')}</h2>
     {#if finished}<p><strong>{t('lesson.allDone')}</strong></p>{/if}
+    {#if game?.place}<RacePodium place={game.place} />{/if}
     <RewardSummary {gain} />
   </SpeechBubble>
   <Confetti />
@@ -73,6 +78,8 @@
     {game?.label ?? t('lesson.back')}
   </Button>
 </div>
+
+{#if game?.id === 'race'}<CarPicker gained={gain.stars} />{/if}
 
 <style>
   .party {

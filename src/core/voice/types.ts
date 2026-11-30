@@ -9,9 +9,9 @@ export type ClipId = ClipOf<MessageKey>;
 export interface VoiceMessage {
   /** Lo que se ve, en el idioma de la interfaz. */
   text: string;
-  /** Idioma de `text`, si no es el de la interfaz. */
+  /** Idioma de `text`, si no es el de la interfaz; si es castellano, lo dice una voz en castellano. */
   lang?: string;
-  /** Lo que dice la síntesis, siempre en castellano; si falta, `text`. */
+  /** Lo que dice una voz en castellano; si falta, `text`. Las de gl, ca y eu traducen `clips`. */
   spoken?: string;
   /** Audios que, seguidos, dicen el texto. Sin ellos se usa la síntesis. */
   clips?: readonly ClipId[];
@@ -33,6 +33,7 @@ export interface VoiceEvent {
 export interface Prosody {
   rate: number;
   volume: number;
+  pitch: number;
 }
 
 export interface VoiceEngine {
