@@ -1,6 +1,7 @@
 import type { KeyStat, LessonProgress, ProgressMap, SessionResult } from '../lessons';
 import { applyResult } from '../lessons/progress';
 import { LOCALES, type Locale } from '../../i18n/locale';
+import { inAlbum, type CreatureId } from '../rewards/creatures';
 import {
   addRewards,
   COLLECTIBLES,
@@ -74,8 +75,9 @@ export function applyPlay(
   source: PlaySource,
   now: Date,
   locale: Locale,
+  made: readonly CreatureId[] = [],
 ): { profile: Profile; gain: RewardGain } {
-  const { rewards, gain } = addRewards(profile.rewards, computeRewards(result));
+  const { rewards, gain } = addRewards(profile.rewards, computeRewards(result), made);
   const progress =
     source === 'lesson'
       ? {
@@ -133,6 +135,7 @@ export function parseProfile(value: unknown): Profile | null {
   if (typeof raw.id !== 'string' || raw.id === '') return null;
   const rewards = object(raw.rewards);
   const owned: unknown[] = Array.isArray(rewards.collectibles) ? rewards.collectibles : [];
+  const album: unknown[] = Array.isArray(rewards.creatures) ? rewards.creatures : [];
   return {
     schemaVersion: 2,
     id: raw.id,
@@ -148,6 +151,7 @@ export function parseProfile(value: unknown): Profile | null {
     rewards: {
       stars: Math.floor(amount(rewards.stars)),
       collectibles: COLLECTIBLES.map(({ id }) => id).filter((id) => owned.includes(id)),
+      creatures: inAlbum(album),
     },
   };
 }

@@ -1,7 +1,7 @@
 import type { SvgAsset } from '../shared/assets';
 import type { GamePalette } from '../types';
 import type { CatchTheme } from './model';
-import { asset, at, dot, path } from './svg';
+import { asset, at, dot, path } from '../shared/svg';
 
 /** Potencias de dos: las capas se repiten por los lados. */
 const WIDTH = 1024;

@@ -21,7 +21,7 @@ describe('modelo', () => {
 
   it('un perfil se lee igual que se guardó', () => {
     const start = newProfile({ alias: 'Lu', avatarId: 'fox' }, NOW);
-    const { profile } = applyPlay(start, result(), 'lesson', NOW, 'es');
+    const { profile } = applyPlay(start, result(), 'lesson', NOW, 'es', ['cat']);
     expect(parseProfile(JSON.parse(JSON.stringify(profile)))).toEqual(profile);
   });
 
@@ -30,13 +30,13 @@ describe('modelo', () => {
       schemaVersion: 1,
       id: 'x',
       avatarId: 'dragón',
-      rewards: { stars: -3, collectibles: ['nada'] },
+      rewards: { stars: -3, collectibles: ['nada'], creatures: ['nada', 'fox'] },
     };
     expect(parseProfile(broken)).toMatchObject({
       alias: '',
       avatarId: 'teclo',
       progress: {},
-      rewards: { stars: 0, collectibles: [] },
+      rewards: { stars: 0, collectibles: [], creatures: ['fox'] },
     });
     expect(parseProfile({ schemaVersion: 3, id: 'x' })).toBeNull();
     expect(parseProfile(null)).toBeNull();
@@ -85,7 +85,11 @@ describe('perfiles', () => {
   it('sin perfil, el primer resultado crea uno y se le puede poner nombre', async () => {
     const { store } = await open();
     expect(store.get().active).toBeNull();
-    expect(store.record(result(), 'lesson')).toEqual({ stars: 3, collectibles: ['sun', 'flower'] });
+    expect(store.record(result(), 'lesson')).toEqual({
+      stars: 3,
+      collectibles: ['sun', 'flower'],
+      creatures: [],
+    });
     const id = store.get().active?.id ?? '';
     store.edit(id, { alias: ' Lu ', avatarId: 'panda' });
     expect(store.get().active).toMatchObject({ id, alias: 'Lu', avatarId: 'panda', rewards: { stars: 3 } });

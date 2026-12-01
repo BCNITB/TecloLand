@@ -7,6 +7,7 @@
     type Session,
     type SessionEvent,
     type SessionResult,
+    type SessionTarget,
   } from '../../core/lessons';
   import { routeHref } from '../../core/router/router';
   import { settings } from '../../core/settings';
@@ -40,6 +41,8 @@
     back?: { href: string; label: string };
     /** El juego ya enseña la letra y la mascota: el texto queda solo para lectores de pantalla. */
     inWorld?: boolean;
+    /** Dice también la palabra al terminarla. */
+    sayFinished?: boolean;
     stage?: Snippet<
       [{ session: Session; active: boolean; go: boolean; announce: (key: Lesson['introKey']) => void }]
     >;
@@ -53,6 +56,7 @@
     zoneLabel = t('lesson.zone'),
     back = { href: routeHref('lessons'), label: t('lesson.back') },
     inWorld = false,
+    sayFinished = false,
     stage,
   }: Props = $props();
 
@@ -79,6 +83,7 @@
   let capsLock = $state(false);
   let foreign = $state(false);
   let hits = 0;
+  let finished: string | null = null;
   let praises = 0;
   let misses = 0;
   let struggled = false;
@@ -110,7 +115,7 @@
     sayTarget('normal');
   }
 
-  function onhit() {
+  function onhit(word: string | null) {
     hits += 1;
     // Elogio: el primero, el que sigue a un error y uno de cada cuatro.
     const praise = struggled || hits % PRAISE_EVERY === 1;
@@ -122,7 +127,8 @@
       praises += 1;
       void voice.say(message, 'urgent');
     }
-    sayTarget(praise ? 'normal' : 'urgent');
+    if (word) void voice.say({ text: word, lang, repeatable: false }, praise ? 'normal' : 'urgent');
+    sayTarget(praise || word ? 'normal' : 'urgent');
   }
 
   function onmiss() {
@@ -137,12 +143,18 @@
     sayTarget('normal');
   }
 
+  /** La palabra o frase que acaba con esta tecla. */
+  function finishedBy({ kind, item, position }: SessionTarget): string | null {
+    return sayFinished && kind !== 'key' && position === [...item].length - 1 ? item : null;
+  }
+
   function onevent(event: SessionEvent) {
+    if (event.type === 'hit') finished = finishedBy(event.target);
     current = 0;
     target = session.target;
     if (event.type === 'done') ondone(event.result);
     else if (event.type === 'miss') onmiss();
-    else if (event.type === 'target') onhit(); // el último acierto lo celebra el resultado
+    else if (event.type === 'target') onhit(finished); // el último acierto lo celebra el resultado
   }
 
   function onpress(press: KeyPress) {

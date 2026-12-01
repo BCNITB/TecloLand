@@ -41,6 +41,7 @@
       ...(game?.place ? ([`games.race-place-${game.place}`] as const) : []),
       `rewards.stars-${gain.stars}`,
       ...(gain.collectibles.length > 0 ? (['rewards.sticker'] as const) : []),
+      ...(gain.creatures.length > 0 ? (['rewards.creatures'] as const) : []),
     );
     void voice.say({ ...message, repeatable: false }, 'urgent');
   });

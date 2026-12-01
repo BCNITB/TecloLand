@@ -1,6 +1,6 @@
 import type { SvgAsset } from '../shared/assets';
 import type { CatchTheme } from './model';
-import { asset, at, dot, face, oval, path } from './svg';
+import { asset, at, dot, face, oval, path } from '../shared/svg';
 
 export const HELPER = { width: 200, height: 130 } as const;
 export const STAGES = [0, 1, 2] as const;

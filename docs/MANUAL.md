@@ -21,7 +21,7 @@ falta probarla en Chromebook, Safari, Firefox e iPad. En Mac no se admiten los s
 - Un error no quita nada: se vuelve a pedir la tecla. Terminar una lección abre la siguiente, sin nota mínima.
 - Hay 30 lecciones en 7 etapas: fila del centro, de arriba, de abajo, números, mayúsculas y tildes, palabras y frases.
 - Los 4 juegos practican la lección elegida. Dan estrellas, pero no completan lecciones. No enseñan el teclado, salvo que se pida en **Ajustes**.
-  Palabras mágicas necesita una lección con palabras (desde la 4).
+  El Taller de criaturas necesita una lección con palabras (desde la 4). Cada palabra construye una criatura, que pasa al álbum de **Perfil** al terminar.
 
 ## Estrellas y progreso
 

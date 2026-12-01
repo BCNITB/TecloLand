@@ -1,7 +1,7 @@
 # Añadir un juego
 
 Un juego es **solo un dibujo**: la sesión decide qué tecla toca y si se acierta; la interfaz pone el teclado,
-la voz, los efectos y el texto. Phaser no recibe entrada ni reproduce sonido. Modelo más sencillo: `src/games/magicWords/`.
+la voz, los efectos y el texto. Phaser no recibe entrada ni reproduce sonido. Modelo más sencillo: `src/games/demo/`.
 
 ## Archivos del juego (`src/games/<juego>/`)
 
@@ -31,6 +31,12 @@ la voz, los efectos y el texto. Phaser no recibe entrada ni reproduce sonido. Mo
    Las de sin conexión y rendimiento lo incluyen solas.
 
 `npm run typecheck` avisa si falta el sonido, el dibujo o algún texto.
+
+## Añadir una criatura o una palabra
+
+- Palabra: una línea en `src/data/words/es.json`; tiene que salir en alguna lección (lo comprueba un test).
+- Criatura: id en `src/core/rewards/creatures.ts`, dibujo en `src/games/magicWords/` (`buddies`, `fantasy` o `things`)
+  y nombre `creature.<id>` en los cuatro idiomas.
 
 ## Reglas
 

@@ -1,4 +1,4 @@
-import type { SvgAsset } from '../shared/assets';
+import type { SvgAsset } from './assets';
 
 const INK = '#2b2b33';
 
