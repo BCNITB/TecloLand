@@ -33,3 +33,12 @@ export function readLook(root: HTMLElement): GameLook {
     mascot: (mood) => mascotSvg(guideId(), mood, palette.edge),
   };
 }
+
+/** Avisa cuando cambia algo del aspecto. Devuelve cómo dejar de mirar. */
+export function watchLook(onchange: () => void): () => void {
+  const observer = new MutationObserver(onchange);
+  observer.observe(document.documentElement, {
+    attributeFilter: ['data-theme', 'data-motion', 'data-font'],
+  });
+  return () => observer.disconnect();
+}

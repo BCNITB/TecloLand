@@ -1,6 +1,6 @@
 import type { SvgAsset } from '../shared/assets';
 import type { CatchTheme } from './model';
-import { asset, at, dot, face, oval, path } from './svg';
+import { asset, at, dot, face, oval, path } from '../shared/svg';
 
 export const HELPER = { width: 200, height: 130 } as const;
 export const STAGES = [0, 1, 2] as const;
@@ -122,6 +122,9 @@ export const creatureKey = (index: number) => `catch-creature-${index}`;
 export function helperSvg(theme: CatchTheme, stage: number, edge: string): string {
   return asset('', HELPER.width, HELPER.height, helper(theme, stage, edge)).svg;
 }
+
+export const dropSvg = (theme: CatchTheme, color: string, edge: string) =>
+  asset('', DROP_SIZE, DROP_SIZE, DROPS[theme](color, edge)).svg;
 
 /** Piezas del escenario elegido. `colors`: los de los dedos de la lección. */
 export function pieceAssets(theme: CatchTheme, colors: readonly string[], edge: string): SvgAsset[] {

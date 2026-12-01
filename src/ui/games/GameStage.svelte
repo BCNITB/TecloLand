@@ -1,14 +1,16 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import type { Session } from '../../core/lessons';
+  import type { CreatureId } from '../../core/rewards/creatures';
   import { settings } from '../../core/settings';
   import { sound, type SoundName } from '../../core/sound';
   import { t } from '../../i18n';
   import { loadGame, type GameAdapter, type GameStats, type StageId } from '../../games/loader';
   import { helperStage } from '../../games/catch/model';
+  import { madeBy, planSpells } from '../../games/magicWords/model';
   import { createRace, RACERS } from '../../games/race/model';
   import { createNarrator } from '../../games/shared/narrator';
-  import { readLook } from './look';
+  import { readLook, watchLook } from './look';
 
   interface Props {
     game: StageId;
@@ -20,12 +22,14 @@
     onescape?: () => void;
     /** En Carrera, el puesto tras cada tecla. */
     onplace?: (place: number) => void;
+    /** En Taller de criaturas, las que ya han cobrado vida. */
+    onmade?: (creatures: readonly CreatureId[]) => void;
     /** El dibujo no ha cargado. */
     onfail?: () => void;
     /** Cada segundo, cómo va el dibujo. */
     onstats?: (stats: GameStats) => void;
   }
-  let { game, session, active, go = false, onescape, onplace, onfail, onstats }: Props = $props();
+  let { game, session, active, go = false, onescape, onplace, onmade, onfail, onstats }: Props = $props();
 
   /** Cada cuántos aciertos se cuenta a quien no ve el juego. */
   const ANNOUNCE_EVERY = 5;
@@ -51,6 +55,10 @@
   // Fuera del dibujo: con él roto, la carrera y su puesto siguen.
   // svelte-ignore state_referenced_locally
   const race = game === 'race' ? createRace(session.total, settings.get().ageLevel) : undefined;
+  // Lo mismo con las criaturas. Al montar, la sesión está al principio.
+  // svelte-ignore state_referenced_locally
+  const spells = game === 'magicWords' ? planSpells(session.upcoming(session.total)) : undefined;
+  let made = $state.raw<readonly CreatureId[]>([]);
   let place = $state(0);
   /** Desde cuándo se espera la tecla, sin contar las pausas. */
   let since = 0;
@@ -59,7 +67,10 @@
     `${t(`game.${game}.count`)} ${t('lesson.count', { done: hits, total: session.total })}`,
   );
 
-  const standing = $derived(place > 0 ? t('game.race.place', { place, total: RACERS }) : '');
+  const standing = $derived.by(() => {
+    if (spells) return t('game.magicWords.made', { made: made.length, total: spells.length });
+    return place > 0 ? t('game.race.place', { place, total: RACERS }) : '';
+  });
 
   // Se vuelve a dibujar si cambian el tema o el movimiento; la sesión sigue donde estaba.
   $effect(() => {
@@ -71,6 +82,7 @@
       age: settings.get().ageLevel,
       onescape: () => onescape?.(),
       race,
+      spells,
       onspeed: (speed: number) => sound.engine(speed),
     };
     let cancelled = false;
@@ -120,6 +132,7 @@
     hits = session.target?.index ?? 0;
     let streak = 0;
     let untold = false; // ha crecido y aún no se ha dicho
+    let born: CreatureId[] = []; // han cobrado vida y aún no se ha dicho
     const narrator = createNarrator((text) => (announcement = text));
     const unsubscribe = session.subscribe(({ type }) => {
       if (type === 'done') sound.play('done');
@@ -143,23 +156,32 @@
         game === 'catch' && helperStage(hits, session.total) > helperStage(hits - 1, session.total);
       if (grown || streak % (STREAKS[game] ?? Infinity) === 0) sound.play('spark');
       untold ||= grown;
-      if (!grown && hits % ANNOUNCE_EVERY !== 0) return;
+      const alive = spells ? madeBy(spells, hits) : [];
+      const newborn = alive.length > made.length;
+      if (newborn) {
+        born.push(...alive.slice(made.length));
+        made = alive;
+        onmade?.(made);
+        if (hits < session.total) sound.play('done'); // al final ya suena
+      }
+      if (!grown && !newborn && hits % ANNOUNCE_EVERY !== 0) return;
       narrator.tell(() => {
-        const news = untold ? `${t('game.catch.grown')} ` : '';
+        const names = born.map((id) => t(`creature.${id}`)).join(', ');
+        const news = names
+          ? `${t('game.magicWords.born', { names })} `
+          : untold
+            ? `${t('game.catch.grown')} `
+            : '';
         untold = false;
+        born = [];
         return news + (standing ? `${count}. ${standing}` : count);
       });
     });
-    const observer = new MutationObserver(() => {
-      lookVersion += 1;
-    });
-    observer.observe(document.documentElement, {
-      attributeFilter: ['data-theme', 'data-motion', 'data-font'],
-    });
+    const unwatch = watchLook(() => (lookVersion += 1));
     return () => {
       unsubscribe();
       narrator.destroy();
-      observer.disconnect();
+      unwatch();
     };
   });
 </script>

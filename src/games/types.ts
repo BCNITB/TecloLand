@@ -1,6 +1,7 @@
 import type { CarId } from '../core/rewards/cars';
 import type { Session } from '../core/lessons';
 import type { CatchTheme } from './catch/model';
+import type { Spell } from './magicWords/model';
 import type { RaceState } from './race/model';
 import type { AgeLevel } from './shared/difficulty';
 import type { MascotMood } from './shared/mascot';
@@ -51,6 +52,8 @@ export interface GameOptions {
   onescape: () => void;
   /** Solo en Carrera. La lleva la interfaz: el puesto se sabe aunque falle el dibujo. */
   race?: RaceState;
+  /** Solo en Taller de criaturas: el reparto de toda la sesión. */
+  spells?: readonly Spell[];
   /** Velocidad de 0 a 1, para el motor. */
   onspeed?: (speed: number) => void;
 }

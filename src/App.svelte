@@ -51,7 +51,7 @@
 </header>
 <main id="main">
   {#key `${route}/${param}`}
-    <div class="screen"><Screen /></div>
+    <div class={['screen', { game: route === 'game' }]}><Screen /></div>
   {/key}
 </main>
 <VoiceCaption />
@@ -60,6 +60,21 @@
   /* Entrada suave; sin cambiar la opacidad, el texto se lee desde el primer momento. */
   .screen {
     animation: enter 0.25s ease-out;
+  }
+
+  /* Se abre como un telón redondo: recorta, no cambia el tamaño que mide el dibujo. */
+  .screen.game {
+    animation: iris 0.5s ease-out;
+  }
+
+  @keyframes iris {
+    from {
+      clip-path: circle(15% at 50% 30vh);
+    }
+
+    to {
+      clip-path: circle(150% at 50% 30vh);
+    }
   }
 
   @keyframes enter {

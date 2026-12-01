@@ -9,6 +9,7 @@
   import Card from '../components/Card.svelte';
   import OptionGroup from '../components/OptionGroup.svelte';
   import ScreenLayout from '../components/ScreenLayout.svelte';
+  import Album from '../profile/Album.svelte';
   import Collection from '../profile/Collection.svelte';
   import { displayName } from '../profile/labels';
   import ProfileForm from '../profile/ProfileForm.svelte';
@@ -103,6 +104,7 @@
 
   {#if active}
     <Collection rewards={active.rewards} />
+    <Album creatures={active.rewards.creatures} />
     <Stats profile={active} />
   {/if}
 

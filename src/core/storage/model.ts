@@ -1,10 +1,14 @@
 import type { KeyStat, LessonProgress, ProgressMap, SessionResult } from '../lessons';
+import { GAMES } from '../lessons/types';
 import { applyResult } from '../lessons/progress';
 import { LOCALES, type Locale } from '../../i18n/locale';
+import { inAlbum, type CreatureId } from '../rewards/creatures';
 import {
   addRewards,
   COLLECTIBLES,
   computeRewards,
+  type GameName,
+  type GameRecord,
   NO_REWARDS,
   type RewardGain,
   type Rewards,
@@ -65,7 +69,8 @@ function addKeyStats(old: Profile['keyStats'], added: SessionResult['keys']): Pr
   return Object.fromEntries(merged);
 }
 
-export type PlaySource = 'lesson' | 'game';
+/** El juego, o la lección. */
+export type PlaySource = 'lesson' | GameName;
 
 /** Los juegos dan estrellas y cuentan teclas, pero no completan la lección. */
 export function applyPlay(
@@ -74,8 +79,14 @@ export function applyPlay(
   source: PlaySource,
   now: Date,
   locale: Locale,
+  made: readonly CreatureId[] = [],
 ): { profile: Profile; gain: RewardGain } {
-  const { rewards, gain } = addRewards(profile.rewards, computeRewards(result));
+  const { rewards, gain } = addRewards(
+    profile.rewards,
+    computeRewards(result),
+    made,
+    source === 'lesson' ? undefined : source,
+  );
   const progress =
     source === 'lesson'
       ? {
@@ -126,6 +137,16 @@ function parseProgress(raw: Json): Profile['progress'] {
   );
 }
 
+function parseGames(value: unknown): Rewards['games'] {
+  const raw = object(value);
+  const entries = GAMES.flatMap((game): [GameName, GameRecord][] => {
+    const { plays, best } = object(raw[game]);
+    if (best !== 1 && best !== 2 && best !== 3) return [];
+    return [[game, { plays: Math.max(1, Math.floor(amount(plays))), best }]];
+  });
+  return Object.fromEntries(entries);
+}
+
 /** Lo dañado vuelve a su valor inicial; `null` si no es un perfil que se entienda. */
 export function parseProfile(value: unknown): Profile | null {
   const raw = object(value);
@@ -133,6 +154,7 @@ export function parseProfile(value: unknown): Profile | null {
   if (typeof raw.id !== 'string' || raw.id === '') return null;
   const rewards = object(raw.rewards);
   const owned: unknown[] = Array.isArray(rewards.collectibles) ? rewards.collectibles : [];
+  const album: unknown[] = Array.isArray(rewards.creatures) ? rewards.creatures : [];
   return {
     schemaVersion: 2,
     id: raw.id,
@@ -148,6 +170,8 @@ export function parseProfile(value: unknown): Profile | null {
     rewards: {
       stars: Math.floor(amount(rewards.stars)),
       collectibles: COLLECTIBLES.map(({ id }) => id).filter((id) => owned.includes(id)),
+      creatures: inAlbum(album),
+      games: parseGames(rewards.games),
     },
   };
 }

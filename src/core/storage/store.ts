@@ -1,6 +1,7 @@
 import type { Locale } from '../../i18n/locale';
 import type { Unsubscribe } from '../input/types';
 import type { ProgressMap, SessionResult } from '../lessons';
+import type { CreatureId } from '../rewards/creatures';
 import type { RewardGain } from '../rewards/rewards';
 import {
   applyPlay,
@@ -33,7 +34,7 @@ export interface ProfileStore {
   edit(id: string, look: ProfileLook): void;
   select(id: string): void;
   /** Sin perfil, crea uno sin nombre: nadie pierde lo que ha hecho. */
-  record(result: SessionResult, source: PlaySource): RewardGain;
+  record(result: SessionResult, source: PlaySource, made?: readonly CreatureId[]): RewardGain;
   /** Falso si no se pudo borrar lo guardado; entonces no cambia nada. */
   remove(id: string): Promise<boolean>;
   clear(): Promise<boolean>;
@@ -160,9 +161,9 @@ export function createProfileStore(repository: ProfileRepository, options: Optio
       activate(id);
       notify();
     },
-    record(result, source) {
+    record(result, source, made) {
       const before = state().active ?? create({ alias: '', avatarId: AVATARS[0] });
-      const { profile, gain } = applyPlay(before, result, source, now(), settings.get().locale);
+      const { profile, gain } = applyPlay(before, result, source, now(), settings.get().locale, made);
       put(profile);
       notify();
       return gain;

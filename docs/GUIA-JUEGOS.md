@@ -1,7 +1,7 @@
 # Añadir un juego
 
 Un juego es **solo un dibujo**: la sesión decide qué tecla toca y si se acierta; la interfaz pone el teclado,
-la voz, los efectos y el texto. Phaser no recibe entrada ni reproduce sonido. Modelo más sencillo: `src/games/magicWords/`.
+la voz, los efectos y el texto. Phaser no recibe entrada ni reproduce sonido. Modelo más sencillo: `src/games/demo/`.
 
 ## Archivos del juego (`src/games/<juego>/`)
 
@@ -24,13 +24,19 @@ la voz, los efectos y el texto. Phaser no recibe entrada ni reproduce sonido. Mo
 3. `games` de cada lección que lo admita y `src/core/lessons/custom/store.ts` (lecciones de archivo).
 4. `src/ui/games/GameStage.svelte`: sonido en `HIT_SOUNDS` (notas en `src/core/sound/sound.ts`).
    Si el mundo ya enseña la letra y la mascota, añádelo a `IN_WORLD` de `src/ui/screens/Game.svelte`.
-5. `src/ui/art/pictures.ts`: dibujo en `GAME_PICTURES`.
+5. `src/ui/games/preview.ts`: vista previa en `DRAW` (los SVG llevan `viewBox`; todo acaba antes de 5 s).
 6. `src/i18n/es.json`: `games.<juego>`, `games.<juego>.text`, `game.<juego>.count`, `game.<juego>.result` y
    `voice.games.<juego>-intro`, `-back` y `-done`.
 7. Pruebas: `CASES` de `tests/e2e/moreGames.spec.ts` y la lista de `tests/a11y/screens.spec.ts`.
    Las de sin conexión y rendimiento lo incluyen solas.
 
 `npm run typecheck` avisa si falta el sonido, el dibujo o algún texto.
+
+## Añadir una criatura o una palabra
+
+- Palabra: una línea en `src/data/words/es.json`; tiene que salir en alguna lección (lo comprueba un test).
+- Criatura: id en `src/core/rewards/creatures.ts`, dibujo en `src/games/magicWords/` (`buddies`, `fantasy` o `things`)
+  y nombre `creature.<id>` en los cuatro idiomas.
 
 ## Reglas
 

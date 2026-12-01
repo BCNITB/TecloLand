@@ -1,5 +1,6 @@
 <script lang="ts">
   import { findLesson, isUnlocked, lessonTitle, type SessionResult } from '../../core/lessons';
+  import type { CreatureId } from '../../core/rewards/creatures';
   import type { RewardGain } from '../../core/rewards/rewards';
   import { parseParam, routeHref } from '../../core/router/router';
   import { profiles } from '../../core/storage';
@@ -26,17 +27,20 @@
   let failed = $state(false);
   let place = $state<Podium>(); // solo en Carrera
 
+  let made: readonly CreatureId[] = []; // solo en Taller de criaturas
+
   /** Juegos cuyo mundo ya enseña la letra y la mascota. */
-  const IN_WORLD: readonly string[] = ['balloons', 'race', 'catch'];
+  const IN_WORLD: readonly string[] = ['balloons', 'race', 'catch', 'magicWords'];
 
   function ondone(value: SessionResult) {
-    done = { result: value, gain: profiles.record(value, 'game') };
+    if (playable) done = { result: value, gain: profiles.record(value, playable.game, made) };
   }
 
   function onrepeat() {
     repeating = true;
     done = null;
     place = undefined;
+    made = [];
   }
 </script>
 
@@ -57,6 +61,7 @@
       zoneLabel={t('game.zone')}
       {back}
       {ondone}
+      sayFinished={playable.game === 'magicWords'}
       focusOnMount={repeating}
       inWorld={IN_WORLD.includes(playable.game) && !failed}
     >
@@ -67,6 +72,7 @@
           {active}
           {go}
           onplace={(value) => (place = podiumOf(value))}
+          onmade={(creatures) => (made = creatures)}
           onfail={() => (failed = true)}
           onescape={() => announce(`voice.games.${playable.game}-back`)}
         />

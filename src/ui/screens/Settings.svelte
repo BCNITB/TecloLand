@@ -12,6 +12,9 @@
   import ScreenLayout from '../components/ScreenLayout.svelte';
   import Toggle from '../components/Toggle.svelte';
   import VoiceField from '../components/VoiceField.svelte';
+  import CarPicker from '../games/CarPicker.svelte';
+  import GameSettings from '../games/GameSettings.svelte';
+  import ThemePicker from '../games/ThemePicker.svelte';
   import LocaleField from '../profile/LocaleField.svelte';
 
   let current = $state.raw(settings.get());
@@ -161,23 +164,9 @@
   </Card>
 
   <Card title={t('games.title')}>
-    <OptionGroup
-      legend={t('settings.objectScale')}
-      options={objectScales}
-      value={current.objectScale}
-      onchange={(objectScale) => settings.set({ objectScale })}
-    />
-    <OptionGroup
-      legend={t('settings.ageLevel')}
-      options={ages}
-      value={current.ageLevel}
-      onchange={(ageLevel) => settings.set({ ageLevel })}
-    />
-    <Toggle
-      label={t('settings.gameKeyboardHelp')}
-      checked={current.gameKeyboardHelp}
-      onchange={(gameKeyboardHelp) => settings.set({ gameKeyboardHelp })}
-    />
+    <GameSettings {current} />
+    <CarPicker />
+    <ThemePicker />
     <div class="row">
       <Button variant="secondary" href={routeHref('gameDemo')}>{t('settings.gameDemo')}</Button>
     </div>

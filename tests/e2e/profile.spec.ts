@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import es from '../../src/i18n/es.json' with { type: 'json' };
+import { savedText } from '../helpers/saved';
 import { begin, keysOf, typeKeys } from '../helpers/play';
 
 const LESSON = 'home-01-fj';
