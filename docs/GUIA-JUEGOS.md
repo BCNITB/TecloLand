@@ -24,7 +24,7 @@ la voz, los efectos y el texto. Phaser no recibe entrada ni reproduce sonido. Mo
 3. `games` de cada lección que lo admita y `src/core/lessons/custom/store.ts` (lecciones de archivo).
 4. `src/ui/games/GameStage.svelte`: sonido en `HIT_SOUNDS` (notas en `src/core/sound/sound.ts`).
    Si el mundo ya enseña la letra y la mascota, añádelo a `IN_WORLD` de `src/ui/screens/Game.svelte`.
-5. `src/ui/art/pictures.ts`: dibujo en `GAME_PICTURES`.
+5. `src/ui/games/preview.ts`: vista previa en `DRAW` (los SVG llevan `viewBox`; todo acaba antes de 5 s).
 6. `src/i18n/es.json`: `games.<juego>`, `games.<juego>.text`, `game.<juego>.count`, `game.<juego>.result` y
    `voice.games.<juego>-intro`, `-back` y `-done`.
 7. Pruebas: `CASES` de `tests/e2e/moreGames.spec.ts` y la lista de `tests/a11y/screens.spec.ts`.

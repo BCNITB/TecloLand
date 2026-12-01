@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { SETTING_OPTIONS, settings } from '../../core/settings';
   import { HELPER, helperSvg } from '../../games/catch/art';
   import { t } from '../../i18n';
@@ -7,6 +8,8 @@
 
   const { edge } = paletteFor(document.documentElement.dataset.theme);
   let chosen = $state(settings.get().catchTheme);
+
+  onMount(() => settings.subscribe((next) => (chosen = next.catchTheme)));
 
   const options = $derived(
     SETTING_OPTIONS.catchTheme.map((value) => ({ value, label: t(`catch.theme.${value}`) })),
@@ -18,10 +21,7 @@
     legend={t('catch.theme.title')}
     {options}
     value={chosen}
-    onchange={(catchTheme) => {
-      chosen = catchTheme;
-      settings.set({ catchTheme });
-    }}
+    onchange={(catchTheme) => settings.set({ catchTheme })}
   >
     {#snippet icon(theme)}
       <img

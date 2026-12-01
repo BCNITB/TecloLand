@@ -33,7 +33,7 @@
   const IN_WORLD: readonly string[] = ['balloons', 'race', 'catch', 'magicWords'];
 
   function ondone(value: SessionResult) {
-    done = { result: value, gain: profiles.record(value, 'game', made) };
+    if (playable) done = { result: value, gain: profiles.record(value, playable.game, made) };
   }
 
   function onrepeat() {

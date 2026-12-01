@@ -12,6 +12,7 @@ Al revisar: corregir el JSON, ejecutar `npm run i18n` y anotar aquí nombre y fe
 
 ## Mirar primero
 
+- **Etapa H (nuevas)**: `games.prizes`, `games.new`, `games.best.*`, `games.plays.*`, `games.settings` y `games.allSettings`.
 - **Etapa G (nuevas)**: `creature.*` (nombres de criaturas y duendes), `game.magicWords.*`, `games.magicWords*`, `profile.album*`, `profile.creatures`, `reward.creatures`, `voice.games.magicWords-*`, `voice.rewards.creatures` y el nombre «Taller de criaturas» / «Taller de criatures» / «Izakien tailerra».
 - **Etapa F (nuevas)**: `catch.theme.*`, `game.catch.*`, `games.catch*`, `voice.games.catch-*` y el nombre «Chuvia máxica» / «Pluja màgica» / «Euri magikoa».
 - **Etapa E (nuevas)**: `game.race.place`, `car.*`, `voice.games.race-*` y el nombre «Gran Premio» / «Sari Nagusia».

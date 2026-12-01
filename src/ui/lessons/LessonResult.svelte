@@ -85,6 +85,13 @@
 <style>
   .party {
     position: relative;
+    animation: arrive 0.4s ease-out;
+  }
+
+  @keyframes arrive {
+    from {
+      transform: translateY(2rem);
+    }
   }
 
   .row {

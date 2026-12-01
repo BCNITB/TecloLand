@@ -123,6 +123,9 @@ export function helperSvg(theme: CatchTheme, stage: number, edge: string): strin
   return asset('', HELPER.width, HELPER.height, helper(theme, stage, edge)).svg;
 }
 
+export const dropSvg = (theme: CatchTheme, color: string, edge: string) =>
+  asset('', DROP_SIZE, DROP_SIZE, DROPS[theme](color, edge)).svg;
+
 /** Piezas del escenario elegido. `colors`: los de los dedos de la lección. */
 export function pieceAssets(theme: CatchTheme, colors: readonly string[], edge: string): SvgAsset[] {
   return [

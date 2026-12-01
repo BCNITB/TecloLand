@@ -11,6 +11,7 @@ const PAD = 5;
 function asset(key: string, width: number, height: number, body: string): SvgAsset {
   const open =
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"` +
+    ` viewBox="0 0 ${width} ${height}"` +
     ' stroke-linejoin="round" stroke-linecap="round">';
   return { key, svg: `${open}${body}</svg>`, width, height };
 }
@@ -40,6 +41,9 @@ function balloon(shape: BalloonShape, color: string, edge: string): SvgAsset {
   ];
   return asset(balloonKey(shape, color), width, height, body.join(''));
 }
+
+export const balloonSvg = (shape: BalloonShape, color: string, edge: string) =>
+  balloon(shape, color, edge).svg;
 
 function sun(fill: string): SvgAsset {
   const rays = Array.from({ length: 12 }, (_, index) => {

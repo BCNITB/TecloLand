@@ -14,6 +14,7 @@
   section {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
+    align-content: start;
     gap: var(--space-3);
     margin-block: var(--space-4);
     padding: var(--space-3) var(--space-4);

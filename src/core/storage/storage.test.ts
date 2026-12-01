@@ -11,9 +11,10 @@ describe('modelo', () => {
 
   it('jugar suma estrellas y teclas, pero no completa la lección', () => {
     const start = newProfile({ alias: '', avatarId: 'cat' }, NOW);
-    const game = applyPlay(start, result(), 'game', NOW, 'es').profile;
+    const game = applyPlay(start, result(), 'balloons', NOW, 'es').profile;
     expect(game.progress).toEqual({});
     expect(game.rewards.stars).toBe(3);
+    expect(game.rewards.games).toEqual({ balloons: { plays: 1, best: 3 } });
     const { profile } = applyPlay(game, result(), 'lesson', NOW, 'es');
     expect(profile.progress.es?.['home-01-fj']?.completed).toBe(true);
     expect(profile.keyStats).toEqual({ f: { hits: 20, misses: 0, totalMs: 2000 } });
@@ -21,7 +22,7 @@ describe('modelo', () => {
 
   it('un perfil se lee igual que se guardó', () => {
     const start = newProfile({ alias: 'Lu', avatarId: 'fox' }, NOW);
-    const { profile } = applyPlay(start, result(), 'lesson', NOW, 'es', ['cat']);
+    const { profile } = applyPlay(start, result(), 'magicWords', NOW, 'es', ['cat']);
     expect(parseProfile(JSON.parse(JSON.stringify(profile)))).toEqual(profile);
   });
 
@@ -30,13 +31,18 @@ describe('modelo', () => {
       schemaVersion: 1,
       id: 'x',
       avatarId: 'dragón',
-      rewards: { stars: -3, collectibles: ['nada'], creatures: ['nada', 'fox'] },
+      rewards: {
+        stars: -3,
+        collectibles: ['nada'],
+        creatures: ['nada', 'fox'],
+        games: { race: { plays: -2, best: 2 }, catch: { best: 9 }, otro: 1 },
+      },
     };
     expect(parseProfile(broken)).toMatchObject({
       alias: '',
       avatarId: 'teclo',
       progress: {},
-      rewards: { stars: 0, collectibles: [], creatures: ['fox'] },
+      rewards: { stars: 0, collectibles: [], creatures: ['fox'], games: { race: { plays: 1, best: 2 } } },
     });
     expect(parseProfile({ schemaVersion: 3, id: 'x' })).toBeNull();
     expect(parseProfile(null)).toBeNull();

@@ -1,3 +1,4 @@
+import type { GAMES } from '../lessons/types';
 import { inAlbum, type CreatureId } from './creatures';
 
 /** Pegatinas y estrellas con las que se consiguen, de menos a más. */
@@ -19,11 +20,20 @@ export const COLLECTIBLES = [
 export type CollectibleId = (typeof COLLECTIBLES)[number]['id'];
 export type StarCount = 1 | 2 | 3;
 
+export type GameName = (typeof GAMES)[number];
+
+/** Partidas terminadas y estrellas de la mejor. */
+export interface GameRecord {
+  readonly plays: number;
+  readonly best: StarCount;
+}
+
 export interface Rewards {
   readonly stars: number;
   readonly collectibles: readonly CollectibleId[];
   /** Álbum: criaturas hechas en Taller de criaturas. */
   readonly creatures: readonly CreatureId[];
+  readonly games: Readonly<Partial<Record<GameName, GameRecord>>>;
 }
 
 export interface RewardGain {
@@ -33,7 +43,7 @@ export interface RewardGain {
   creatures: readonly CreatureId[];
 }
 
-export const NO_REWARDS: Rewards = { stars: 0, collectibles: [], creatures: [] };
+export const NO_REWARDS: Rewards = { stars: 0, collectibles: [], creatures: [], games: {} };
 
 /** Terminar siempre da una estrella; la precisión, hasta dos más. El ritmo no cuenta. */
 export function computeRewards(result: { accuracy: number }): StarCount {
@@ -41,10 +51,15 @@ export function computeRewards(result: { accuracy: number }): StarCount {
   return result.accuracy >= 0.8 ? 2 : 1;
 }
 
+function nextRecord(old: GameRecord | undefined, earned: StarCount): GameRecord {
+  return { plays: (old?.plays ?? 0) + 1, best: old && old.best > earned ? old.best : earned };
+}
+
 export function addRewards(
   rewards: Rewards,
   earned: StarCount,
   made: readonly CreatureId[] = [],
+  game?: GameName,
 ): { rewards: Rewards; gain: RewardGain } {
   const stars = rewards.stars + earned;
   const fresh = COLLECTIBLES.filter((item) => item.stars <= stars && !rewards.collectibles.includes(item.id));
@@ -55,6 +70,7 @@ export function addRewards(
       stars,
       collectibles: [...rewards.collectibles, ...collectibles],
       creatures: inAlbum([...rewards.creatures, ...creatures]),
+      games: game ? { ...rewards.games, [game]: nextRecord(rewards.games[game], earned) } : rewards.games,
     },
     gain: { stars: earned, collectibles, creatures },
   };

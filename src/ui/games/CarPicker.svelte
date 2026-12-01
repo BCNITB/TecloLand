@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { carFor, newCars, nextCar, ownedCars } from '../../core/rewards/cars';
   import { settings } from '../../core/settings';
   import { profiles } from '../../core/storage';
@@ -15,6 +16,9 @@
   const next = nextCar(stars);
   let chosen = $state(carFor(settings.get().car, stars));
 
+  // También cambia desde fuera: otro perfil o «volver a los ajustes del principio».
+  onMount(() => settings.subscribe((next) => (chosen = carFor(next.car, stars))));
+
   const options = $derived(ownedCars(stars).map((value) => ({ value, label: t(`car.${value}`) })));
   const fresh = $derived(newCars(stars - gained, stars));
 </script>
@@ -25,15 +29,7 @@
   {/each}
   <!-- Con uno solo no hay nada que elegir. -->
   {#if options.length > 1}
-    <OptionGroup
-      legend={t('car.title')}
-      {options}
-      value={chosen}
-      onchange={(car) => {
-        chosen = car;
-        settings.set({ car });
-      }}
-    >
+    <OptionGroup legend={t('car.title')} {options} value={chosen} onchange={(car) => settings.set({ car })}>
       {#snippet icon(id)}
         <img src="data:image/svg+xml,{encodeURIComponent(carSvg(id, edge))}" alt="" width="62" height="36" />
       {/snippet}

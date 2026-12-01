@@ -1,5 +1,4 @@
 import type { CollectibleId } from '../../core/rewards/rewards';
-import type { GameId } from '../../games/loader';
 import { both, box, INK, oval, type Drawing } from './shapes';
 
 const YELLOW = '#ffd23f';
@@ -104,28 +103,5 @@ export const STICKERS: Record<CollectibleId, Drawing> = {
       d: 'M24 38Q0 60 10 66q12 6 48-12t32-28q-4-8-22 2q18-2 14 4q-6 8-28 18T18 58q-2-4 6-20z',
       fill: '#b983d9',
     },
-  ],
-};
-
-export const GAME_PICTURES: Record<GameId, Drawing> = {
-  balloons: BALLOON,
-  race: [
-    { d: 'M6 72V54q0-6 8-8l14-4 12-18q2-4 8-4h20q6 0 9 6l8 18q9 2 9 10v18z', fill: RED },
-    { d: 'M38 42l10-14h8v14zM62 42V28h6q3 0 4 3l5 11z', fill: '#cdeaff' },
-    ...[28, 74].map((x) => ({ d: oval(x, 74, 13), fill: '#4a4a57' })),
-    ...[28, 74].map((x) => ({ d: oval(x, 74, 5), fill: CREAM, line: 0 })),
-  ],
-  catch: [
-    { d: box(36, 6, 28, 28, 6), fill: '#9fd0ff' },
-    { d: 'M43 28l7-17 7 17M45 23h10', line: 4 },
-    { d: 'M10 52h80l-10 40H20z', fill: '#f2a65a' },
-    { d: 'M18 64h64M22 78h56M36 54l4 36M64 54l-4 36', line: 3 },
-    { d: box(6, 46, 88, 10, 5), fill: '#c98f5a' },
-  ],
-  magicWords: [
-    { d: 'M14 92l38-46', line: 14 },
-    { d: 'M44 56l8-10', line: 8 },
-    { d: 'M64 8l7 17 19 2-14 13 4 19-16-10-16 10 4-19-14-13 19-2z', fill: YELLOW },
-    { d: 'M24 22v12M18 28h12M84 72v12M78 78h12', line: 4 },
   ],
 };

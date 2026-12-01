@@ -26,3 +26,10 @@ it('cada criatura entra una vez en el álbum', () => {
   expect(second.gain.creatures).toEqual(['bear']);
   expect(second.rewards.creatures).toEqual(['bear', 'cat', 'fox']);
 });
+
+it('cada juego guarda sus partidas y su mejor resultado', () => {
+  const first = addRewards(NO_REWARDS, 3, [], 'race').rewards;
+  const second = addRewards(first, 1, [], 'race').rewards;
+  expect(second.games).toEqual({ race: { plays: 2, best: 3 } });
+  expect(addRewards(second, 2).rewards.games).toEqual(second.games);
+});
