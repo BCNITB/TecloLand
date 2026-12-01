@@ -43,6 +43,13 @@
     SETTING_OPTIONS.motion.map((value) => ({ value, label: t(`settings.motion.${value}`) })),
   );
 
+  const objectScales = $derived(
+    SETTING_OPTIONS.objectScale.map((value) => ({ value, label: t(`settings.objectScale.${value}`) })),
+  );
+  const ages = $derived(
+    SETTING_OPTIONS.ageLevel.map((value) => ({ value, label: t(`settings.ageLevel.${value}`) })),
+  );
+
   function reset() {
     settings.reset();
     asking = false;
