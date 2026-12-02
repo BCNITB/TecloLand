@@ -1,12 +1,19 @@
 import type { Lesson, ProgressMap, SessionResult } from './types';
 
-export function isUnlocked(lesson: Lesson, progress: ProgressMap): boolean {
-  return lesson.unlock.requires.every((id) => progress[id]?.completed === true);
+/** `unlockedAll`: el perfil ha abierto todas las lecciones. */
+export function isUnlocked(lesson: Lesson, progress: ProgressMap, unlockedAll = false): boolean {
+  return unlockedAll || lesson.unlock.requires.every((id) => progress[id]?.completed === true);
 }
 
 /** Primera lección abierta y sin terminar. */
-export function nextLesson(lessons: readonly Lesson[], progress: ProgressMap): Lesson | null {
-  return lessons.find((lesson) => !progress[lesson.id]?.completed && isUnlocked(lesson, progress)) ?? null;
+export function nextLesson(
+  lessons: readonly Lesson[],
+  progress: ProgressMap,
+  unlockedAll = false,
+): Lesson | null {
+  const isNext = (lesson: Lesson) =>
+    !progress[lesson.id]?.completed && isUnlocked(lesson, progress, unlockedAll);
+  return lessons.find(isNext) ?? null;
 }
 
 /** Terminar basta para completar; se guardan las mejores marcas. */

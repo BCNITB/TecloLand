@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { LESSONS } from '../../core/lessons';
+  import { routeLessons } from '../../core/lessons';
   import { routeHref } from '../../core/router/router';
   import type { GameStats } from '../../games/loader';
   import { t } from '../../i18n';
@@ -8,7 +8,7 @@
   import LessonPlay from '../lessons/LessonPlay.svelte';
 
   // Las piezas comunes de los juegos, con las teclas de la primera lección. No guarda nada.
-  const lesson = LESSONS[0];
+  const lesson = routeLessons()[0];
   let round = $state(0);
   let stats = $state.raw<GameStats | null>(null);
 </script>

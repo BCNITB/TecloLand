@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import raw from '../../data/lessons/home-01-fj.json' with { type: 'json' };
+import raw from '../../data/lessons/es/home-01-fj.json' with { type: 'json' };
+import { LOCALES } from '../../i18n';
 import { ES_LAYOUT, keySequence } from '../input/layout';
 import { keyMessage } from '../voice/messages';
-import { LESSONS } from './catalog';
+import { lessonsFor, ownLessons, withFallback } from './catalog';
 import { MAX_GAP_MS } from './metrics';
 import { parseLesson } from './parse';
 import { applyResult, isUnlocked, nextLesson } from './progress';
 import { createSession } from './session';
 import type { Exercise, Lesson, SessionEvent, SessionResult } from './types';
+
+const LESSONS = lessonsFor('es');
 
 const lessonWith = (...exercises: Exercise[]): Lesson => ({ ...parseLesson(raw), exercises });
 const keys = (...items: string[]): Exercise => ({ id: 'e', kind: 'key', items, repeat: 1 });
@@ -31,28 +34,80 @@ describe('contenido', () => {
     expect(nextLesson(LESSONS, {})?.id).toBe('home-01-fj');
   });
 
-  it('la ruta tiene 30 lecciones y enseña todas las letras y cifras', () => {
-    expect(LESSONS).toHaveLength(30);
-    const taught = new Set(LESSONS.flatMap(({ newKeys }) => newKeys));
-    for (const key of 'abcdefghijklmnñopqrstuvwxyz0123456789áéíóúü') expect(taught).toContain(key);
+  // Lo propio de cada lengua.
+  it.each([
+    ['es', 'áéíóúü', []],
+    ['gl', 'áéíóúü', ['nh', 'ch', 'll']],
+    ['ca', "àèéíïòóúüç·'", ['ny', 'tx', 'ix', 'l·l']],
+    ['eu', '', ['tx', 'ts', 'tz']],
+  ] as const)('%s: 30 lecciones propias, con todas sus letras y cifras', (locale, accents, digraphs) => {
+    const lessons = ownLessons(locale);
+    expect(lessons).toHaveLength(30);
+    const taught = new Set(lessons.flatMap(({ newKeys }) => newKeys));
+    for (const key of `abcdefghijklmnñopqrstuvwxyz0123456789${accents}`) expect(taught).toContain(key);
+    const texts = lessons.flatMap(({ exercises }) => exercises.flatMap(({ items }) => items)).join(' ');
+    for (const pair of digraphs) expect(texts).toContain(pair);
   });
 
-  it.each(LESSONS.map((lesson) => [lesson.id, lesson] as const))(
-    '%s: se puede escribir y nombrar',
-    (_, lesson) => {
-      const earlier = LESSONS.filter(({ order }) => order < lesson.order);
-      expect(earlier.map(({ id }) => id)).toEqual(expect.arrayContaining([...lesson.unlock.requires]));
-      const known = new Set([...earlier, lesson].flatMap(({ newKeys }) => newKeys));
-      for (const { kind, items } of lesson.exercises) {
-        for (const key of kind === 'key' ? items : items.flatMap((item) => [...item.normalize('NFC')])) {
-          // Con Mayús ya enseñada, vale la mayúscula de una letra conocida.
-          expect(known).toContain(known.has('Shift') && !known.has(key) ? key.toLowerCase() : key);
-          expect(keySequence(ES_LAYOUT, key)).not.toEqual([]);
-          expect(keyMessage(key)).not.toBeNull();
-        }
-      }
-    },
+  it('en euskara no hay tildes ni eñes en las palabras', () => {
+    const words = ownLessons('eu').flatMap(({ exercises }) => exercises.filter(({ kind }) => kind !== 'key'));
+    expect(words.flatMap(({ items }) => items).join('')).toMatch(/^[a-zA-Z0-9 .,?!]+$/);
+  });
+
+  // Las propias de cada idioma; las que faltan son las de castellano.
+  const own = LOCALES.flatMap((locale) =>
+    ownLessons(locale).map((lesson) => [`${locale}/${lesson.id}`, lesson, lessonsFor(locale)] as const),
   );
+
+  it.each(own)('%s: se puede escribir y nombrar', (_, lesson, route) => {
+    const earlier = route.filter(({ order }) => order < lesson.order);
+    expect(earlier.map(({ id }) => id)).toEqual(expect.arrayContaining([...lesson.unlock.requires]));
+    const known = new Set([...earlier, lesson].flatMap(({ newKeys }) => newKeys));
+    for (const { kind, items } of lesson.exercises) {
+      for (const key of kind === 'key' ? items : items.flatMap((item) => [...item.normalize('NFC')])) {
+        // Con Mayús ya enseñada, vale la mayúscula de una letra conocida.
+        expect(known).toContain(known.has('Shift') && !known.has(key) ? key.toLowerCase() : key);
+        expect(keySequence(ES_LAYOUT, key)).not.toEqual([]);
+        expect(keyMessage(key)).not.toBeNull();
+      }
+    }
+  });
+});
+
+describe('idiomas', () => {
+  const shape = ({ id, order, stage, titleKey, introKey, unlock, games }: Lesson) => ({
+    id,
+    order,
+    stage,
+    titleKey,
+    introKey,
+    unlock,
+    games,
+  });
+
+  it.each(LOCALES)('%s: mismos ids, orden y ruta que en castellano', (locale) => {
+    expect(lessonsFor(locale).map(shape)).toEqual(LESSONS.map(shape));
+    const known = LESSONS.map(({ id }) => id);
+    for (const { id, lang } of ownLessons(locale)) {
+      expect(known).toContain(id);
+      expect(lang).toBe(locale);
+    }
+  });
+
+  it('lo que falta en un idioma sale en castellano y lo dice', () => {
+    const [first, second] = LESSONS;
+    if (!first || !second) throw new Error('sin lecciones');
+    const route = withFallback([first, second], [{ ...second, lang: 'gl' }]);
+    expect(route.map(({ id, lang }) => [id, lang])).toEqual([
+      [first.id, 'es'],
+      [second.id, 'gl'],
+    ]);
+  });
+
+  it('la sesión lleva el idioma de su lección', () => {
+    expect(LESSONS[0] && createSession(LESSONS[0]).lang).toBe('es');
+    expect(createSession(lessonWith(keys('f'))).lang).toBeUndefined();
+  });
 });
 
 describe('parseLesson', () => {
@@ -144,6 +199,13 @@ describe('progreso', () => {
     const after = applyResult({}, result({ accuracy: 0.1 }), 'hoy');
     expect(isUnlocked(second, after)).toBe(true);
     expect(nextLesson(LESSONS, after)?.id).toBe(second.id);
+  });
+
+  it('con todo abierto, cualquier lección; la siguiente sigue siendo la primera sin terminar', () => {
+    expect(LESSONS.every((lesson) => isUnlocked(lesson, {}, true))).toBe(true);
+    expect(nextLesson(LESSONS, {}, true)?.id).toBe('home-01-fj');
+    const skipped = applyResult({}, result({ lessonId: LESSONS[9]?.id ?? '' }), 'hoy');
+    expect(nextLesson(LESSONS, skipped, true)?.id).toBe('home-01-fj');
   });
 
   it('conserva las mejores marcas', () => {

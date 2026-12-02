@@ -8,7 +8,7 @@ const forbid = (group, message) => ({
 });
 
 export default defineConfig(
-  { ignores: ['dist/', 'coverage/', 'test-results/', 'playwright-report/'] },
+  { ignores: ['dist/', 'release/', 'coverage/', 'test-results/', 'playwright-report/'] },
   ...ts.configs.recommended,
   ...svelte.configs.recommended,
   {

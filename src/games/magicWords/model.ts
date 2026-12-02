@@ -1,6 +1,7 @@
 import type { SessionTarget } from '../../core/lessons';
 import type { CreatureId } from '../../core/rewards/creatures';
 import { creatureFor } from '../../core/words/words';
+import type { Locale } from '../../i18n';
 import { WAIT_MS, WORLD } from '../shared/layout';
 
 /** Letras que caben a la vez; lo más largo se reparte en tramos. */
@@ -22,14 +23,14 @@ export interface Spell {
 }
 
 /** Reparte la sesión en hechizos: uno por palabra y, en las letras sueltas, uno cada pocas. */
-export function planSpells(targets: readonly SessionTarget[]): Spell[] {
+export function planSpells(targets: readonly SessionTarget[], lang?: Locale): Spell[] {
   const spells: Spell[] = [];
   let at = 0;
   while (at < targets.length) {
     const size = sizeAt(targets, at);
     const letters = targets.slice(at, at + size).map(({ key }) => key);
     const turn = targets[at]?.kind === 'key' ? spells.length : 0;
-    spells.push({ start: at, letters, creature: creatureFor(letters.join(''), turn) });
+    spells.push({ start: at, letters, creature: creatureFor(letters.join(''), lang, turn) });
     at += size;
   }
   return spells;

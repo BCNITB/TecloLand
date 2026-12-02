@@ -14,6 +14,7 @@
   import { displayName } from '../profile/labels';
   import ProfileForm from '../profile/ProfileForm.svelte';
   import Stats from '../profile/Stats.svelte';
+  import UnlockAll from '../profile/UnlockAll.svelte';
 
   let current = $state.raw(profiles.get());
   let form = $state<'new' | 'edit' | null>(null);
@@ -106,6 +107,7 @@
     <Collection rewards={active.rewards} />
     <Album creatures={active.rewards.creatures} />
     <Stats profile={active} />
+    {#key active.id}<UnlockAll profile={active} />{/key}
   {/if}
 
   <Button variant="secondary" href={routeHref('adults')}>{t('profile.adults')}</Button>

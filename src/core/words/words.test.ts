@@ -1,35 +1,49 @@
-import { expect, it } from 'vitest';
-import data from '../../data/words/es.json';
-import { LESSONS } from '../lessons/catalog';
+import { describe, expect, it } from 'vitest';
+import { LOCALES, setLocale, type Locale } from '../../i18n';
+import { lessonsFor } from '../lessons/catalog';
 import { CREATURES, GOBLINS, WORD_CREATURES } from '../rewards/creatures';
-import { creatureFor, ownCreature, plainWord } from './words';
+import { creatureFor, ownCreature, plainWord, WORDS } from './words';
 
-const lessonWords = new Set(
-  LESSONS.flatMap(({ exercises }) => exercises)
-    .filter(({ kind }) => kind !== 'key')
-    .flatMap(({ items }) => items.flatMap((item) => item.split(' ').map(plainWord))),
-);
+const wordsIn = (locale: Locale) =>
+  new Set(
+    lessonsFor(locale)
+      .filter(({ lang }) => lang === locale)
+      .flatMap(({ exercises }) => exercises)
+      .filter(({ kind }) => kind !== 'key')
+      .flatMap(({ items }) => items.flatMap((item) => item.split(' ').map(plainWord))),
+  );
 
-it('hay al menos 20 palabras con criatura propia, sin repetir', () => {
-  const words = data.words.map(({ word }) => plainWord(word));
-  expect(new Set(words).size).toBe(words.length);
-  expect(new Set(words.map(ownCreature)).size).toBeGreaterThanOrEqual(20);
-  expect(new Set(CREATURES).size).toBe(CREATURES.length);
-});
+describe.each(LOCALES)('%s', (locale) => {
+  const { words } = WORDS[locale];
+  const lessonWords = wordsIn(locale);
 
-it.each(data.words)('$word sale en alguna lección y su criatura existe', ({ word, creature }) => {
-  expect(lessonWords).toContain(plainWord(word));
-  expect(ownCreature(word)).toBe(creature);
-});
+  it('hay al menos 20 palabras con criatura propia, sin repetir', () => {
+    const plain = words.map(({ word }) => plainWord(word));
+    expect(new Set(plain).size).toBe(plain.length);
+    expect(new Set(plain.map((word) => ownCreature(word, locale))).size).toBeGreaterThanOrEqual(20);
+    expect(new Set(CREATURES).size).toBe(CREATURES.length);
+  });
 
-it('todas las criaturas se pueden conseguir', () => {
-  const made = [...lessonWords].map((word) => creatureFor(word));
-  expect(made).toEqual(expect.arrayContaining([...WORD_CREATURES, ...GOBLINS]));
+  it.each(words)('$word sale en alguna lección y su criatura existe', ({ word, creature }) => {
+    expect(lessonWords).toContain(plainWord(word));
+    expect(ownCreature(word, locale)).toBe(creature);
+  });
+
+  it('todas las criaturas se pueden conseguir', () => {
+    const made = [...lessonWords].map((word) => creatureFor(word, locale));
+    expect(made).toEqual(expect.arrayContaining([...WORD_CREATURES, ...GOBLINS]));
+  });
 });
 
 it('no importan las mayúsculas ni los signos, y el resto son duendes', () => {
-  expect(creatureFor('¡Gato!')).toBe('cat');
-  expect(GOBLINS).toContain(creatureFor('salsa'));
-  expect(creatureFor('salsa')).toBe(creatureFor('salsa'));
-  expect(creatureFor('f')).not.toBe(creatureFor('f', 1));
+  expect(creatureFor('¡Gato!', 'es')).toBe('cat');
+  expect(GOBLINS).toContain(creatureFor('salsa', 'es'));
+  expect(creatureFor('salsa', 'es')).toBe(creatureFor('salsa', 'es'));
+  expect(creatureFor('f', 'es')).not.toBe(creatureFor('f', 'es', 1));
+});
+
+it('en las lecciones añadidas, sin idioma, también vale el castellano', () => {
+  setLocale('eu');
+  expect(ownCreature('gato')).toBe('cat');
+  setLocale('es');
 });

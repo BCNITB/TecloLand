@@ -57,7 +57,8 @@
   const race = game === 'race' ? createRace(session.total, settings.get().ageLevel) : undefined;
   // Lo mismo con las criaturas. Al montar, la sesión está al principio.
   // svelte-ignore state_referenced_locally
-  const spells = game === 'magicWords' ? planSpells(session.upcoming(session.total)) : undefined;
+  const spells =
+    game === 'magicWords' ? planSpells(session.upcoming(session.total), session.lang) : undefined;
   let made = $state.raw<readonly CreatureId[]>([]);
   let place = $state(0);
   /** Desde cuándo se espera la tecla, sin contar las pausas. */
@@ -72,11 +73,14 @@
     return place > 0 ? t('game.race.place', { place, total: RACERS }) : '';
   });
 
+  // Los argumentos de un snippet cambian todos a la vez: sin esto, cada pausa rehacía el juego.
+  const playing = $derived(session);
+
   // Se vuelve a dibujar si cambian el tema o el movimiento; la sesión sigue donde estaba.
   $effect(() => {
     void lookVersion;
     const options = {
-      session,
+      session: playing,
       look: readLook(document.documentElement),
       timed: !settings.get().noTimeLimits,
       age: settings.get().ageLevel,

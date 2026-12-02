@@ -1,9 +1,8 @@
 import { CAR_IDS } from '../rewards/cars';
-import { DEFAULT_LOCALE, isLocale, parseLocale, type Locale } from '../../i18n/locale';
+import { DEFAULT_LOCALE, LOCALES, parseLocale, type Locale } from '../../i18n/locale';
 
 export const SETTING_OPTIONS = {
   theme: ['system', 'light', 'dark', 'highContrast'],
-  textScale: [1, 1.25, 1.5, 2],
   font: ['lexend', 'openDyslexic'],
   motion: ['system', 'reduced'],
   objectScale: [1, 1.25, 1.5],
@@ -15,6 +14,7 @@ export const SETTING_OPTIONS = {
 } as const;
 
 export const SETTING_RANGES = {
+  textScale: { min: 1, max: 2, step: 0.05 },
   voiceRate: { min: 0.5, max: 1.5, step: 0.1 },
   voiceVolume: { min: 0, max: 1, step: 0.1 },
   voicePitch: { min: 0.5, max: 1.5, step: 0.1 },
@@ -32,26 +32,33 @@ export interface VoiceChoice {
   readonly source: 'recorded' | 'system';
 }
 
+export type Voices = Readonly<Partial<Record<Locale, VoiceChoice>>>;
+
 export interface Settings extends Choices, Ranges {
-  schemaVersion: 2;
+  schemaVersion: 3;
   locale: Locale;
-  /** `null`: la recomendada. */
-  voice: VoiceChoice | null;
+  /** La elegida en cada idioma; si falta, la recomendada. */
+  voices: Voices;
+  /** Idiomas en los que ya se avisó de que no hay voz. */
+  voiceNotices: readonly Locale[];
   voiceOn: boolean;
   screenReaderMode: boolean;
   soundsOn: boolean;
   musicOn: boolean;
   /** Teclado, manos y pista de dedo también en los juegos. */
   gameKeyboardHelp: boolean;
+  /** En Globos, aro alrededor del que toca. */
+  targetRing: boolean;
   noTimeLimits: boolean;
 }
 
 export type SettingsPatch = Partial<Omit<Settings, 'schemaVersion'>>;
 
 export const DEFAULT_SETTINGS: Readonly<Settings> = {
-  schemaVersion: 2,
+  schemaVersion: 3,
   locale: DEFAULT_LOCALE,
-  voice: null,
+  voices: {},
+  voiceNotices: [],
   voiceOn: true,
   voiceRate: 1,
   voiceVolume: 1,
@@ -62,6 +69,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   soundsOn: true,
   musicOn: false,
   gameKeyboardHelp: false,
+  targetRing: true,
   theme: 'system',
   textScale: 1,
   font: 'lexend',
@@ -99,21 +107,33 @@ function voiceChoice(value: unknown): VoiceChoice | null {
   return source === 'recorded' || source === 'system' ? { id, source } : null;
 }
 
-/** La versión 1 es de cuando la app solo estaba en castellano. Las demás solo se validan. */
+function parseVoices(value: unknown): Voices {
+  const data = object(value);
+  const chosen = LOCALES.flatMap((locale) => {
+    const choice = voiceChoice(data[locale]);
+    return choice ? [[locale, choice] as const] : [];
+  });
+  return Object.fromEntries(chosen);
+}
+
+/** Hasta la versión 2 había una sola voz; la 1 es de cuando la app solo estaba en castellano. */
 export function migrateSettings(raw: unknown): Json {
-  const data = object(raw);
-  if (data.schemaVersion !== 1) return data;
-  return { ...data, locale: isLocale(data.locale) ? data.locale : 'es' };
+  const { voice, ...data } = object(raw);
+  if (data.schemaVersion !== 1 && data.schemaVersion !== 2) return data;
+  const locale = parseLocale(data.locale);
+  return { ...data, locale, voices: { [locale]: voice } };
 }
 
 /** Acepta cualquier dato guardado: lo inválido o ausente vuelve a su valor inicial. */
 export function parseSettings(raw: unknown): Settings {
   const data = migrateSettings(raw);
+  const notices = data.voiceNotices;
   const d = DEFAULT_SETTINGS;
   return {
-    schemaVersion: 2,
+    schemaVersion: 3,
     locale: parseLocale(data.locale),
-    voice: voiceChoice(data.voice),
+    voices: parseVoices(data.voices),
+    voiceNotices: LOCALES.filter((locale) => Array.isArray(notices) && notices.includes(locale)),
     voiceOn: bool(data.voiceOn, d.voiceOn),
     voiceRate: inRange('voiceRate', data.voiceRate),
     voiceVolume: inRange('voiceVolume', data.voiceVolume),
@@ -124,8 +144,9 @@ export function parseSettings(raw: unknown): Settings {
     soundsOn: bool(data.soundsOn, d.soundsOn),
     musicOn: bool(data.musicOn, d.musicOn),
     gameKeyboardHelp: bool(data.gameKeyboardHelp, d.gameKeyboardHelp),
+    targetRing: bool(data.targetRing, d.targetRing),
     theme: oneOf(SETTING_OPTIONS.theme, data.theme, d.theme),
-    textScale: oneOf(SETTING_OPTIONS.textScale, data.textScale, d.textScale),
+    textScale: inRange('textScale', data.textScale),
     font: oneOf(SETTING_OPTIONS.font, data.font, d.font),
     motion: oneOf(SETTING_OPTIONS.motion, data.motion, d.motion),
     objectScale: oneOf(SETTING_OPTIONS.objectScale, data.objectScale, d.objectScale),

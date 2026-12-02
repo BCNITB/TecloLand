@@ -23,7 +23,9 @@
 </script>
 
 {#if href !== undefined}
-  <a class={['button', variant, size]} {href} aria-describedby={describedBy}>{@render children()}</a>
+  <a class={['button', variant, size]} {href} {onclick} aria-describedby={describedBy}>
+    {@render children()}
+  </a>
 {:else}
   <button class={['button', variant, size]} {type} {onclick} aria-describedby={describedBy}>
     {@render children()}

@@ -1,0 +1,54 @@
+{
+  "texts": [
+    {
+      "id": "young-1",
+      "ageLevel": "6-8",
+      "text": "Katua eguzkitan lo dago. Neskatoak ipuin bat irakurtzen du eta txakurrak buztana mugitzen du."
+    },
+    {
+      "id": "young-2",
+      "ageLevel": "6-8",
+      "text": "Amonak ogia egiten du larunbatetan. Etxeak usain ona du eta denok elkarrekin jaten dugu."
+    },
+    {
+      "id": "young-3",
+      "ageLevel": "6-8",
+      "text": "Itsasoan koloretako arrainak daude. Olagarro bat harri handi eta gris baten atzean ezkutatzen da."
+    },
+    {
+      "id": "young-4",
+      "ageLevel": "6-8",
+      "text": "Lainek motxila gorri bat du. Barruan liburu bat, bi arkatz eta sagar berde bat daramatza."
+    },
+    {
+      "id": "young-5",
+      "ageLevel": "6-8",
+      "text": "Gaur euri asko ari du. Putzuetan salto egiten dugu botekin eta barre egiten dugu etengabe."
+    },
+    {
+      "id": "older-1",
+      "ageLevel": "9-12",
+      "text": "Sumendia mendeetan zehar lo egon zen, baina goiz hartan zientzialariek dardara txikiak nabaritu zituzten. Inork ez zekien noiz esnatuko zen, eta egunez eta gauez zaindu zuten mendia."
+    },
+    {
+      "id": "older-2",
+      "ageLevel": "9-12",
+      "text": "Ba al zenekien olagarroek hiru bihotz dituztela? Gainera, kolorez alda dezakete une batean, ozeanoko beste animalietatik ezkutatzeko."
+    },
+    {
+      "id": "older-3",
+      "ageLevel": "9-12",
+      "text": "Trenean bidaiatzen zuen bitartean, Martinek tunelak zenbatu zituen. Geltokira iristean, hamazazpi zituen idatzita bere koadernoan."
+    },
+    {
+      "id": "older-4",
+      "ageLevel": "9-12",
+      "text": "Auzoko liburutegiak gela berri bat ireki du, kuxinekin, mapa zaharrekin eta teleskopio batekin. Orain denek joan nahi dute arratsaldeetan irakurtzera!"
+    },
+    {
+      "id": "older-5",
+      "ageLevel": "9-12",
+      "text": "Kometa bat egiteko paper mehea, bi kanabera, hari sendoa eta pazientzia handia behar dituzu. Gero hondartzan haize ona besterik ez da falta."
+    }
+  ]
+}

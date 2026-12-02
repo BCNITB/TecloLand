@@ -5,10 +5,14 @@ export interface AudioDeps {
   fetch: (url: string) => Promise<Response>;
   createAudio: () => HTMLAudioElement;
   createUrl: (blob: Blob) => string;
+  /** El de la interfaz. */
+  locale: () => string;
 }
 
 type Files = ReadonlyMap<string, string>;
 
+/** Solo hay audios grabados en castellano. */
+export const AUDIO_LOCALE = 'es';
 const SILENCE = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA==';
 
 /** Lee el manifest; solo admite rutas relativas dentro de la carpeta de audios. */
@@ -84,8 +88,8 @@ export function createAudioEngine(deps: AudioDeps): VoiceEngine {
 
   return {
     channel: 'audio',
-    async canSpeak({ clips }) {
-      if (!clips?.length) return false;
+    async canSpeak({ clips, lang = deps.locale() }) {
+      if (lang !== AUDIO_LOCALE || !clips?.length) return false;
       const available = await files();
       return clips.every((id) => available.has(id));
     },

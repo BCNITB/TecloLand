@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import lesson from '../../src/data/lessons/home-01-fj.json' with { type: 'json' };
+import lesson from '../../src/data/lessons/es/home-01-fj.json' with { type: 'json' };
 import es from '../../src/i18n/es.json' with { type: 'json' };
 
 const KEYS = lesson.exercises.flatMap(({ items, repeat }) =>

@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "top-12-words",
+  "order": 12,
+  "stage": "top",
+  "titleKey": "lessons.top12.title",
+  "introKey": "voice.lessons.top12-intro",
+  "newKeys": [],
+  "exercises": [
+    {
+      "id": "e1",
+      "kind": "word",
+      "items": ["tigre", "llapis", "regal"],
+      "repeat": 1
+    },
+    {
+      "id": "e2",
+      "kind": "word",
+      "items": ["pilota", "girafa"],
+      "repeat": 1
+    },
+    {
+      "id": "e3",
+      "kind": "word",
+      "items": ["estrella", "sorpresa"],
+      "repeat": 1
+    }
+  ],
+  "unlock": {
+    "requires": ["top-11-ty"]
+  },
+  "games": ["balloons", "race", "catch", "magicWords"]
+}

@@ -10,6 +10,7 @@ import Lesson from './Lesson.svelte';
 import Lessons from './Lessons.svelte';
 import Profile from './Profile.svelte';
 import Settings from './Settings.svelte';
+import SpeedTest from './SpeedTest.svelte';
 import VoiceTest from './VoiceTest.svelte';
 
 export const SCREENS: Record<Route, Component> = {
@@ -18,6 +19,7 @@ export const SCREENS: Record<Route, Component> = {
   lesson: Lesson,
   games: Games,
   game: Game,
+  speedTest: SpeedTest,
   profile: Profile,
   adults: Adults,
   settings: Settings,

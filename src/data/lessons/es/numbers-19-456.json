@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "numbers-19-456",
+  "order": 19,
+  "stage": "numbers",
+  "titleKey": "lessons.numbers19.title",
+  "introKey": "voice.lessons.numbers19-intro",
+  "newKeys": ["4", "5", "6"],
+  "exercises": [
+    {
+      "id": "e1",
+      "kind": "key",
+      "items": ["4", "5", "6"],
+      "repeat": 2
+    },
+    {
+      "id": "e2",
+      "kind": "key",
+      "items": ["4", "4", "5", "5", "6", "6"],
+      "repeat": 1
+    },
+    {
+      "id": "e3",
+      "kind": "word",
+      "items": ["45", "64", "156", "2345"],
+      "repeat": 1
+    }
+  ],
+  "unlock": {
+    "requires": ["numbers-18-123"]
+  },
+  "games": ["balloons", "race", "catch", "magicWords"]
+}

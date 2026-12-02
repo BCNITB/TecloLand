@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "bottom-17-words",
+  "order": 17,
+  "stage": "bottom",
+  "titleKey": "lessons.bottom17.title",
+  "introKey": "voice.lessons.bottom17-intro",
+  "newKeys": [],
+  "exercises": [
+    {
+      "id": "e1",
+      "kind": "word",
+      "items": ["kiwi", "joc", "pluja"],
+      "repeat": 1
+    },
+    {
+      "id": "e2",
+      "kind": "word",
+      "items": ["cavall", "cuina"],
+      "repeat": 1
+    },
+    {
+      "id": "e3",
+      "kind": "word",
+      "items": ["bicicleta", "papallona"],
+      "repeat": 1
+    }
+  ],
+  "unlock": {
+    "requires": ["bottom-16-z"]
+  },
+  "games": ["balloons", "race", "catch", "magicWords"]
+}

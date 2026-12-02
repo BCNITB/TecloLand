@@ -1,53 +1,19 @@
 import { expect, test, type Page } from '@playwright/test';
 import { KEY_GROUPS, keyMessage } from '../../src/core/voice/messages';
-import ca from '../../src/i18n/ca.json' with { type: 'json' };
 import es from '../../src/i18n/es.json' with { type: 'json' };
-
-type Said = { text: string; rate: number; volume: number; pitch: number; voice: string | undefined };
-type FakeWindow = Window & { said: Said[] };
-
-/** Síntesis simulada: registra lo dicho y termina enseguida. */
-type FakeVoice = Pick<SpeechSynthesisVoice, 'lang' | 'localService' | 'name' | 'voiceURI'>;
-
-async function fakeSpeech(page: Page, voices: FakeVoice[]) {
-  await page.addInitScript((list) => {
-    const said: unknown[] = [];
-    class Utterance {
-      onstart?: () => void;
-      onend?: () => void;
-      voice?: { name: string };
-      lang = '';
-      rate = 1;
-      volume = 1;
-      pitch = 1;
-      constructor(public text: string) {}
-    }
-    const synth = {
-      getVoices: () => list,
-      cancel: () => undefined,
-      addEventListener: () => undefined,
-      removeEventListener: () => undefined,
-      speak: (u: Utterance) => {
-        const { text, rate, volume, pitch, voice } = u;
-        if (text.trim()) said.push({ text, rate, volume, pitch, voice: voice?.name });
-        setTimeout(() => {
-          u.onstart?.();
-          u.onend?.();
-        });
-      },
-    };
-    Object.defineProperty(window, 'speechSynthesis', { value: synth });
-    Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: Utterance });
-    Object.assign(window, { said });
-  }, voices);
-}
-
-const LOCAL = { lang: 'es-ES', localService: true, name: 'Voz local', voiceURI: 'local' };
-const REMOTE = { lang: 'es-ES', localService: false, name: 'Voz remota', voiceURI: 'remota' };
-const OTHER = { lang: 'es-MX', localService: true, name: 'Otra voz', voiceURI: 'otra' };
-const CATALAN = { lang: 'ca-ES', localService: true, name: 'Microsoft Herena', voiceURI: 'herena' };
-const ENGLISH = { lang: 'en-US', localService: true, name: 'Microsoft Zira', voiceURI: 'zira' };
-const said = (page: Page) => page.evaluate(() => (window as unknown as FakeWindow).said);
+import gl from '../../src/i18n/gl.json' with { type: 'json' };
+import {
+  ALL_LOCALES,
+  GALICIAN,
+  CATALAN,
+  ENGLISH,
+  fakeSpeech,
+  installVoice,
+  LOCAL,
+  OTHER,
+  REMOTE,
+  said,
+} from '../helpers/speech';
 
 async function openTest(page: Page) {
   await page.goto('/#/voiceTest');
@@ -58,7 +24,7 @@ test('cada tecla se pronuncia con su nombre y la voz local', async ({ page }) =>
   await fakeSpeech(page, [REMOTE, LOCAL]);
   await openTest(page);
   const expected = Object.values(KEY_GROUPS).flatMap((keys) =>
-    keys.map((key) => keyMessage(key)?.spoken ?? key),
+    keys.map((key) => keyMessage(key)?.text ?? key),
   );
   const buttons = await page.locator('main li button').all();
   for (const [i, button] of buttons.entries()) {
@@ -121,7 +87,7 @@ test('la voz elegida se usa y se guarda; si falta, avisa y sigue con otra', asyn
   await expect.poll(async () => (await said(later)).map(({ voice }) => voice)).toEqual([LOCAL.name]);
 });
 
-test('se puede elegir una voz de otro idioma, y habla en él', async ({ page }) => {
+test('se puede elegir una voz de otro idioma, y dice el texto tal cual', async ({ page }) => {
   await fakeSpeech(page, [ENGLISH, CATALAN, LOCAL]);
   await page.goto('/#/settings');
   const select = page.getByRole('combobox', { name: es['settings.voiceChoice'], exact: true });
@@ -131,7 +97,7 @@ test('se puede elegir una voz de otro idioma, y habla en él', async ({ page }) 
     .toEqual(['Voces: Castellano', 'Voces: Català', 'Voces: inglés']);
   await select.selectOption(CATALAN.voiceURI);
   await page.getByRole('button', { name: es['settings.voiceSample'] }).click();
-  await expect.poll(() => said(page)).toMatchObject([{ text: ca['voice.ui.sample'], voice: CATALAN.name }]);
+  await expect.poll(() => said(page)).toMatchObject([{ text: es['voice.ui.sample'], voice: CATALAN.name }]);
 });
 
 test('sin voz local, el texto se ve y se anuncia', async ({ page }) => {
@@ -157,4 +123,76 @@ test('con lector de pantalla la voz calla y se anuncia el texto; al cambiar de p
   await page.getByRole('link', { name: es['settings.voiceTest'] }).click();
   await expect(page.getByRole('heading', { level: 1, name: es['voiceTest.title'] })).toBeFocused();
   await expect(page.getByTestId('voice-caption')).toBeEmpty();
+});
+
+test('cada idioma habla con una voz suya y recuerda la elegida', async ({ page }) => {
+  await fakeSpeech(page, [...ALL_LOCALES, OTHER]);
+  await page.goto('/#/settings');
+  const picker = (label: string) => page.getByRole('combobox', { name: label, exact: true });
+  await picker(es['settings.voiceChoice']).selectOption(OTHER.voiceURI);
+  await page.getByRole('radio', { name: 'Galego' }).check();
+  await expect(picker(gl['settings.voiceChoice'])).toHaveValue('');
+  await page.getByRole('button', { name: gl['settings.voiceSample'] }).click();
+  await expect.poll(() => said(page)).toMatchObject([{ text: gl['voice.ui.sample'], voice: 'Voz gl' }]);
+  await page.getByRole('radio', { name: 'Castellano' }).check();
+  await expect(picker(es['settings.voiceChoice'])).toHaveValue(OTHER.voiceURI);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+test.describe('sin voz del idioma', () => {
+  const dialog = (page: Page) => page.getByRole('dialog', { name: gl['voiceHelp.title'] });
+  const toGalician = async (page: Page) => {
+    await page.goto('/#/settings');
+    await page.getByRole('radio', { name: 'Galego' }).check();
+  };
+
+  test('el aviso sale una vez por idioma, devuelve el foco y no vuelve', async ({ page }) => {
+    await fakeSpeech(page, [LOCAL]);
+    await toGalician(page);
+    await expect(dialog(page)).toBeVisible();
+    await expect(dialog(page).getByRole('button', { name: gl['voiceHelp.skip'] })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog(page)).toBeHidden();
+    await expect(page.getByRole('radio', { name: 'Galego' })).toBeFocused();
+    await expect(page.getByRole('status').filter({ hasText: gl['voiceTest.noDevice'] })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole('status').filter({ hasText: gl['voiceTest.noDevice'] })).toBeVisible();
+    await expect(dialog(page)).toBeHidden();
+  });
+
+  test('comprobar dice si ya está, y entonces habla', async ({ page }) => {
+    await fakeSpeech(page, [LOCAL]);
+    await toGalician(page);
+    const check = dialog(page).getByRole('button', { name: gl['voiceHelp.check'] });
+    await check.click();
+    await expect(dialog(page).getByRole('status')).toHaveText(gl['voiceHelp.none']);
+    await installVoice(page, GALICIAN);
+    await expect(dialog(page).getByRole('status')).toHaveText(gl['voiceHelp.found']);
+    await expect.poll(() => said(page)).toMatchObject([{ text: gl['voice.ui.sample'], voice: 'Voz gl' }]);
+    await dialog(page).getByRole('button', { name: gl['voiceHelp.done'] }).click();
+    await expect(dialog(page)).toBeHidden();
+  });
+
+  test('no interrumpe una lección, y su enlace lleva a los ajustes', async ({ page }) => {
+    await fakeSpeech(page, []);
+    await page.addInitScript(() => localStorage.setItem('tecloland.settings', '{"locale":"gl"}'));
+    await page.goto('/#/lesson/home-01-fj');
+    await page.getByRole('button', { name: gl['lesson.start'] }).click();
+    await expect(page.getByRole('application')).toBeFocused();
+    await page.waitForTimeout(1500); // lo que se espera a las voces
+    await expect(dialog(page)).toBeHidden();
+    await page.goto('/#/lessons');
+    await dialog(page).getByRole('link', { name: gl['voiceHelp.settings'] }).click();
+    await expect(dialog(page)).toBeHidden();
+    await expect(page.getByRole('heading', { level: 1, name: gl['settings.title'] })).toBeFocused();
+  });
+
+  test('con lector de pantalla no sale', async ({ page }) => {
+    await fakeSpeech(page, [LOCAL]);
+    await page.goto('/#/settings');
+    await page.getByRole('switch', { name: es['settings.screenReaderMode'] }).check();
+    await page.getByRole('radio', { name: 'Galego' }).check();
+    await expect(page.getByRole('status').filter({ hasText: gl['voiceTest.noDevice'] })).toBeVisible();
+    await expect(dialog(page)).toBeHidden();
+  });
 });

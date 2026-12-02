@@ -1,5 +1,6 @@
+import { getLocale, isLocale } from '../../i18n';
 import { settings } from '../settings';
-import { createAudioEngine } from './audioEngine';
+import { AUDIO_LOCALE, createAudioEngine } from './audioEngine';
 import { createMissingNotice } from './missingNotice';
 import { createVoiceService } from './service';
 import { createSpeechEngine, languageOf } from './speechEngine';
@@ -14,11 +15,12 @@ export {
   keyMessage,
   spokenMessage,
 } from './messages';
+export { detectPlatform, type Platform } from './platform';
 export type { VoiceEvent, VoiceMessage, VoicePriority } from './types';
 
-/** Voz del sistema elegida; `null`: la recomendada. */
-function chosenId(): string | null {
-  const choice = settings.get().voice;
+/** Voz del sistema elegida para un idioma; `null`: la recomendada. */
+function chosenId(locale: string): string | null {
+  const choice = isLocale(locale) ? settings.get().voices[locale] : undefined;
   return choice?.source === 'system' ? choice.id : null;
 }
 
@@ -27,25 +29,26 @@ const audio = createAudioEngine({
   fetch: (url) => fetch(url),
   createAudio: () => new Audio(),
   createUrl: (blob) => URL.createObjectURL(blob),
+  locale: getLocale,
 });
 
 const speech = createSpeechEngine(
   'speechSynthesis' in window
     ? { synth: window.speechSynthesis, createUtterance: (text) => new SpeechSynthesisUtterance(text) }
     : null,
-  chosenId,
+  { locale: getLocale, chosenId },
 );
 
 /** Falso también sin ninguna elegida. */
-async function hasChosen(): Promise<boolean> {
-  const id = chosenId();
+async function hasChosen(locale: string): Promise<boolean> {
+  const id = chosenId(locale);
   return id !== null && (await speech.listVoices()).some((voice) => voice.voiceURI === id);
 }
 
 // Quien elige una voz del sistema la oye siempre; si falta, se vuelve al orden normal.
 const recorded: VoiceEngine = {
   ...audio,
-  canSpeak: async (message) => !(await hasChosen()) && audio.canSpeak(message),
+  canSpeak: async (message) => !(await hasChosen(AUDIO_LOCALE)) && audio.canSpeak(message),
 };
 
 // Con lector de pantalla la voz propia calla: el texto se anuncia por `aria-live`.
@@ -64,9 +67,13 @@ settings.subscribe(() => {
   if (isMuted()) voice.stop();
 });
 
-/** Avisa, una vez por perfil y visita, de que la voz elegida falta en este dispositivo. */
+/** Avisa, una vez por perfil, idioma y visita, de que falta la voz elegida y se usa otra. */
 export const noticeMissingVoice = createMissingNotice({
-  isMissing: async () => chosenId() !== null && !isMuted() && !(await hasChosen()),
+  isMissing: async () => {
+    const locale = getLocale();
+    if (chosenId(locale) === null || isMuted() || (await hasChosen(locale))) return false;
+    return (await speech.findVoice()) !== null; // sin ninguna, lo explica `VoiceHelp`
+  },
   say: (message) => void voice.say(message),
 });
 
@@ -85,7 +92,7 @@ export async function deviceVoices(): Promise<DeviceVoice[]> {
 
 export const subscribeDeviceVoices = speech.subscribeVoices;
 
-/** Nombre de la voz del dispositivo que habla, o `null` si no hay ninguna local. */
+/** Nombre de la voz que habla en el idioma de la interfaz, o `null` si no hay ninguna local. */
 export async function deviceVoiceName(): Promise<string | null> {
   return (await speech.findVoice())?.name ?? null;
 }

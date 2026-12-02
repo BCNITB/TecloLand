@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "caps-24-mix",
+  "order": 24,
+  "stage": "capsAccents",
+  "titleKey": "lessons.caps24.title",
+  "introKey": "voice.lessons.caps24-intro",
+  "newKeys": [],
+  "exercises": [
+    {
+      "id": "e1",
+      "kind": "word",
+      "items": ["Cíes", "Uxía", "Xoán"],
+      "repeat": 1
+    },
+    {
+      "id": "e2",
+      "kind": "word",
+      "items": ["Muxía", "Álvaro"],
+      "repeat": 1
+    },
+    {
+      "id": "e3",
+      "kind": "word",
+      "items": ["África", "Ézaro"],
+      "repeat": 1
+    }
+  ],
+  "unlock": {
+    "requires": ["caps-23-ou"]
+  },
+  "games": ["balloons", "race", "catch", "magicWords"]
+}

@@ -1,4 +1,4 @@
-import type { MessageKey } from '../../i18n';
+import type { Locale, MessageKey } from '../../i18n';
 import type { VoiceKey } from '../voice/types';
 
 export const STAGES = ['home', 'top', 'bottom', 'numbers', 'capsAccents', 'words', 'phrases'] as const;
@@ -19,6 +19,8 @@ export interface Lesson {
   schemaVersion: 1;
   id: string;
   order: number;
+  /** Idioma de sus palabras: lo pone el catálogo. Las añadidas no lo tienen. */
+  lang?: Locale;
   /** `custom`: añadida desde un archivo, fuera de la ruta. */
   stage: (typeof STAGES)[number] | 'custom';
   /** Título libre de las añadidas; las de la ruta usan `titleKey`. */

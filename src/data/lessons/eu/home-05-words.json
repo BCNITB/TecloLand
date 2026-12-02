@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "home-05-words",
+  "order": 5,
+  "stage": "home",
+  "titleKey": "lessons.home05.title",
+  "introKey": "voice.lessons.home05-intro",
+  "newKeys": [],
+  "exercises": [
+    {
+      "id": "e1",
+      "kind": "word",
+      "items": ["jaka", "saka", "salda"],
+      "repeat": 1
+    },
+    {
+      "id": "e2",
+      "kind": "word",
+      "items": ["aska", "salsa", "jakak"],
+      "repeat": 1
+    },
+    {
+      "id": "e3",
+      "kind": "word",
+      "items": ["aldaka", "adaska"],
+      "repeat": 1
+    }
+  ],
+  "unlock": {
+    "requires": ["home-04-aene"]
+  },
+  "games": ["balloons", "race", "catch", "magicWords"]
+}

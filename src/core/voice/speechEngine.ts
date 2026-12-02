@@ -1,4 +1,3 @@
-import { isLocale, tIn, VOICE_LOCALE } from '../../i18n';
 import type { VoiceEngine, VoiceMessage } from './types';
 
 export interface SpeechDeps {
@@ -6,8 +5,15 @@ export interface SpeechDeps {
   createUtterance: (text: string) => SpeechSynthesisUtterance;
 }
 
+export interface SpeechChoice {
+  /** El de la interfaz. */
+  locale: () => string;
+  /** `voiceURI` elegida para un idioma; `null`: la recomendada. */
+  chosenId: (locale: string) => string | null;
+}
+
 export interface SpeechEngine extends VoiceEngine {
-  /** La que habla ahora, o `null`. */
+  /** La que habla en el idioma de la interfaz, o `null`. */
   findVoice(): Promise<SpeechSynthesisVoice | null>;
   /** Las que se pueden elegir. */
   listVoices(): Promise<readonly SpeechSynthesisVoice[]>;
@@ -29,41 +35,31 @@ export function localVoices(voices: readonly SpeechSynthesisVoice[]): SpeechSynt
   return [...new Map(local.map((voice) => [voice.voiceURI, voice])).values()];
 }
 
-/** La elegida; si falta, una en castellano, mejor la de España. */
+/** La elegida (puede ser de otro idioma); si falta, una de `locale`, mejor la de España. */
 export function pickVoice(
   voices: readonly SpeechSynthesisVoice[],
+  locale: string,
   chosenId: string | null = null,
 ): SpeechSynthesisVoice | null {
   const local = localVoices(voices);
   const chosen = local.find((voice) => voice.voiceURI === chosenId);
   if (chosen) return chosen;
-  const spanish = local.filter((voice) => languageOf(voice) === VOICE_LOCALE);
-  return spanish.find((voice) => tag(voice) === 'es-es') ?? spanish[0] ?? null;
+  const own = local.filter((voice) => languageOf(voice) === locale);
+  return own.find((voice) => tag(voice) === `${locale}-es`) ?? own[0] ?? null;
 }
 
-/** Como `pickVoice`, pero lo que está en castellano lo dice, si puede, una voz en castellano. */
+/** La del idioma del mensaje; si no hay, la de la interfaz. */
 export function voiceFor(
   { lang }: VoiceMessage,
   voices: readonly SpeechSynthesisVoice[],
-  chosenId: string | null,
+  { locale, chosenId }: SpeechChoice,
 ): SpeechSynthesisVoice | null {
-  const voice = pickVoice(voices, chosenId);
-  if (lang !== VOICE_LOCALE || !voice || languageOf(voice) === VOICE_LOCALE) return voice;
-  return pickVoice(voices) ?? voice;
-}
-
-/** Cada voz habla su idioma, si la app lo tiene; si no, castellano. */
-export function textFor({ text, spoken = text, clips }: VoiceMessage, voice: SpeechSynthesisVoice): string {
-  const locale = languageOf(voice);
-  if (!clips || locale === VOICE_LOCALE || !isLocale(locale)) return spoken;
-  return clips.map((id) => tIn(locale, `voice.${id}`)).join(' ');
+  const pick = (code: string) => pickVoice(voices, code, chosenId(code));
+  return pick(lang ?? locale()) ?? pick(locale());
 }
 
 /** Con `null` (navegador sin síntesis) nunca puede hablar. */
-export function createSpeechEngine(
-  deps: SpeechDeps | null,
-  chosenId: () => string | null = () => null,
-): SpeechEngine {
+export function createSpeechEngine(deps: SpeechDeps | null, choice: SpeechChoice): SpeechEngine {
   let loading: Promise<void> | null = null;
 
   // Algunos navegadores cargan las voces tarde y avisan con `voiceschanged`.
@@ -83,19 +79,20 @@ export function createSpeechEngine(
     return deps.synth.getVoices();
   }
 
-  const findVoice = async () => pickVoice(await allVoices(), chosenId());
+  const findFor = async (message: VoiceMessage) => voiceFor(message, await allVoices(), choice);
 
   return {
     channel: 'speech',
-    findVoice,
+    findVoice: () => findFor({ text: '' }),
     listVoices: async () => localVoices(await allVoices()),
     subscribeVoices(fn) {
       deps?.synth.addEventListener?.('voiceschanged', fn);
       return () => deps?.synth.removeEventListener?.('voiceschanged', fn);
     },
-    canSpeak: async () => (await findVoice()) !== null,
+    canSpeak: async (message) => (await findFor(message)) !== null,
     unlock() {
-      const voice = deps && pickVoice(deps.synth.getVoices(), chosenId());
+      // Vale cualquiera: no se oye, y el idioma puede cambiar después.
+      const voice = deps && localVoices(deps.synth.getVoices())[0];
       if (!deps || !voice) return;
       // iOS solo permite hablar más tarde si la primera vez fue dentro de un gesto.
       const utterance = deps.createUtterance(' ');
@@ -103,11 +100,11 @@ export function createSpeechEngine(
       deps.synth.speak(utterance);
     },
     async speak(message, { rate, volume, pitch }, signal) {
-      const voice = voiceFor(message, await allVoices(), chosenId());
+      const voice = await findFor(message);
       if (!deps || !voice || signal.aborted) return false;
       const { synth } = deps;
-      const spoken = textFor(message, voice);
-      const utterance = deps.createUtterance(spoken);
+      const { text } = message;
+      const utterance = deps.createUtterance(text);
       Object.assign(utterance, { voice, lang: voice.lang, rate, volume, pitch });
 
       return new Promise<boolean>((resolve) => {
@@ -130,7 +127,7 @@ export function createSpeechEngine(
         signal.addEventListener('abort', cancel);
         utterance.onstart = () => {
           clearTimeout(timer);
-          timer = setTimeout(giveUpWaiting, 5000 + (spoken.length * 200) / rate);
+          timer = setTimeout(giveUpWaiting, 5000 + (text.length * 200) / rate);
         };
         utterance.onend = () => finish(true);
         utterance.onerror = () => finish(false);

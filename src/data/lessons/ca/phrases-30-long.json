@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "phrases-30-long",
+  "order": 30,
+  "stage": "phrases",
+  "titleKey": "lessons.phrases30.title",
+  "introKey": "voice.lessons.phrases30-intro",
+  "newKeys": ["?", "!"],
+  "exercises": [
+    {
+      "id": "e1",
+      "kind": "key",
+      "items": ["?", "!"],
+      "repeat": 3
+    },
+    {
+      "id": "e2",
+      "kind": "phrase",
+      "items": ["Quina hora és?", "Juguem!"],
+      "repeat": 1
+    },
+    {
+      "id": "e3",
+      "kind": "phrase",
+      "items": ["Si plou, saltem als bassals."],
+      "repeat": 1
+    },
+    {
+      "id": "e4",
+      "kind": "phrase",
+      "items": ["Sabies que les balenes canten?"],
+      "repeat": 1
+    }
+  ],
+  "unlock": {
+    "requires": ["phrases-29-medium"]
+  },
+  "games": ["balloons", "race", "catch", "magicWords"]
+}

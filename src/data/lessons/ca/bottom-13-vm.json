@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "bottom-13-vm",
+  "order": 13,
+  "stage": "bottom",
+  "titleKey": "lessons.bottom13.title",
+  "introKey": "voice.lessons.bottom13-intro",
+  "newKeys": ["v", "m"],
+  "exercises": [
+    {
+      "id": "e1",
+      "kind": "key",
+      "items": ["v"],
+      "repeat": 3
+    },
+    {
+      "id": "e2",
+      "kind": "key",
+      "items": ["m"],
+      "repeat": 3
+    },
+    {
+      "id": "e3",
+      "kind": "key",
+      "items": ["v", "m"],
+      "repeat": 3
+    },
+    {
+      "id": "e4",
+      "kind": "word",
+      "items": ["avi", "poma", "vermell"],
+      "repeat": 1
+    }
+  ],
+  "unlock": {
+    "requires": ["top-12-words"]
+  },
+  "games": ["balloons", "race", "catch", "magicWords"]
+}

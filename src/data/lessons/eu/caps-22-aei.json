@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "caps-22-aei",
+  "order": 22,
+  "stage": "capsAccents",
+  "titleKey": "lessons.caps22.title",
+  "introKey": "voice.lessons.caps22-intro",
+  "newKeys": [],
+  "exercises": [
+    {
+      "id": "e1",
+      "kind": "key",
+      "items": ["t", "x"],
+      "repeat": 2
+    },
+    {
+      "id": "e2",
+      "kind": "word",
+      "items": ["txori", "txiki", "kutxa"],
+      "repeat": 1
+    },
+    {
+      "id": "e3",
+      "kind": "word",
+      "items": ["xaboi", "txokolate"],
+      "repeat": 1
+    }
+  ],
+  "unlock": {
+    "requires": ["caps-21-capitals"]
+  },
+  "games": ["balloons", "race", "catch", "magicWords"]
+}

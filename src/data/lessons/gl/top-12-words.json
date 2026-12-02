@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "top-12-words",
+  "order": 12,
+  "stage": "top",
+  "titleKey": "lessons.top12.title",
+  "introKey": "voice.lessons.top12-intro",
+  "newKeys": [],
+  "exercises": [
+    {
+      "id": "e1",
+      "kind": "word",
+      "items": ["tigre", "galo", "rato"],
+      "repeat": 1
+    },
+    {
+      "id": "e2",
+      "kind": "word",
+      "items": ["pelota", "agasallo"],
+      "repeat": 1
+    },
+    {
+      "id": "e3",
+      "kind": "word",
+      "items": ["espello", "estrela"],
+      "repeat": 1
+    }
+  ],
+  "unlock": {
+    "requires": ["top-11-ty"]
+  },
+  "games": ["balloons", "race", "catch", "magicWords"]
+}

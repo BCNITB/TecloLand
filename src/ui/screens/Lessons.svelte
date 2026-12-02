@@ -3,22 +3,27 @@
     findLesson,
     groupByStage,
     isUnlocked,
-    LESSONS,
     lessonTitle,
     nextLesson,
+    routeLessons,
     type Lesson,
   } from '../../core/lessons';
   import { routeHref } from '../../core/router/router';
   import { profiles } from '../../core/storage';
   import { t } from '../../i18n';
   import Button from '../components/Button.svelte';
+  import Card from '../components/Card.svelte';
   import ScreenLayout from '../components/ScreenLayout.svelte';
   import CustomLessons from '../lessons/CustomLessons.svelte';
 
-  // El progreso solo cambia dentro de una lección, con esta pantalla cerrada.
-  const done = profiles.progress();
-  const next = nextLesson(LESSONS, done);
-  const groups = groupByStage(LESSONS);
+  // Con esta pantalla abierta, el progreso solo cambia al cambiar de idioma.
+  const unlockedAll = profiles.unlockedAll();
+  const view = $derived.by(() => {
+    const route = routeLessons();
+    const done = profiles.progress();
+    return { done, next: nextLesson(route, done, unlockedAll), groups: groupByStage(route) };
+  });
+  const { done, next, groups } = $derived(view);
 
   function isDone({ id }: Lesson): boolean {
     return done[id]?.completed === true;
@@ -47,7 +52,7 @@
           {@const titleId = `title-${lesson.id}`}
           <li class={{ next: lesson === next }}>
             <h3 id={titleId}>{lessonTitle(lesson)}</h3>
-            {#if isUnlocked(lesson, done)}
+            {#if isUnlocked(lesson, done, unlockedAll)}
               {#if completed}<p><span aria-hidden="true">✓</span> {t('lessons.completed')}</p>{/if}
               {#if lesson === next}<p>{t('lessons.next')}</p>{/if}
               <Button
@@ -65,6 +70,10 @@
       </ol>
     </details>
   {/each}
+  <Card title={t('lessons.speed.title')}>
+    <p>{t('lessons.speed.text')}</p>
+    <Button href={routeHref('speedTest')} variant="secondary">{t('lessons.speed.open')}</Button>
+  </Card>
   <CustomLessons />
 </ScreenLayout>
 

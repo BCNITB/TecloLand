@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "bottom-16-z",
+  "order": 16,
+  "stage": "bottom",
+  "titleKey": "lessons.bottom16.title",
+  "introKey": "voice.lessons.bottom16-intro",
+  "newKeys": ["z", ",", "."],
+  "exercises": [
+    {
+      "id": "e1",
+      "kind": "key",
+      "items": ["z"],
+      "repeat": 3
+    },
+    {
+      "id": "e2",
+      "kind": "key",
+      "items": [",", "."],
+      "repeat": 3
+    },
+    {
+      "id": "e3",
+      "kind": "key",
+      "items": ["z", ",", "."],
+      "repeat": 2
+    },
+    {
+      "id": "e4",
+      "kind": "word",
+      "items": ["zebra", "zero", "dotze"],
+      "repeat": 1
+    }
+  ],
+  "unlock": {
+    "requires": ["bottom-15-cx"]
+  },
+  "games": ["balloons", "race", "catch", "magicWords"]
+}

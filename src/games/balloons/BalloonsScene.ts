@@ -18,6 +18,7 @@ const MOVE_MS = 250;
 const POP_MS = 110;
 const WAVE_MS = 350;
 const STAGGER_MS = 120;
+const RING = { line: 10, halo: 18 } as const;
 
 export class BalloonsScene extends GameScene {
   private readonly layout = layoutFor(this.options.age, this.options.look.objectScale);
@@ -26,7 +27,7 @@ export class BalloonsScene extends GameScene {
   private mascot!: Mascot;
   private shards!: Particles;
   private strings!: GameObjects.Graphics;
-  private ring!: GameObjects.Container;
+  private ring: GameObjects.Container | undefined;
   private sign!: ReturnType<typeof createWordSign>;
   private streak = 0;
 
@@ -42,7 +43,7 @@ export class BalloonsScene extends GameScene {
     this.sky = createSky(this, this.motion, toColor(look.palette.sky));
     this.mascot = createMascot(this, this.motion, MASCOT.x, MASCOT.y, MASCOT.scale);
     this.strings = this.add.graphics();
-    this.ring = this.addRing();
+    if (look.targetRing) this.ring = this.addRing();
     this.sign = createWordSign(this, look, SIGN);
     this.shards = createParticles(this, !this.moves, {
       limit: SHARDS,
@@ -126,7 +127,7 @@ export class BalloonsScene extends GameScene {
       this.balloons.push(balloon);
     });
     this.sign.show(session.target);
-    this.ring.setVisible(session.target !== null);
+    this.ring?.setVisible(session.target !== null);
   }
 
   private place() {
@@ -147,7 +148,7 @@ export class BalloonsScene extends GameScene {
       drawString(this.strings, balloon, clock);
     });
     const body = this.current();
-    if (body) this.ring.setPosition(body.x, body.y);
+    if (body) this.ring?.setPosition(body.x, body.y);
   }
 
   private moveTo(body: GameObjects.Container, index: number) {
@@ -158,15 +159,15 @@ export class BalloonsScene extends GameScene {
     this.motion.to(body, { x: slot.x, scale: slot.scale }, { ms: MOVE_MS });
   }
 
-  /** Aro doble, claro y oscuro: se ve sobre cualquier fondo. */
+  /** Trazo grueso del color del texto con halo del color del papel: contrasta con cualquier fondo. */
   private addRing() {
     const { look } = this.options;
     const scale = this.layout.slots[0]?.scale ?? 1;
     const width = (BALLOON.width + 26) * scale;
     const height = (BALLOON.height + 26) * scale;
     const ring = this.add.container(0, REST_Y, [
-      this.add.ellipse(0, 0, width, height).setStrokeStyle(12, toColor(look.line)),
-      this.add.ellipse(0, 0, width, height).setStrokeStyle(6, toColor(look.paper)),
+      this.add.ellipse(0, 0, width, height).setStrokeStyle(RING.halo, toColor(look.paper)),
+      this.add.ellipse(0, 0, width, height).setStrokeStyle(RING.line, toColor(look.line)),
     ]);
     this.juice.ring(ring);
     return ring;

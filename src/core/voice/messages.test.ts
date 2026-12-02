@@ -1,15 +1,22 @@
 import { describe, expect, it, vi } from 'vitest';
 import manifest from '../../../public/audio/es/manifest.json';
-import { setLocale } from '../../i18n';
+import { LOCALES, setLocale } from '../../i18n';
 import es from '../../i18n/es.json';
 import { parseManifest } from './audioEngine';
 import { attachVoiceControls } from './controls';
 import { feedbackMessage, KEY_GROUPS, keyMessage } from './messages';
 import type { VoiceService } from './service';
 
-it('con otro idioma se lee en él, pero la voz sigue en castellano', () => {
+it('los nombres se dicen en el idioma activo', () => {
   setLocale('gl');
-  expect(keyMessage('J')).toMatchObject({ text: 'iota maiúscula', spoken: 'jota mayúscula' });
+  expect(keyMessage('J')).toMatchObject({ text: 'iota maiúscula', lang: 'gl' });
+  setLocale('ca');
+  expect([...'àçï·'].map((key) => keyMessage(key)?.text)).toEqual([
+    'a amb accent greu',
+    'ce trencada',
+    'i amb dièresi',
+    'punt volat',
+  ]);
   setLocale('es');
 });
 
@@ -39,12 +46,17 @@ describe('keyMessage', () => {
     expect(keyMessage('漢')).toEqual({ text: '漢' });
   });
 
-  it('todas las teclas de la pantalla de pruebas tienen nombre propio y audio', () => {
-    const messages = Object.values(KEY_GROUPS).flat().map(keyMessage);
-    expect(messages.every((message) => (message?.clips?.length ?? 0) > 0)).toBe(true);
-    const texts = messages.map((message) => message?.text);
-    expect(new Set(texts).size).toBe(texts.length);
-  });
+  it.each(LOCALES)(
+    'en %s, todas las teclas de la pantalla de pruebas tienen nombre propio y audio',
+    (locale) => {
+      setLocale(locale);
+      const messages = Object.values(KEY_GROUPS).flat().map(keyMessage);
+      expect(messages.every((message) => (message?.clips?.length ?? 0) > 0)).toBe(true);
+      const texts = messages.map((message) => message?.text);
+      setLocale('es');
+      expect(new Set(texts).size).toBe(texts.length);
+    },
+  );
 });
 
 it('el feedback rota y no se repite con «repetir»', () => {

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "top-10-qp",
+  "order": 10,
+  "stage": "top",
+  "titleKey": "lessons.top10.title",
+  "introKey": "voice.lessons.top10-intro",
+  "newKeys": ["q", "p"],
+  "exercises": [
+    {
+      "id": "e1",
+      "kind": "key",
+      "items": ["q"],
+      "repeat": 3
+    },
+    {
+      "id": "e2",
+      "kind": "key",
+      "items": ["p"],
+      "repeat": 3
+    },
+    {
+      "id": "e3",
+      "kind": "key",
+      "items": ["q", "p"],
+      "repeat": 3
+    },
+    {
+      "id": "e4",
+      "kind": "word",
+      "items": ["apo", "paper", "opari"],
+      "repeat": 1
+    }
+  ],
+  "unlock": {
+    "requires": ["top-09-wo"]
+  },
+  "games": ["balloons", "race", "catch", "magicWords"]
+}

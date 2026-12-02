@@ -20,7 +20,8 @@ Opcionales: lo que no tenga audio lo dice la voz del dispositivo. Los textos sal
 - **Toda la voz:** borrar los audios de `public/audio/es/`, seguir los pasos y cambiar `LICENSE.txt`.
 - **Volver a la voz del dispositivo:** borrar el audio y repetir el paso 4.
 - **Cambiar lo que dice:** editar el texto en `es.json` y volver a grabar; el nombre del archivo no cambia.
-- **Voz del dispositivo:** se usa la primera local en español, mejor `es-ES`. Se cambia en el sistema, no en la app.
+- **Voz del dispositivo:** se usa la elegida en Ajustes para ese idioma y, si no, la primera local del idioma, mejor la de España (`gl-ES`, `ca-ES`…).
+- Los audios grabados solo suenan en castellano.
 
 Después, `npm run build` y publicar. Todos los audios se descargan para usarlos sin conexión: vigilar el peso total.
 

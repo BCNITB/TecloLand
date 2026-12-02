@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { SettingsPatch } from '../../src/core/settings/model';
 import es from '../../src/i18n/es.json' with { type: 'json' };
+import { expectChange, stillFrame } from '../helpers/image';
 import { begin, keysOf, of, openAllLessons, typeKeys } from '../helpers/play';
 
 const CASES = [
@@ -22,10 +23,6 @@ async function startGame(page: Page, game: string, lesson: string) {
   await page.goto(`/#/game/${game}/${lesson}`);
   await begin(page);
   await expect(page.locator('[data-testid=game-stage] canvas')).toBeVisible({ timeout: 20_000 });
-}
-
-async function frame(page: Page) {
-  return (await page.getByTestId('game-stage').screenshot()).toString('base64');
 }
 
 for (const [game, lessons] of CASES) {
@@ -58,12 +55,9 @@ for (const [game, lessons] of CASES) {
     const [lesson] = lessons;
     if (game === 'magicWords') await openAllLessons(page);
     await startGame(page, game, lesson);
-    await page.waitForTimeout(800);
-    const still = await frame(page);
-    await page.waitForTimeout(600);
-    expect(await frame(page)).toBe(still);
+    const still = await stillFrame(page, 1500);
     await typeKeys(page, keysOf(lesson).slice(0, 3));
-    await expect.poll(() => frame(page), { timeout: 20_000 }).not.toBe(still);
+    await expectChange(page, still);
   });
 }
 

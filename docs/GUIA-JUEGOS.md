@@ -34,7 +34,7 @@ la voz, los efectos y el texto. Phaser no recibe entrada ni reproduce sonido. Mo
 
 ## Añadir una criatura o una palabra
 
-- Palabra: una línea en `src/data/words/es.json`; tiene que salir en alguna lección (lo comprueba un test).
+- Palabra: una línea en `src/data/words/<idioma>.json`; tiene que salir en alguna lección de ese idioma (lo comprueba un test).
 - Criatura: id en `src/core/rewards/creatures.ts`, dibujo en `src/games/magicWords/` (`buddies`, `fantasy` o `things`)
   y nombre `creature.<id>` en los cuatro idiomas.
 

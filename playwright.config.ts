@@ -14,7 +14,11 @@ export default defineConfig({
         {
           origin: 'http://localhost:4173',
           localStorage: [
-            { name: 'tecloland.settings', value: JSON.stringify({ schemaVersion: 2, locale: 'es' }) },
+            {
+              name: 'tecloland.settings',
+              // Sin el aviso de voz, tenga las que tenga el equipo.
+              value: JSON.stringify({ schemaVersion: 3, locale: 'es', voiceNotices: ['es'] }),
+            },
           ],
         },
       ],

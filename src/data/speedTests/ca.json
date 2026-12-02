@@ -1,0 +1,54 @@
+{
+  "texts": [
+    {
+      "id": "young-1",
+      "ageLevel": "6-8",
+      "text": "El gat dorm al sol. La nena llegeix un conte i el gos mou la cua al jardí de casa."
+    },
+    {
+      "id": "young-2",
+      "ageLevel": "6-8",
+      "text": "La meva àvia fa pa els dissabtes. La casa fa molt bona olor i tots dinem junts a taula."
+    },
+    {
+      "id": "young-3",
+      "ageLevel": "6-8",
+      "text": "Al mar hi ha peixos de tots colors. Un pop s'amaga darrere d'una roca gran i grisa."
+    },
+    {
+      "id": "young-4",
+      "ageLevel": "6-8",
+      "text": "La Laia té una motxilla vermella. A dins porta un llibre, dos llapis i una poma verda."
+    },
+    {
+      "id": "young-5",
+      "ageLevel": "6-8",
+      "text": "Avui plou molt. Saltem als bassals amb les botes i riem sense parar tota la tarda."
+    },
+    {
+      "id": "older-1",
+      "ageLevel": "9-12",
+      "text": "El volcà feia segles que dormia, però aquell matí els científics van notar petits tremolors. Ningú no sabia si es despertaria aviat, així que van vigilar la muntanya dia i nit."
+    },
+    {
+      "id": "older-2",
+      "ageLevel": "9-12",
+      "text": "Sabies que els pops tenen tres cors? A més, poden canviar de color en un instant per amagar-se d'altres animals de l'oceà."
+    },
+    {
+      "id": "older-3",
+      "ageLevel": "9-12",
+      "text": "Durant el viatge en tren, en Martí va comptar els túnels per on passaven. En arribar a l'estació, ja en tenia disset apuntats a la llibreta."
+    },
+    {
+      "id": "older-4",
+      "ageLevel": "9-12",
+      "text": "La biblioteca del barri ha obert una sala nova amb coixins, mapes antics i un telescopi. Ara tothom hi vol anar a llegir a la tarda!"
+    },
+    {
+      "id": "older-5",
+      "ageLevel": "9-12",
+      "text": "Per fer un estel necessites paper fi, dues canyes, fil resistent i molta paciència. Després només falta un bon vent a la platja."
+    }
+  ]
+}

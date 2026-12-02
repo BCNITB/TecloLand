@@ -5,7 +5,7 @@
 
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { allLessons, groupByStage, isUnlocked, LESSONS, lessonTitle } from '../../core/lessons';
+  import { allLessons, groupByStage, isUnlocked, lessonTitle, routeLessons } from '../../core/lessons';
   import { routeHref } from '../../core/router/router';
   import { nextCollectible } from '../../core/rewards/rewards';
   import { settings } from '../../core/settings';
@@ -29,8 +29,14 @@
   let current = $state.raw(settings.get());
   onMount(() => settings.subscribe((value) => (current = value)));
 
-  const open = allLessons().filter((lesson) => isUnlocked(lesson, profiles.progress()));
-  const route = open.filter(({ stage }) => stage !== 'custom');
+  // Las lecciones y el progreso son los del idioma activo.
+  const view = $derived.by(() => {
+    const lessons = allLessons();
+    const done = profiles.progress();
+    const open = lessons.filter((lesson) => isUnlocked(lesson, done, profiles.unlockedAll()));
+    return { open, route: open.filter((lesson) => lesson.stage !== 'custom' && isUnlocked(lesson, done)) };
+  });
+  const { open, route } = $derived(view);
   const groups = $derived(
     groupByStage(open).map(({ stage, lessons }) => ({
       label: t(`lessons.stage.${stage}`),
@@ -38,12 +44,13 @@
     })),
   );
 
-  // Para empezar, la lección más avanzada.
-  let chosen = $state.raw(open.find(({ id }) => id === lastChoice) ?? route.at(-1) ?? open[0]);
+  // Para empezar, la lección más avanzada del orden normal, aunque estén todas abiertas.
+  let choice = $state(lastChoice);
+  const chosen = $derived(open.find(({ id }) => id === choice) ?? route.at(-1) ?? open[0]);
 
   function choose(id: string) {
     lastChoice = id;
-    chosen = open.find((lesson) => lesson.id === id);
+    choice = id;
   }
 </script>
 
@@ -120,7 +127,7 @@
       </div>
     </div>
   </details>
-  {#if route.length < LESSONS.length}<p>{t('games.more')}</p>{/if}
+  {#if route.length < routeLessons().length}<p>{t('games.more')}</p>{/if}
 </ScreenLayout>
 
 <style>

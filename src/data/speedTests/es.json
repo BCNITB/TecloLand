@@ -1,0 +1,54 @@
+{
+  "texts": [
+    {
+      "id": "young-1",
+      "ageLevel": "6-8",
+      "text": "El gato duerme al sol. La niña lee un cuento y el perro mueve la cola en el jardín."
+    },
+    {
+      "id": "young-2",
+      "ageLevel": "6-8",
+      "text": "Mi abuela hace pan los sábados. La casa huele muy bien y todos comemos juntos en la mesa."
+    },
+    {
+      "id": "young-3",
+      "ageLevel": "6-8",
+      "text": "En el mar hay peces de colores. Un pulpo se esconde detrás de una roca grande y gris."
+    },
+    {
+      "id": "young-4",
+      "ageLevel": "6-8",
+      "text": "Lucía tiene una mochila roja. Dentro lleva un libro, dos lápices y una manzana verde."
+    },
+    {
+      "id": "young-5",
+      "ageLevel": "6-8",
+      "text": "Hoy llueve mucho. Saltamos en los charcos con las botas y nos reímos sin parar toda la tarde."
+    },
+    {
+      "id": "older-1",
+      "ageLevel": "9-12",
+      "text": "El volcán llevaba siglos dormido, pero aquella mañana los científicos notaron pequeños temblores. Nadie sabía si despertaría pronto, así que vigilaron la montaña día y noche."
+    },
+    {
+      "id": "older-2",
+      "ageLevel": "9-12",
+      "text": "¿Sabías que los pulpos tienen tres corazones? Además, pueden cambiar de color en un instante para esconderse de otros animales del océano."
+    },
+    {
+      "id": "older-3",
+      "ageLevel": "9-12",
+      "text": "Durante el viaje en tren, Martín contó los túneles por los que pasaban. Al llegar a la estación, ya tenía diecisiete apuntados en su cuaderno."
+    },
+    {
+      "id": "older-4",
+      "ageLevel": "9-12",
+      "text": "La biblioteca del barrio abrió una sala nueva con cojines, mapas antiguos y un telescopio. ¡Ahora todos quieren ir a leer allí por las tardes!"
+    },
+    {
+      "id": "older-5",
+      "ageLevel": "9-12",
+      "text": "Para hacer una cometa necesitas papel fino, dos cañas, hilo resistente y mucha paciencia. Después solo falta un buen viento en la playa."
+    }
+  ]
+}

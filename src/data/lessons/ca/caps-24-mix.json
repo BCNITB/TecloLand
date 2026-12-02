@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "caps-24-mix",
+  "order": 24,
+  "stage": "capsAccents",
+  "titleKey": "lessons.caps24.title",
+  "introKey": "voice.lessons.caps24-intro",
+  "newKeys": ["ç", "·", "ï", "ü"],
+  "exercises": [
+    {
+      "id": "e1",
+      "kind": "key",
+      "items": ["ç", "·", "ï", "ü"],
+      "repeat": 2
+    },
+    {
+      "id": "e2",
+      "kind": "word",
+      "items": ["plaça", "raïm", "pingüí"],
+      "repeat": 1
+    },
+    {
+      "id": "e3",
+      "kind": "word",
+      "items": ["col·legi", "pel·lícula"],
+      "repeat": 1
+    },
+    {
+      "id": "e4",
+      "kind": "word",
+      "items": ["Núria", "Òscar", "Lluís"],
+      "repeat": 1
+    }
+  ],
+  "unlock": {
+    "requires": ["caps-23-ou"]
+  },
+  "games": ["balloons", "race", "catch", "magicWords"]
+}

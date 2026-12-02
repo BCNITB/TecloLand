@@ -1,0 +1,54 @@
+{
+  "texts": [
+    {
+      "id": "young-1",
+      "ageLevel": "6-8",
+      "text": "O gato dorme ao sol. A nena le un conto e o can move o rabo no xardín da súa casa."
+    },
+    {
+      "id": "young-2",
+      "ageLevel": "6-8",
+      "text": "A miña avoa fai pan os sábados. A casa cheira moi ben e todos comemos xuntos na mesa."
+    },
+    {
+      "id": "young-3",
+      "ageLevel": "6-8",
+      "text": "No mar hai peixes de moitas cores. Un polbo agóchase detrás dunha pedra grande e gris."
+    },
+    {
+      "id": "young-4",
+      "ageLevel": "6-8",
+      "text": "Uxía ten unha mochila vermella. Dentro leva un libro, dous lapis e unha mazá verde."
+    },
+    {
+      "id": "young-5",
+      "ageLevel": "6-8",
+      "text": "Hoxe chove moitísimo. Saltamos nas pozas coas botas e rimos sen parar toda a tarde."
+    },
+    {
+      "id": "older-1",
+      "ageLevel": "9-12",
+      "text": "O volcán levaba séculos durmido, pero aquela mañá os científicos notaron pequenos tremores. Ninguén sabía se espertaría pronto, así que vixiaron a montaña día e noite."
+    },
+    {
+      "id": "older-2",
+      "ageLevel": "9-12",
+      "text": "Sabías que os polbos teñen tres corazóns? Ademais, poden cambiar de cor nun instante para agocharse doutros animais do océano."
+    },
+    {
+      "id": "older-3",
+      "ageLevel": "9-12",
+      "text": "Durante a viaxe en tren, Martiño contou os túneles polos que pasaban. Ao chegar á estación, xa tiña dezasete apuntados no seu caderno."
+    },
+    {
+      "id": "older-4",
+      "ageLevel": "9-12",
+      "text": "A biblioteca do barrio abriu unha sala nova con almofadas, mapas antigos e un telescopio. Agora todos queren ir ler alí polas tardes!"
+    },
+    {
+      "id": "older-5",
+      "ageLevel": "9-12",
+      "text": "Para facer un papaventos necesitas papel fino, dúas canas, fío resistente e moita paciencia. Despois só falta un bo vento na praia."
+    }
+  ]
+}

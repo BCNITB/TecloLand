@@ -24,7 +24,7 @@ El gato duerme.
 
 ## En la ruta: JSON
 
-1. Crear `src/data/lessons/<etapa>-<orden>-<tema>.json`. La app lo carga sola.
+1. Crear `src/data/lessons/es/<etapa>-<orden>-<tema>.json`. La app lo carga sola. En `gl/`, `ca/` y `eu/`, el mismo nombre, id, orden y ruta; si falta, sale la de castellano.
 
 ```json
 {

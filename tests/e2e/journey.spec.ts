@@ -5,6 +5,10 @@ import eu from '../../src/i18n/eu.json' with { type: 'json' };
 import gl from '../../src/i18n/gl.json' with { type: 'json' };
 import { keysOf, typeKeys } from '../helpers/play';
 import { useSettings } from '../helpers/screens';
+import { ALL_LOCALES, fakeSpeech } from '../helpers/speech';
+
+// Con voz en los 4 idiomas no sale el aviso de que falta.
+test.beforeEach(({ page }) => fakeSpeech(page, ALL_LOCALES));
 
 const GAMES = ['balloons', 'race', 'catch', 'magicWords'] as const;
 const WORDS = 'oso gato';

@@ -22,6 +22,7 @@ export function readLook(root: HTMLElement): GameLook {
     palette,
     highContrast: theme === 'highContrast',
     objectScale: settings.get().objectScale,
+    targetRing: settings.get().targetRing,
     car: carFor(settings.get().car, profiles.get().active?.rewards.stars ?? 0),
     catchTheme: settings.get().catchTheme,
     reducedMotion: root.dataset.motion === 'reduced',

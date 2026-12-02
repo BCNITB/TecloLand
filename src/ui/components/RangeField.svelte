@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import { t } from '../../i18n';
 
   interface Props {
@@ -6,10 +7,26 @@
     value: number;
     range: { min: number; max: number; step: number };
     onchange: (value: number) => void;
+    /** Muestra del valor. Con ella, al arrastrar, el cambio se aplica al soltar. */
+    preview?: Snippet<[number]>;
   }
-  let { label, value, range, onchange }: Props = $props();
+  let { label, value, range, onchange, preview }: Props = $props();
   const id = $props.id();
-  const text = $derived(t('common.percent', { value: Math.round(value * 100) }));
+  let draft = $state<number | null>(null);
+  const shown = $derived(draft ?? value);
+  const text = $derived(t('common.percent', { value: Math.round(shown * 100) }));
+
+  function input(next: number) {
+    if (preview) draft = next;
+    else onchange(next);
+  }
+
+  // Con el teclado llega en cada pulsación; con el puntero, al soltar.
+  function commit(next: number) {
+    if (!preview) return;
+    draft = null;
+    onchange(next);
+  }
 </script>
 
 <div>
@@ -21,10 +38,12 @@
     min={range.min}
     max={range.max}
     step={range.step}
-    {value}
+    value={shown}
     aria-valuetext={text}
-    oninput={(event) => onchange(event.currentTarget.valueAsNumber)}
+    oninput={(event) => input(event.currentTarget.valueAsNumber)}
+    onchange={(event) => commit(event.currentTarget.valueAsNumber)}
   />
+  {@render preview?.(shown)}
 </div>
 
 <style>

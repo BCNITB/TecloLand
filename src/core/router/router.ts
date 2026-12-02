@@ -4,6 +4,7 @@ export const ROUTES = [
   'lesson',
   'games',
   'game',
+  'speedTest',
   'profile',
   'adults',
   'settings',
@@ -18,6 +19,7 @@ export const NAV_ROUTES = [
   'home',
   'lessons',
   'games',
+  'speedTest',
   'profile',
   'settings',
 ] as const satisfies readonly Route[];

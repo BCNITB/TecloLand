@@ -1,16 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { createSession, LESSONS } from '../../core/lessons';
+import { createSession, lessonsFor } from '../../core/lessons';
 import { CREATURES, GOBLINS } from '../../core/rewards/creatures';
 import { WAIT_MS, WORLD } from '../shared/layout';
 import { creatureLayers } from './creatures';
 import { lettersAt, madeBy, planSpells, spellAt, STEPS, stepsShown, tileX, wordY } from './model';
+
+const LESSONS = lessonsFor('es');
 
 function planOf(kind: 'key' | 'word' | 'phrase', items: string[], repeat = 1) {
   const [lesson] = LESSONS;
   if (!lesson) throw new Error('sin lecciones');
   const exercises = [{ id: 'e1', kind, items, repeat }];
   const session = createSession({ ...lesson, exercises });
-  return planSpells(session.upcoming(session.total));
+  return planSpells(session.upcoming(session.total), session.lang);
 }
 
 describe('hechizos', () => {

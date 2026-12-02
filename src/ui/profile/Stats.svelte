@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { allLessons, LESSONS, lessonTitle } from '../../core/lessons';
+  import { allLessons, lessonTitle, routeLessons } from '../../core/lessons';
   import { summarizeKeys, type Profile } from '../../core/storage';
   import { getLocale, t, tn } from '../../i18n';
   import Card from '../components/Card.svelte';
@@ -21,7 +21,7 @@
 </script>
 
 <Card title={t('profile.learned')}>
-  <p>{t('profile.lessonsDone')} <strong>{route.length} / {LESSONS.length}</strong></p>
+  <p>{t('profile.lessonsDone')} <strong>{route.length} / {routeLessons().length}</strong></p>
   {#if done.length === 0}<p>{t('profile.noLessons')}</p>{/if}
   <ul>
     {#each done as { lesson, best } (lesson.id)}

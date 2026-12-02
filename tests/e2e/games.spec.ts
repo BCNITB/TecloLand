@@ -1,16 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
-import lesson from '../../src/data/lessons/home-01-fj.json' with { type: 'json' };
+import lesson from '../../src/data/lessons/es/home-01-fj.json' with { type: 'json' };
 import type { SettingsPatch } from '../../src/core/settings/model';
 import es from '../../src/i18n/es.json' with { type: 'json' };
-import { colorDistance } from '../helpers/image';
+import { colorDistance, expectChange, frame, stillFrame } from '../helpers/image';
 import { of } from '../helpers/play';
 
 const KEYS = lesson.exercises.flatMap(({ items, repeat }) =>
   Array.from({ length: repeat }, () => items).flat(),
 );
-
-/** Niveles de color (de 255) que no se aprecian. */
-const NOISE = 2;
 
 async function start(page: Page, settings: SettingsPatch = {}) {
   await page.addInitScript(
@@ -27,9 +24,13 @@ async function start(page: Page, settings: SettingsPatch = {}) {
   await expect(page.locator('[data-testid=game-stage] canvas')).toBeVisible({ timeout: 20_000 });
 }
 
-/** Lo que se ve en el dibujo, para saber si se mueve. */
-async function frame(page: Page) {
-  return (await page.getByTestId('game-stage').screenshot()).toString('base64');
+/** Un trozo del borde izquierdo del aro, sin adornos detrás. */
+async function ringEdge(page: Page) {
+  await stillFrame(page, 1000);
+  const box = await page.getByTestId('game-stage').boundingBox();
+  if (!box) throw new Error('falta el dibujo');
+  const clip = { x: box.x + box.width * 0.07, y: box.y + box.height * 0.46, width: 4, height: 6 };
+  return (await page.screenshot({ clip })).toString('base64');
 }
 
 test('Globos se juega de principio a fin solo con teclado y sin salir a internet', async ({ page }) => {
@@ -152,6 +153,34 @@ test('en pausa no se escribe; Espacio sigue y el segundo Escape sale', async ({ 
   await expect(page.getByTestId('lesson-feedback')).toHaveText(es['voice.ui.paused']);
 });
 
+test('el dibujo no se rehace al acabar la explicación ni con las pausas', async ({ page }) => {
+  await start(page);
+  await page.waitForTimeout(800);
+  await page
+    .getByTestId('game-stage')
+    .locator('canvas')
+    .evaluate((canvas) => (canvas.id = 'first'));
+  await page.keyboard.press(KEYS[0] ?? '');
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('lesson-feedback')).toHaveText(es['voice.ui.paused']);
+  await page.keyboard.press('Enter');
+  await page.keyboard.press(KEYS[1] ?? '');
+  await page.waitForTimeout(4000); // más que la explicación escrita
+  await expect(page.locator('#first')).toBeVisible();
+});
+
+test('el aro del globo que toca se quita en los ajustes', async ({ page }) => {
+  test.setTimeout(60_000);
+  await start(page, { motion: 'reduced', theme: 'light' });
+  const ringed = await ringEdge(page);
+  await page.goto('/#/settings');
+  await page.getByRole('switch', { name: es['settings.targetRing'] }).uncheck();
+  await page.goto('/#/game/balloons/home-01-fj');
+  await page.getByRole('button', { name: es['lesson.start'] }).click();
+  await expect(page.getByTestId('game-stage').locator('canvas')).toBeVisible({ timeout: 20_000 });
+  expect(await colorDistance(page, ringed, await ringEdge(page))).toBeGreaterThan(100);
+});
+
 test('el teclado y las manos solo salen en los juegos si se piden', async ({ page }) => {
   await start(page);
   await expect(page.getByTestId('keyboard')).toHaveCount(0);
@@ -182,6 +211,7 @@ test('la escena de prueba dibuja, responde y empieza de nuevo sin guardar nada',
 
 for (const theme of ['light', 'dark', 'highContrast'] as const) {
   test(`la escena de prueba está quieta con poco movimiento: ${theme}`, async ({ page }) => {
+    test.setTimeout(90_000);
     await page.addInitScript(
       (value) => localStorage.setItem('tecloland.settings', value),
       JSON.stringify({ locale: 'es', screenReaderMode: true, motion: 'reduced', theme }),
@@ -189,27 +219,18 @@ for (const theme of ['light', 'dark', 'highContrast'] as const) {
     await page.goto('/#/gameDemo');
     await page.getByRole('button', { name: es['lesson.start'] }).click();
     await expect(page.getByTestId('demo-stats')).not.toBeEmpty({ timeout: 20_000 });
-    await page.waitForTimeout(800);
-    const still = await frame(page);
-    await page.waitForTimeout(7000); // más que entre dos guiños
-    // El mismo dibujo puede variar un nivel en el borde de la letra; mover algo cambia muchos más.
-    expect(await colorDistance(page, still, await frame(page))).toBeLessThanOrEqual(NOISE);
+    const still = await stillFrame(page, 7000); // más que entre dos guiños
     await page.keyboard.press('f');
-    await expect
-      .poll(async () => colorDistance(page, still, await frame(page)), { timeout: 20_000 })
-      .toBeGreaterThan(NOISE);
+    await expectChange(page, still);
   });
 }
 
 test('con poco movimiento los globos están quietos, también con tiempo', async ({ page }) => {
   test.setTimeout(60_000);
   await start(page, { motion: 'reduced', noTimeLimits: false });
-  await page.waitForTimeout(800);
-  const still = await frame(page);
-  await page.waitForTimeout(600);
-  expect(await frame(page)).toBe(still);
+  const still = await stillFrame(page, 1500);
   for (const key of ['f', 'f', 'f']) await page.keyboard.press(key);
-  await expect.poll(() => frame(page), { timeout: 20_000 }).not.toBe(still);
+  await expectChange(page, still);
 });
 
 test('con tiempo, el globo que se va vuelve y no cuenta como error', async ({ page }) => {

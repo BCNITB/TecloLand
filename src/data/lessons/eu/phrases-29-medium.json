@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "phrases-29-medium",
+  "order": 29,
+  "stage": "phrases",
+  "titleKey": "lessons.phrases29.title",
+  "introKey": "voice.lessons.phrases29-intro",
+  "newKeys": [],
+  "exercises": [
+    {
+      "id": "e1",
+      "kind": "phrase",
+      "items": ["Gaur ipuin bat irakurri dut.", "Nire txakurrak salto egin du."],
+      "repeat": 1
+    },
+    {
+      "id": "e2",
+      "kind": "phrase",
+      "items": ["Ogia, gazta eta sagarra jan ditut."],
+      "repeat": 1
+    },
+    {
+      "id": "e3",
+      "kind": "phrase",
+      "items": ["Trena 9etan iristen da."],
+      "repeat": 1
+    }
+  ],
+  "unlock": {
+    "requires": ["phrases-28-short"]
+  },
+  "games": ["balloons", "race", "catch", "magicWords"]
+}

@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "numbers-20-7890",
+  "order": 20,
+  "stage": "numbers",
+  "titleKey": "lessons.numbers20.title",
+  "introKey": "voice.lessons.numbers20-intro",
+  "newKeys": ["7", "8", "9", "0"],
+  "exercises": [
+    {
+      "id": "e1",
+      "kind": "key",
+      "items": ["7", "8", "9", "0"],
+      "repeat": 2
+    },
+    {
+      "id": "e2",
+      "kind": "key",
+      "items": ["0", "9", "8", "7"],
+      "repeat": 1
+    },
+    {
+      "id": "e3",
+      "kind": "word",
+      "items": ["70", "98", "365", "2048"],
+      "repeat": 1
+    }
+  ],
+  "unlock": {
+    "requires": ["numbers-19-456"]
+  },
+  "games": ["balloons", "race", "catch", "magicWords"]
+}

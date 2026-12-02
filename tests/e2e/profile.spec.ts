@@ -2,6 +2,10 @@ import { expect, test, type Page } from '@playwright/test';
 import es from '../../src/i18n/es.json' with { type: 'json' };
 import { savedText } from '../helpers/saved';
 import { begin, keysOf, typeKeys } from '../helpers/play';
+import { ALL_LOCALES, fakeSpeech } from '../helpers/speech';
+
+// Con voz en los 4 idiomas no sale el aviso de que falta.
+test.beforeEach(({ page }) => fakeSpeech(page, ALL_LOCALES));
 
 const LESSON = 'home-01-fj';
 
@@ -21,24 +25,6 @@ async function createProfile(page: Page, alias: string, avatar: string) {
   await expect(page.getByTestId('profile-status')).toHaveText(`${es['profile.created']} ${alias}`);
   await expect(page.getByRole('button', { name: es['profile.new'] })).toBeFocused();
 }
-
-/** Los perfiles que hay en IndexedDB, como texto. */
-const savedText = (page: Page) =>
-  page.evaluate(
-    () =>
-      new Promise<string>((resolve, reject) => {
-        const request = indexedDB.open('tecloland');
-        request.onerror = () => reject(new Error('IndexedDB'));
-        request.onsuccess = () => {
-          const db = request.result;
-          const all = db.transaction('profiles').objectStore('profiles').getAll();
-          all.onsuccess = () => {
-            db.close();
-            resolve(JSON.stringify(all.result));
-          };
-        };
-      }),
-  );
 
 test('el progreso y las estrellas siguen tras recargar, sin crear perfil antes', async ({ page }) => {
   await finishLesson(page);
