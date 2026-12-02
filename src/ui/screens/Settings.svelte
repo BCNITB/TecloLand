@@ -41,6 +41,13 @@
     SETTING_OPTIONS.motion.map((value) => ({ value, label: t(`settings.motion.${value}`) })),
   );
 
+  const objectScales = $derived(
+    SETTING_OPTIONS.objectScale.map((value) => ({ value, label: t(`settings.objectScale.${value}`) })),
+  );
+  const ages = $derived(
+    SETTING_OPTIONS.ageLevel.map((value) => ({ value, label: t(`settings.ageLevel.${value}`) })),
+  );
+
   /** Solo cambia la del idioma en uso. */
   function chooseVoice(choice: VoiceChoice | null) {
     settings.set({ voices: { ...current.voices, [current.locale]: choice ?? undefined } });
