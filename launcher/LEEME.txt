@@ -1,0 +1,15 @@
+TecloLand para Windows
+======================
+
+1. Descomprime la carpeta entera (TecloLand.exe necesita la carpeta «app» a su lado).
+2. Abre TecloLand.exe. Se abre una ventana de Edge (o el navegador por defecto) con la app.
+3. Mientras está abierto aparece un icono junto al reloj. Para cerrarlo del todo:
+   clic derecho en el icono y «Cerrar TecloLand». Doble clic en él vuelve a abrir la ventana.
+
+- No necesita internet ni instalar nada. No envía datos fuera del equipo: la app
+  solo se sirve en este ordenador (http://localhost:47213).
+- Los perfiles y el progreso se guardan en el navegador de este usuario de Windows.
+  Si se mueve la carpeta, se conservan. Borrar los datos del navegador los borra.
+- Si Windows avisa («Windows protegió su PC») es porque el programa no está firmado:
+  «Más información» y «Ejecutar de todas formas».
+- Si dice que el puerto 47213 está ocupado, cierra el programa que lo usa.

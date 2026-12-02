@@ -3,6 +3,7 @@ node_modules/
 
 #Output files
 dist/
+release/
 
 
 #Test reports

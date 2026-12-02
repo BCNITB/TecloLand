@@ -10,6 +10,7 @@ Sin servidor, sin cuentas, sin analítica, sin CDN (RGPD, menores).
 
 ## Comandos
 - `npm run dev` · `npm run build` · `npm run lint` · `npm run typecheck`
+- `npm run dist`: paquete Windows sin npm (`release/TecloLand-windows.zip`; lanzador `launcher/TecloLand.cs`, compilado con el csc de .NET Framework 4)
 - `npm run i18n` (claves, variables y plurales de los 4 idiomas; va dentro de `lint`)
 - `npm run test -- <archivo>` (Vitest, SOLO el archivo tocado)
 - `npm run test:a11y` (Playwright + axe, solo al cerrar una etapa)

@@ -10,6 +10,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "dist": "npm run build -- --logLevel warn && node scripts/dist.mjs",
     "i18n": "node scripts/i18n.mjs",
     "lint": "npm run -s i18n && eslint . && prettier --check --log-level warn .",
     "format": "prettier --write --log-level warn .",

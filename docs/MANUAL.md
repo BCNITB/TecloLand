@@ -7,6 +7,9 @@ y una voz del idioma elegido instalada en el dispositivo; sin ella, los mensajes
 falta probarla en Chromebook, Safari, Firefox, iPad y Android, con NVDA o VoiceOver y con voces reales en galego, català y euskara
 (las lecciones de esas lenguas aún no tienen revisión nativa). En Mac no se admiten los símbolos de la tecla Opción (@, €).
 
+En Windows también se puede usar sin internet ni instalar nada: descomprimir `TecloLand-windows.zip` y abrir `TecloLand.exe`
+(instrucciones en su `LEEME.txt`). Los datos de esa versión son distintos de los de la versión web.
+
 ## Primer día
 
 1. Abrir la app con conexión. Después funciona sin ella; el navegador también puede ofrecer instalarla.
