@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "home-04-aene",
+  "order": 4,
+  "stage": "home",
+  "titleKey": "lessons.home04.title",
+  "introKey": "voice.lessons.home04-intro",
+  "newKeys": ["a", "ñ"],
+  "exercises": [
+    {
+      "id": "e1",
+      "kind": "key",
+      "items": ["a"],
+      "repeat": 3
+    },
+    {
+      "id": "e2",
+      "kind": "key",
+      "items": ["ñ"],
+      "repeat": 3
+    },
+    {
+      "id": "e3",
+      "kind": "key",
+      "items": ["a", "ñ"],
+      "repeat": 3
+    },
+    {
+      "id": "e4",
+      "kind": "word",
+      "items": ["sal", "asa", "fala"],
+      "repeat": 2
+    }
+  ],
+  "unlock": {
+    "requires": ["home-03-sl"]
+  },
+  "games": ["balloons", "race", "catch", "magicWords"]
+}

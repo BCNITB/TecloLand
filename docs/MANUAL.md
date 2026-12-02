@@ -3,14 +3,16 @@
 ## Qué hace falta
 
 Un ordenador o Chromebook con teclado español de España y un navegador actualizado. Para la voz, altavoz o auriculares
-y una voz en español instalada en el dispositivo; sin ella, los mensajes salen escritos. Está probada con Edge;
-falta probarla en Chromebook, Safari, Firefox e iPad. En Mac no se admiten los símbolos de la tecla Opción (@, €).
+y una voz del idioma elegido instalada en el dispositivo; sin ella, los mensajes salen escritos. Está probada con Edge;
+falta probarla en Chromebook, Safari, Firefox, iPad y Android, con NVDA o VoiceOver y con voces reales en galego, català y euskara
+(las lecciones de esas lenguas aún no tienen revisión nativa). En Mac no se admiten los símbolos de la tecla Opción (@, €).
 
 ## Primer día
 
 1. Abrir la app con conexión. Después funciona sin ella; el navegador también puede ofrecer instalarla.
-2. En **Ajustes**, elegir la voz, «Probar la voz» y «Probar el teclado». Si no hay voz, instalar una en español en el sistema
-   y volver a abrir el navegador.
+2. En **Ajustes**, elegir la voz, «Probar la voz» y «Probar el teclado». Si no hay voz, instalar una del idioma en el sistema (la app explica cómo)
+   y volver a abrir el navegador. Se guarda una voz por idioma. Windows no suele traer voz gallega ni vasca: entonces se lee en castellano o queda el texto.
+   Los audios grabados (cuando los haya) solo están en castellano.
 3. En **Perfil**, crear uno por niño o niña: un apodo (sin apellidos, o vacío) y un dibujo, que será su guía.
 4. En **Inicio**, «Empezar». La primera pulsación activa la voz.
 
@@ -20,6 +22,10 @@ falta probarla en Chromebook, Safari, Firefox e iPad. En Mac no se admiten los s
 - **Espacio** (si no es lo que se pide) o **F2** repiten la voz. **Escape** sale de la zona de escritura. En los juegos, la primera vez hace una pausa (Espacio para seguir).
 - Un error no quita nada: se vuelve a pedir la tecla. Terminar una lección abre la siguiente, sin nota mínima.
 - Hay 30 lecciones en 7 etapas: fila del centro, de arriba, de abajo, números, mayúsculas y tildes, palabras y frases.
+  Cada idioma (galego, castellano, català, euskara) tiene sus propias lecciones, con sus letras (Ñ, Ç, l·l, tx…).
+- Para quien ya sabe, en **Perfil** se pueden abrir todas las lecciones de ese perfil (pide confirmar). Volver al orden normal no borra nada.
+- **Prueba de velocidad** (menú y tarjeta en Lecciones): un texto según el idioma y la edad, sin límite o con 1, 2 o 3 minutos (los límites solo se ofrecen con «Jugar sin límite de tiempo» apagado).
+  Al final dice palabras por minuto y acierto; la mejor marca cuenta con al menos un 80 % de acierto. En la prueba la voz no dice cada tecla: da las instrucciones al empezar y el resumen al final.
 - Los 4 juegos practican la lección elegida. Dan estrellas, pero no completan lecciones. No enseñan el teclado, salvo que se pida en **Ajustes** o en «Ajustes de los juegos», al final de **Juegos**. Cada juego guarda su mejor partida.
   El Taller de criaturas necesita una lección con palabras (desde la 4). Cada palabra construye una criatura, que pasa al álbum de **Perfil** al terminar.
 
@@ -39,7 +45,7 @@ Las estrellas abren 12 pegatinas. En **Perfil** se ven las lecciones, la precisi
 
 | Necesidad | Ajuste |
 | --- | --- |
-| Baja visión | Alto contraste y letra hasta el doble |
+| Baja visión | Alto contraste y tamaño de letra (deslizador hasta el doble, con muestra) |
 | Dislexia | Letra OpenDyslexic; voz más lenta |
 | Lector de pantalla | «Uso un lector de pantalla»: la app no habla a la vez |
 | Sensibilidad al movimiento | Poco movimiento |
@@ -58,7 +64,7 @@ permite descargar una copia o borrar. **La copia todavía no se puede volver a c
 
 | Problema | Qué hacer |
 | --- | --- |
-| No habla | Pulsar una tecla o botón; ver el volumen y «Voz que te guía»; instalar una voz local en español |
+| No habla | Pulsar una tecla o botón; ver el volumen y «Voz que te guía»; instalar una voz local del idioma elegido |
 | Salen otras letras | Poner el teclado del sistema en «Español (España)»; mirar Bloq Mayús |
 | Las teclas no responden | Volver a la zona de escritura: pulsarla con el ratón o llegar con Tab |
 | No se ve el juego | Se puede jugar igual con el texto y el teclado |

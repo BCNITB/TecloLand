@@ -42,6 +42,7 @@ describe('modelo', () => {
       alias: '',
       avatarId: 'teclo',
       progress: {},
+      unlockedAll: false,
       rewards: { stars: 0, collectibles: [], creatures: ['fox'], games: { race: { plays: 1, best: 2 } } },
     });
     expect(parseProfile({ schemaVersion: 3, id: 'x' })).toBeNull();
@@ -86,6 +87,59 @@ describe('perfiles', () => {
     expect(again.progress()).toEqual({});
     again.select(again.get().profiles[1]?.id ?? '');
     expect(again.progress()['home-01-fj']?.completed).toBe(true);
+  });
+
+  it('abrir todas las lecciones es de cada perfil, vale en todos los idiomas y no da nada', async () => {
+    const memory = memoryRepository();
+    const { store } = await open(memory);
+    expect(store.unlockedAll()).toBe(false);
+    const ana = store.create({ alias: 'Ana', avatarId: 'owl' });
+    store.setUnlockedAll(ana.id, true);
+    expect(store.get().active).toEqual({ ...ana, unlockedAll: true });
+    store.record(result(), 'lesson');
+    store.create({ alias: 'Leo', avatarId: 'frog' }, 'gl');
+    expect(store.unlockedAll()).toBe(false);
+    store.select(ana.id);
+    await store.saved();
+
+    const { store: again } = await open(memory);
+    expect(again.unlockedAll()).toBe(true);
+    again.setUnlockedAll(ana.id, false);
+    expect(again.unlockedAll()).toBe(false);
+    expect(again.progress()['home-01-fj']?.completed).toBe(true);
+  });
+
+  it('la mejor marca de velocidad va por idioma y solo cuenta con acierto ≥ 80 %', async () => {
+    const memory = memoryRepository();
+    const { store } = await open(memory);
+    const run = (netWpm: number, accuracyPercent: number) => ({
+      netWpm,
+      accuracyPercent,
+      errors: 0,
+      errorPercent: 100 - accuracyPercent,
+      wpm: netWpm,
+      cpm: netWpm * 5,
+      elapsedMs: 60_000,
+    });
+    expect(store.recordSpeed(run(20, 70), 'es')).toBe(false);
+    expect(store.recordSpeed({ ...run(40, 100), elapsedMs: 3000 }, 'es')).toBe(false);
+    expect(store.get().active?.speedBests).toEqual({});
+    expect(store.recordSpeed(run(12, 90), 'es')).toBe(true);
+    expect(store.recordSpeed(run(10, 100), 'es')).toBe(false);
+    expect(store.recordSpeed(run(8, 85), 'gl')).toBe(true);
+    expect(store.get().active?.rewards.stars).toBe(0);
+    await store.saved();
+
+    const { store: again } = await open(memory);
+    expect(again.get().active?.speedBests).toMatchObject({
+      es: { netWpm: 12, accuracy: 90 },
+      gl: { netWpm: 8, accuracy: 85 },
+    });
+    expect(
+      parseProfile({ schemaVersion: 2, id: 'x', speedBests: { es: { netWpm: 'a' }, xx: {} } }),
+    ).toMatchObject({
+      speedBests: {},
+    });
   });
 
   it('sin perfil, el primer resultado crea uno y se le puede poner nombre', async () => {
@@ -149,7 +203,7 @@ describe('perfiles', () => {
     store.create({ alias: 'Ana', avatarId: 'owl' });
     expect(JSON.parse(store.exportJson())).toMatchObject({
       app: 'TecloLand',
-      profiles: [{ alias: 'Ana', settings: { schemaVersion: 2, locale: 'es' } }],
+      profiles: [{ alias: 'Ana', settings: { schemaVersion: 3, locale: 'es' } }],
     });
   });
 });

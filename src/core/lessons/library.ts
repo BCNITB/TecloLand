@@ -1,15 +1,20 @@
-import { t } from '../../i18n';
-import { LESSONS } from './catalog';
+import { getLocale, t } from '../../i18n';
+import { lessonsFor } from './catalog';
 import { customLessons } from './custom';
 import type { Lesson } from './types';
 
+/** La ruta en el idioma activo: en Svelte, dentro de `$derived`. */
+export function routeLessons(): readonly Lesson[] {
+  return lessonsFor(getLocale());
+}
+
 /** Las de la ruta y, después, las añadidas desde archivos. */
 export function allLessons(): readonly Lesson[] {
-  return [...LESSONS, ...customLessons.all()];
+  return [...routeLessons(), ...customLessons.all()];
 }
 
 export function findLesson(id: string): Lesson | undefined {
-  return LESSONS.find((lesson) => lesson.id === id) ?? customLessons.find(id);
+  return routeLessons().find((lesson) => lesson.id === id) ?? customLessons.find(id);
 }
 
 export function lessonTitle({ title, titleKey }: Pick<Lesson, 'title' | 'titleKey'>): string {

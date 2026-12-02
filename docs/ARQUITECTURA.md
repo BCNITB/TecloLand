@@ -7,8 +7,9 @@ public/fonts/                         Lexend, OpenDyslexic (woff2 locales)
 src/main.ts, App.svelte               arranque y rutas (hash, hosting estático)
 src/ui/{components,screens,keyboard,theme}/
 src/games/                            BaseScene.ts, loader.ts y una carpeta por juego
-src/core/{lessons,voice,input,storage,settings,rewards}/
-src/data/lessons/*.json               contenido pedagógico
+src/core/{lessons,voice,input,storage,settings,rewards,speedTest}/
+src/data/lessons/<idioma>/*.json      contenido pedagógico (gl, es, ca, eu)
+src/data/speedTests/<idioma>.json     textos de las pruebas de velocidad
 src/data/layouts/es-ES.json           tecla → code, carácter, mano, dedo
 src/i18n/es.json                      textos de usuario
 tests/e2e/, tests/a11y/               Playwright; los unitarios van junto a su módulo
@@ -26,6 +27,7 @@ scripts/                              generación y validación de audios y lecc
 | `core/storage` | Perfiles y progreso, migraciones | `ProfileRepository` |
 | `core/settings` | Ajustes observables y persistentes | `settings.get/set/subscribe` |
 | `core/rewards` | Estrellas y colección | `computeRewards(result)` |
+| `core/speedTest` | Prueba de velocidad: compara (distancia de edición NFC), mide ppm/acierto, reloj y textos | `createSpeedSession`, `compare`, `measure`, `pickSpeedText` |
 | `games` | Vista de una sesión; no puntúa por su cuenta | `GameAdapter { mount, pause, destroy }` |
 
 Flujo: tecla → `input` → `lessons` → evento (`target`, `hit`, `miss`, `done`) → voz + teclado + juego + `aria-live`.
@@ -44,7 +46,7 @@ Los juegos emiten eventos semánticos; la UI los anuncia. Así el equivalente ac
 - **Lector de pantalla:** zona de juego con `role="application"`, limitada y con instrucciones antes de entrar;
   Escape sale. Ajuste «Uso lector de pantalla»: la voz propia calla y anuncia `aria-live`, para no duplicar.
 - **Voz sin autoplay:** se activa tras el primer gesto («Empezar»). Solo voces `localService` para no enviar texto fuera;
-  si no hay audio ni voz local, queda el texto visible y `aria-live`.
+  si no hay audio ni voz local del idioma, queda el texto visible y `aria-live`, y `VoiceHelp` explica una vez cómo instalarla.
 - **Persistencia:** ajustes en localStorage; perfiles y progreso en IndexedDB; si falla, memoria con aviso amable.
 
 ## 4. Modelo de datos

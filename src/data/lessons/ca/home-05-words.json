@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "home-05-words",
+  "order": 5,
+  "stage": "home",
+  "titleKey": "lessons.home05.title",
+  "introKey": "voice.lessons.home05-intro",
+  "newKeys": [],
+  "exercises": [
+    {
+      "id": "e1",
+      "kind": "word",
+      "items": ["sal", "ala", "fada"],
+      "repeat": 1
+    },
+    {
+      "id": "e2",
+      "kind": "word",
+      "items": ["sala", "falda", "falla"],
+      "repeat": 1
+    },
+    {
+      "id": "e3",
+      "kind": "word",
+      "items": ["salsa", "salada"],
+      "repeat": 1
+    }
+  ],
+  "unlock": {
+    "requires": ["home-04-aene"]
+  },
+  "games": ["balloons", "race", "catch", "magicWords"]
+}

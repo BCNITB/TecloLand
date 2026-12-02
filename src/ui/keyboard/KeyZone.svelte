@@ -13,11 +13,22 @@
     onpress: (press: KeyPress) => void;
     /** Escape sale: quien usa la zona decide adónde va el foco. */
     onexit: () => void;
+    /** Falso: el espacio se escribe siempre (pruebas de velocidad). */
+    spaceRepeats?: boolean;
     /** El foco entra en la zona o sale de ella. */
     onactive?: (active: boolean) => void;
     children: Snippet;
   }
-  let { label, help = t('keyboard.zoneHelp'), target, onpress, onexit, onactive, children }: Props = $props();
+  let {
+    label,
+    help = t('keyboard.zoneHelp'),
+    target,
+    spaceRepeats = true,
+    onpress,
+    onexit,
+    onactive,
+    children,
+  }: Props = $props();
 
   const id = $props.id();
   let zone: HTMLElement;
@@ -29,7 +40,7 @@
   onMount(() => {
     const input = createKeyInput(zone, ES_LAYOUT);
     input.subscribe((press) => {
-      if (press.type === 'char' && press.key === ' ' && target !== ' ') void voice.repeat();
+      if (press.type === 'char' && press.key === ' ' && spaceRepeats && target !== ' ') void voice.repeat();
       else onpress(press);
     });
     const onKeydown = (event: KeyboardEvent) => {

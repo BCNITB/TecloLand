@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "top-07-ei",
+  "order": 7,
+  "stage": "top",
+  "titleKey": "lessons.top07.title",
+  "introKey": "voice.lessons.top07-intro",
+  "newKeys": ["e", "i"],
+  "exercises": [
+    {
+      "id": "e1",
+      "kind": "key",
+      "items": ["e"],
+      "repeat": 3
+    },
+    {
+      "id": "e2",
+      "kind": "key",
+      "items": ["i"],
+      "repeat": 3
+    },
+    {
+      "id": "e3",
+      "kind": "key",
+      "items": ["e", "i"],
+      "repeat": 3
+    },
+    {
+      "id": "e4",
+      "kind": "word",
+      "items": ["illa", "gel", "idea"],
+      "repeat": 1
+    }
+  ],
+  "unlock": {
+    "requires": ["home-06-gh"]
+  },
+  "games": ["balloons", "race", "catch", "magicWords"]
+}

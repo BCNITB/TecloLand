@@ -2,6 +2,10 @@ import { expect, test, type Page } from '@playwright/test';
 import es from '../../src/i18n/es.json' with { type: 'json' };
 import { savedText } from '../helpers/saved';
 import { begin, keysOf, typeKeys } from '../helpers/play';
+import { ALL_LOCALES, fakeSpeech } from '../helpers/speech';
+
+// Con voz en los 4 idiomas no sale el aviso de que falta.
+test.beforeEach(({ page }) => fakeSpeech(page, ALL_LOCALES));
 
 const LESSON = 'home-01-fj';
 

@@ -2,8 +2,9 @@
   import { onMount } from 'svelte';
   import type { VoiceChoice } from '../../core/settings/model';
   import { deviceVoices, subscribeDeviceVoices, type DeviceVoice } from '../../core/voice';
-  import { getLocale, t, VOICE_LOCALE } from '../../i18n';
+  import { getLocale, t } from '../../i18n';
   import Select from './Select.svelte';
+  import VoiceSteps from './VoiceSteps.svelte';
   import { byLanguage } from './voiceGroups';
 
   interface Props {
@@ -30,7 +31,7 @@
 
   // Ni elegida ni recomendada: no habla nadie.
   const silent = $derived(
-    (chosen === '' || absent) && voices?.every(({ language }) => language !== VOICE_LOCALE),
+    (chosen === '' || absent) && voices?.every(({ language }) => language !== getLocale()),
   );
 
   onMount(() => {
@@ -48,18 +49,19 @@
     describedby={adviceId}
     onchange={(id) => onchange(id === '' ? null : { id, source: 'system' })}
   />
-  <p id={adviceId}>{t('settings.voiceChoice.advice')}</p>
+  <p class="text" id={adviceId}>{t('settings.voiceChoice.advice')}</p>
   <div role="status">
     {#if silent}
-      <p>{t('voiceTest.noDevice')}</p>
+      <p class="text">{t('voiceTest.noDevice')}</p>
+      <VoiceSteps />
     {:else if voices && absent}
-      <p>{t('settings.voiceChoice.missing')}</p>
+      <p class="text">{t('settings.voiceChoice.missing')}</p>
     {/if}
   </div>
 </div>
 
 <style>
-  p {
+  .text {
     margin: var(--space-2) 0 0;
   }
 </style>

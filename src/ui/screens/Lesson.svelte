@@ -11,7 +11,7 @@
 
   // App vuelve a montar la pantalla al cambiar de lección.
   const lesson = findLesson(parseParam(window.location.hash));
-  const open = lesson !== undefined && isUnlocked(lesson, profiles.progress());
+  const open = lesson !== undefined && isUnlocked(lesson, profiles.progress(), profiles.unlockedAll());
 
   let done = $state.raw<{ result: SessionResult; gain: RewardGain } | null>(null);
   let repeating = $state(false);

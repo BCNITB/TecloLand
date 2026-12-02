@@ -16,7 +16,15 @@ test('los ajustes se cambian con teclado y siguen al recargar', async ({ page })
   await expect(root).toHaveAttribute('data-theme', 'dark');
 
   await page.keyboard.press('Tab'); // tamaño de la letra
-  await page.keyboard.press('ArrowUp'); // da la vuelta hasta la última
+  const scale = page.getByRole('slider', { name: es['settings.textScale'] });
+  await expect(scale).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(scale).toHaveAttribute('aria-valuetext', '105 %');
+  await page.keyboard.press('End');
+  await expect(scale).toHaveAttribute('aria-valuetext', '200 %');
+  await page.keyboard.press('Home');
+  await expect(scale).toHaveAttribute('aria-valuetext', '100 %');
+  await page.keyboard.press('End');
   await page.keyboard.press('Tab'); // tipo de letra
   await page.keyboard.press('ArrowDown');
   const voice = page.getByRole('switch', { name: es['settings.voiceOn'] });
@@ -31,7 +39,7 @@ test('los ajustes se cambian con teclado y siguen al recargar', async ({ page })
   await page.reload();
   await expect(root).toHaveAttribute('data-theme', 'dark');
   await expect(dark).toBeChecked();
-  await expect(page.getByRole('radio', { name: es['settings.textScale.2'], exact: true })).toBeChecked();
+  await expect(scale).toHaveAttribute('aria-valuetext', '200 %');
   await expect(voice).not.toBeChecked();
   const rate = page.getByRole('slider', { name: es['settings.voiceRate'] });
   await expect(rate).toHaveAttribute('aria-valuetext', '90 %');
@@ -86,4 +94,28 @@ test('si el navegador no deja guardar, avisa y sigue funcionando', async ({ page
   await page.getByRole('radio', { name: es['settings.theme.dark'] }).check();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(page.getByText(es['settings.notSaved'])).toBeVisible();
+});
+
+test('al arrastrar el tamaño de la letra, el deslizador sigue al puntero y se aplica al soltar', async ({
+  page,
+}) => {
+  const scale = page.getByRole('slider', { name: es['settings.textScale'] });
+  await scale.scrollIntoViewIfNeeded();
+  const box = await scale.boundingBox();
+  if (!box) throw new Error('sin deslizador');
+  const y = box.y + box.height / 2;
+  await page.mouse.move(box.x + 8, y);
+  await page.mouse.down();
+  const values: number[] = [];
+  for (let x = box.x + 8; x < box.x + box.width; x += 20) {
+    await page.mouse.move(x, y);
+    await page.mouse.move(x, y + 1);
+    values.push(Number(await scale.inputValue()));
+  }
+  const size = () => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+  expect(await size()).toBe(18);
+  await page.mouse.up();
+  await expect.poll(size).toBeGreaterThan(34);
+  expect(values).toEqual([...values].sort((a, b) => a - b));
+  expect(values.at(-1)).toBeGreaterThan(1.9);
 });

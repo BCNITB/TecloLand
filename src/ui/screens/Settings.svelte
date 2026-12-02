@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { routeHref } from '../../core/router/router';
   import { SETTING_OPTIONS, SETTING_RANGES, settings } from '../../core/settings';
+  import type { VoiceChoice } from '../../core/settings/model';
   import { clipMessage, voice } from '../../core/voice';
   import { t } from '../../i18n';
   import Button from '../components/Button.svelte';
@@ -33,15 +34,17 @@
   const themes = $derived(
     SETTING_OPTIONS.theme.map((value) => ({ value, label: t(`settings.theme.${value}`) })),
   );
-  const scales = $derived(
-    SETTING_OPTIONS.textScale.map((value) => ({ value, label: t(`settings.textScale.${value}`) })),
-  );
   const fonts = $derived(
     SETTING_OPTIONS.font.map((value) => ({ value, label: t(`settings.font.${value}`) })),
   );
   const motions = $derived(
     SETTING_OPTIONS.motion.map((value) => ({ value, label: t(`settings.motion.${value}`) })),
   );
+
+  /** Solo cambia la del idioma en uso. */
+  function chooseVoice(choice: VoiceChoice | null) {
+    settings.set({ voices: { ...current.voices, [current.locale]: choice ?? undefined } });
+  }
 
   function reset() {
     settings.reset();
@@ -66,12 +69,16 @@
       value={current.theme}
       onchange={(theme) => settings.set({ theme })}
     />
-    <OptionGroup
-      legend={t('settings.textScale')}
-      options={scales}
+    <RangeField
+      label={t('settings.textScale')}
       value={current.textScale}
+      range={SETTING_RANGES.textScale}
       onchange={(textScale) => settings.set({ textScale })}
-    />
+    >
+      {#snippet preview(scale)}
+        <span class="sample" aria-hidden="true" style:--sample={scale}>{t('app.name')}</span>
+      {/snippet}
+    </RangeField>
     <OptionGroup
       legend={t('settings.font')}
       options={fonts}
@@ -92,7 +99,7 @@
       checked={current.voiceOn}
       onchange={(voiceOn) => settings.set({ voiceOn })}
     />
-    <VoiceField value={current.voice} onchange={(choice) => settings.set({ voice: choice })} />
+    <VoiceField value={current.voices[current.locale] ?? null} onchange={chooseVoice} />
     <RangeField
       label={t('settings.voiceRate')}
       value={current.voiceRate}
@@ -178,6 +185,12 @@
 </ScreenLayout>
 
 <style>
+  /* Como se verá el texto, sin mover el deslizador mientras se arrastra. */
+  .sample {
+    grid-column: 1 / -1;
+    font-size: calc(1rem / var(--text-scale) * var(--sample));
+  }
+
   .row {
     display: flex;
     flex-wrap: wrap;

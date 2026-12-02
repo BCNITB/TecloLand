@@ -1,4 +1,4 @@
-import { t, tIn, VOICE_LOCALE } from '../../i18n';
+import { getLocale, t } from '../../i18n';
 import type { VoiceMessage } from './types';
 
 interface Deps {
@@ -6,13 +6,13 @@ interface Deps {
   say: (message: VoiceMessage) => void;
 }
 
-/** Se llama al empezar y al cambiar de perfil. */
+/** Se llama al empezar y al cambiar de perfil o de idioma: cada idioma tiene su voz. */
 export function createMissingNotice({ isMissing, say }: Deps) {
-  const warned = new Set<string | null>();
+  const warned = new Set<string>();
   return async (profileId: string | null): Promise<void> => {
-    if (!(await isMissing()) || warned.has(profileId)) return;
-    warned.add(profileId);
-    const key = 'settings.voiceChoice.missing';
-    say({ text: t(key), spoken: tIn(VOICE_LOCALE, key), repeatable: false });
+    const id = `${getLocale()}/${profileId}`;
+    if (!(await isMissing()) || warned.has(id)) return;
+    warned.add(id);
+    say({ text: t('settings.voiceChoice.missing'), repeatable: false });
   };
 }

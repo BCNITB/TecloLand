@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "numbers-18-123",
+  "order": 18,
+  "stage": "numbers",
+  "titleKey": "lessons.numbers18.title",
+  "introKey": "voice.lessons.numbers18-intro",
+  "newKeys": ["1", "2", "3"],
+  "exercises": [
+    {
+      "id": "e1",
+      "kind": "key",
+      "items": ["1", "2", "3"],
+      "repeat": 2
+    },
+    {
+      "id": "e2",
+      "kind": "key",
+      "items": ["1", "1", "2", "2", "3", "3"],
+      "repeat": 1
+    },
+    {
+      "id": "e3",
+      "kind": "word",
+      "items": ["12", "31", "23", "321"],
+      "repeat": 1
+    }
+  ],
+  "unlock": {
+    "requires": ["bottom-17-words"]
+  },
+  "games": ["balloons", "race", "catch", "magicWords"]
+}

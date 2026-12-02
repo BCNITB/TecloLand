@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "home-06-gh",
+  "order": 6,
+  "stage": "home",
+  "titleKey": "lessons.home06.title",
+  "introKey": "voice.lessons.home06-intro",
+  "newKeys": ["g", "h"],
+  "exercises": [
+    {
+      "id": "e1",
+      "kind": "key",
+      "items": ["g"],
+      "repeat": 3
+    },
+    {
+      "id": "e2",
+      "kind": "key",
+      "items": ["h"],
+      "repeat": 3
+    },
+    {
+      "id": "e3",
+      "kind": "key",
+      "items": ["g", "h"],
+      "repeat": 3
+    },
+    {
+      "id": "e4",
+      "kind": "word",
+      "items": ["gall", "alga", "gala"],
+      "repeat": 1
+    }
+  ],
+  "unlock": {
+    "requires": ["home-05-words"]
+  },
+  "games": ["balloons", "race", "catch", "magicWords"]
+}

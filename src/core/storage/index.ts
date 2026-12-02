@@ -3,6 +3,7 @@ import { createIdbRepository, DB_NAME } from './repository';
 import { createProfileStore } from './store';
 
 export { AVATARS, MAX_ALIAS, type AvatarId, type Profile, type ProfileLook } from './model';
+export { MIN_BEST_ACCURACY, type SpeedBest } from './speedBests';
 export { summarizeKeys } from './stats';
 export type { ProfilesState } from './store';
 

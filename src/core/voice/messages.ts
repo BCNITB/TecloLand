@@ -1,12 +1,12 @@
 import type { LayoutKey } from '../input';
-import { t, tIn, VOICE_LOCALE } from '../../i18n';
+import { getLocale, t } from '../../i18n';
 import type { ClipId, VoiceKey, VoiceMessage } from './types';
 
 type ClipName<K> = K extends `keys.${infer N}` ? N : never;
 type KeyClip = ClipName<ClipId>;
 
 const letters = [...'abcdefghijklmnñopqrstuvwxyz'];
-const accents = [...'áéíóúü'];
+const accents = [...'áéíóúüàèòï'];
 
 /** Grupos de teclas por su `event.key`, en el orden de la pantalla de pruebas. */
 export const KEY_GROUPS = {
@@ -25,6 +25,7 @@ export const KEY_GROUPS = {
 // prettier-ignore
 const NAMED: Readonly<Record<string, KeyClip>> = {
   ñ: 'enye', á: 'a-tilde', é: 'e-tilde', í: 'i-tilde', ó: 'o-tilde', ú: 'u-tilde', ü: 'u-dieresis',
+  à: 'a-grave', è: 'e-grave', ò: 'o-grave', ï: 'i-dieresis',
   '.': 'period', ',': 'comma', ';': 'semicolon', ':': 'colon', '¿': 'question-open', '?': 'question',
   '¡': 'exclamation-open', '!': 'exclamation', '-': 'hyphen', _: 'underscore', "'": 'apostrophe',
   '"': 'quote', '(': 'paren-open', ')': 'paren-close', '+': 'plus', '*': 'asterisk', '/': 'slash',
@@ -45,7 +46,7 @@ for (const key of 'abcdefghijklmnopqrstuvwxyz0123456789') KEY_CLIPS.set(key, key
 export function clipMessage(...clips: ClipId[]): VoiceMessage {
   return {
     text: clips.map((id) => t(`voice.${id}`)).join(' '),
-    spoken: clips.map((id) => tIn(VOICE_LOCALE, `voice.${id}`)).join(' '),
+    lang: getLocale(), // «repetir» puede llegar tras cambiar de idioma
     clips,
   };
 }

@@ -4,9 +4,6 @@ export type Locale = (typeof LOCALES)[number];
 /** Idioma de los perfiles nuevos y último recurso si falta un texto o el valor guardado no vale. */
 export const DEFAULT_LOCALE: Locale = 'es';
 
-/** Idioma de las lecciones, los audios y la voz recomendada, sea cual sea el de la interfaz. */
-export const VOICE_LOCALE: Locale = 'es';
-
 /** Cada idioma, siempre con su propio nombre. */
 export const LOCALE_NAMES: Readonly<Record<Locale, string>> = {
   gl: 'Galego',

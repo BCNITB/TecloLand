@@ -19,7 +19,8 @@ Sin servidor, sin cuentas, sin analítica, sin CDN (RGPD, menores).
 - `src/games/` escenas Phaser (`shared/GameScene.ts` y piezas comunes; `demo/` las muestra)
 - `src/core/lessons/` motor de lecciones · `src/core/voice/` servicio de voz
 - `src/core/input/` teclado (event.code/event.key, Ñ, acentos)
-- `src/core/storage/` perfiles y progreso · `src/data/lessons/*.json`
+- `src/core/storage/` perfiles y progreso · `src/data/lessons/{gl,es,ca,eu}/*.json` · `src/data/words/{lang}.json`
+- `src/core/speedTest/` pruebas de velocidad (núcleo) · `src/ui/speedTest/` pantalla · `src/data/speedTests/{lang}.json`
 - `src/i18n/` idiomas (`locale.ts`, `t`, `tn`, `setLocale`) · `docs/REVISION_TRADUCCIONES.md` textos por revisar
 - `docs/ESTADO.md` = estado actual del proyecto (LEER PRIMERO)
 
@@ -45,6 +46,7 @@ Sin servidor, sin cuentas, sin analítica, sin CDN (RGPD, menores).
 - Accesibilidad innegociable: operable con teclado, foco visible, `aria-live` para el estado de los juegos,
   contraste 4.5:1, objetivos ≥ 44 px, respeta `prefers-reduced-motion`, sin destellos > 3/s.
 - Tecla objetivo: siempre voz + resaltado en el teclado en pantalla (lecciones) o en el mundo del juego (juegos).
+  Excepción: en las pruebas de velocidad la voz solo da instrucciones y resumen (nada por tecla, sin `aria-live`).
 - Nunca castigos ni pantallas de "fracaso" en la UX infantil.
 
 ## Definición de "hecho" (por tarea)

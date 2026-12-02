@@ -3,9 +3,10 @@
   import { parseParam, parseRoute, subscribeRoute, type Route } from './core/router/router';
   import { profiles } from './core/storage';
   import { attachVoiceControls, noticeMissingVoice, voice } from './core/voice';
-  import { t } from './i18n';
+  import { subscribeLocale, t } from './i18n';
   import NavBar from './ui/components/NavBar.svelte';
   import VoiceCaption from './ui/components/VoiceCaption.svelte';
+  import VoiceHelp from './ui/components/VoiceHelp.svelte';
   import { SCREENS } from './ui/screens';
 
   let route = $state<Route>(parseRoute(window.location.hash));
@@ -31,7 +32,8 @@
   onMount(() => {
     const check = () => void noticeMissingVoice(profiles.get().active?.id ?? null);
     check();
-    return profiles.subscribe(check);
+    const stops = [profiles.subscribe(check), subscribeLocale(check)];
+    return () => stops.forEach((stop) => stop());
   });
 
   onMount(() =>
@@ -55,6 +57,7 @@
   {/key}
 </main>
 <VoiceCaption />
+<VoiceHelp {route} />
 
 <style>
   /* Entrada suave; sin cambiar la opacidad, el texto se lee desde el primer momento. */

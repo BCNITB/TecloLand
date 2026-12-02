@@ -18,7 +18,9 @@
   const game = findGame(gameId);
   const lesson = findLesson(lessonId);
   const playable =
-    game && lesson?.games.includes(game) && isUnlocked(lesson, profiles.progress()) ? { game, lesson } : null;
+    game && lesson?.games.includes(game) && isUnlocked(lesson, profiles.progress(), profiles.unlockedAll())
+      ? { game, lesson }
+      : null;
   const back = $derived({ href: routeHref('games'), label: t('game.back') });
 
   // Jugar no da por terminada la lección: eso lo hace la lección.

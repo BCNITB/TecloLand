@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "home-03-sl",
+  "order": 3,
+  "stage": "home",
+  "titleKey": "lessons.home03.title",
+  "introKey": "voice.lessons.home03-intro",
+  "newKeys": ["s", "l"],
+  "exercises": [
+    {
+      "id": "e1",
+      "kind": "key",
+      "items": ["s"],
+      "repeat": 3
+    },
+    {
+      "id": "e2",
+      "kind": "key",
+      "items": ["l"],
+      "repeat": 3
+    },
+    {
+      "id": "e3",
+      "kind": "key",
+      "items": ["s", "l"],
+      "repeat": 4
+    },
+    {
+      "id": "e4",
+      "kind": "key",
+      "items": ["f", "s", "j", "l"],
+      "repeat": 2
+    }
+  ],
+  "unlock": {
+    "requires": ["home-02-dk"]
+  },
+  "games": ["balloons", "race", "catch"]
+}

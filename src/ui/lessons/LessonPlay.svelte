@@ -18,7 +18,7 @@
     voice,
     type VoicePriority,
   } from '../../core/voice';
-  import { t, VOICE_LOCALE } from '../../i18n';
+  import { t } from '../../i18n';
   import type { Mood } from '../art/face';
   import Card from '../components/Card.svelte';
   import KeyZone from '../keyboard/KeyZone.svelte';
@@ -67,8 +67,8 @@
   // svelte-ignore state_referenced_locally
   const session = createSession(lesson);
 
-  // Las de la ruta están en castellano; de las añadidas no se sabe.
-  const lang = $derived(lesson.stage === 'custom' ? undefined : VOICE_LOCALE);
+  // El de la sesión en curso, aunque cambie el de la interfaz; de las añadidas no se sabe.
+  const { lang } = session;
 
   let zone = $state<KeyZone>();
   let controls = $state<LessonControls>();

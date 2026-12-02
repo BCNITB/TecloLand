@@ -3,7 +3,9 @@ import { expect, test, type Page } from '@playwright/test';
 import { ROUTES, routeHref, type Route } from '../../src/core/router/router';
 import type { SettingsPatch } from '../../src/core/settings/model';
 import es from '../../src/i18n/es.json' with { type: 'json' };
+import { LOCALES } from '../../src/i18n/locale';
 import { begin, keysOf, openAllLessons, typeKeys } from '../helpers/play';
+import { fakeSpeech } from '../helpers/speech';
 
 const VARIANTS: Record<string, SettingsPatch> = {
   claro: { theme: 'light' },
@@ -17,7 +19,7 @@ async function open(page: Page, route: Route, settings: SettingsPatch) {
     (value) => {
       localStorage.setItem('tecloland.settings', value);
     },
-    JSON.stringify({ locale: 'es', ...settings }),
+    JSON.stringify({ locale: 'es', voiceNotices: LOCALES, ...settings }),
   );
   await page.goto(`/${routeHref(route)}`);
   await expect(page.locator('main h1')).toBeVisible();
@@ -54,6 +56,18 @@ for (const [name, settings] of Object.entries(VARIANTS)) {
       await expectNoViolations(page, settings);
     });
   }
+
+  test(`axe sin errores: aviso de que falta la voz, a 320 px, ${name}`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await fakeSpeech(page, []);
+    await open(page, 'home', { ...settings, voiceNotices: [] });
+    const dialog = page.getByRole('dialog', { name: es['voiceHelp.title'] });
+    await expect(dialog).toBeVisible();
+    await expectNoViolations(page, settings);
+    expect(await dialog.evaluate((box) => box.scrollWidth - box.clientWidth)).toBeLessThanOrEqual(0);
+    await dialog.getByRole('button', { name: es['voiceHelp.skip'] }).click();
+    await expect(dialog).toBeHidden();
+  });
 
   test(`axe sin errores: lección en marcha y terminada, ${name}`, async ({ page }) => {
     await startLesson(page, settings);

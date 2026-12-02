@@ -1,3 +1,4 @@
+import type { Locale } from '../../i18n';
 import type { KeyPress, Unsubscribe } from '../input/types';
 import { createMetrics } from './metrics';
 import type { Lesson, SessionEvent, SessionResult, SessionTarget } from './types';
@@ -7,6 +8,8 @@ export interface Session {
   readonly target: SessionTarget | null;
   /** La tecla de ahora y las siguientes, como mucho `count`. */
   upcoming(count: number): readonly SessionTarget[];
+  /** Idioma de las palabras, si se sabe. */
+  readonly lang?: Locale;
   /** Teclas de toda la lección. */
   readonly total: number;
   /** `null` si la pulsación no cuenta. */
@@ -46,6 +49,7 @@ export function createSession(lesson: Lesson, now: () => number = () => performa
       return targets[index] ?? null;
     },
     upcoming: (count) => targets.slice(index, index + count),
+    lang: lesson.lang,
     total: targets.length,
     press({ type, key }) {
       const target = targets[index];

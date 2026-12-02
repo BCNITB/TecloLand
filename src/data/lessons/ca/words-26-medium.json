@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "words-26-medium",
+  "order": 26,
+  "stage": "words",
+  "titleKey": "lessons.words26.title",
+  "introKey": "voice.lessons.words26-intro",
+  "newKeys": [],
+  "exercises": [
+    {
+      "id": "e1",
+      "kind": "word",
+      "items": ["motxilla", "finestra", "planeta"],
+      "repeat": 1
+    },
+    {
+      "id": "e2",
+      "kind": "word",
+      "items": ["elefant", "bolet"],
+      "repeat": 1
+    },
+    {
+      "id": "e3",
+      "kind": "word",
+      "items": ["muntanya", "cargol", "guineu"],
+      "repeat": 1
+    }
+  ],
+  "unlock": {
+    "requires": ["words-25-short"]
+  },
+  "games": ["balloons", "race", "catch", "magicWords"]
+}

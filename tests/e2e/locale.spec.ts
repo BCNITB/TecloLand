@@ -3,9 +3,13 @@ import es from '../../src/i18n/es.json' with { type: 'json' };
 import eu from '../../src/i18n/eu.json' with { type: 'json' };
 import gl from '../../src/i18n/gl.json' with { type: 'json' };
 import { begin } from '../helpers/play';
+import { ALL_LOCALES, fakeSpeech } from '../helpers/speech';
 
 // Como la primera vez: sin el idioma que pone la configuración de las pruebas.
 test.use({ storageState: { cookies: [], origins: [] } });
+
+// Con voz en los 4 idiomas no sale el aviso de que falta.
+test.beforeEach(({ page }) => fakeSpeech(page, ALL_LOCALES));
 
 const root = (page: Page) => expect(page.locator('html'));
 
@@ -89,4 +93,23 @@ test('con datos de la versión anterior sigue en castellano y con su progreso', 
   await page.goto('/#/lessons');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(gl['lessons.title']);
   await expect(page.getByText(gl['lessons.completed'])).toHaveCount(0);
+});
+
+test('las lecciones van en el idioma elegido, con su título', async ({ page }) => {
+  await page.goto('/#/profile');
+  await page.getByRole('button', { name: es['profile.new'] }).click();
+  await page.getByRole('radio', { name: 'Euskara' }).check();
+  await page.getByRole('button', { name: es['profile.save'] }).click();
+  await root(page).toHaveAttribute('lang', 'eu');
+  await page.getByRole('button', { name: eu['profile.unlock.button'] }).click();
+  await page.getByRole('dialog').getByRole('button', { name: eu['profile.unlock.confirm'] }).click();
+  await expect(page.getByTestId('unlock-status')).toHaveText(eu['profile.unlock.done']);
+
+  await page.goto('/#/games');
+  expect(await page.getByRole('combobox').locator('option').count()).toBeGreaterThan(25);
+  await page.goto('/#/lesson/home-05-words');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(eu['lessons.home05.title']);
+  await page.getByRole('button', { name: eu['lesson.start'] }).click();
+  await expect(page.getByTestId('lesson-item')).toHaveAttribute('lang', 'eu');
+  await expect(page.getByTestId('lesson-item')).toHaveText('jaka');
 });

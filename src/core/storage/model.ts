@@ -13,6 +13,7 @@ import {
   type RewardGain,
   type Rewards,
 } from '../rewards/rewards';
+import { parseSpeedBests, type SpeedBests } from './speedBests';
 
 /** El primero es el de quien no elige. El dibujo elegido es también la mascota guía. */
 // prettier-ignore
@@ -33,6 +34,10 @@ export interface Profile {
   readonly progress: Readonly<Partial<Record<Locale, ProgressMap>>>;
   readonly keyStats: Readonly<Record<string, KeyStat>>;
   readonly rewards: Rewards;
+  /** Todas las lecciones abiertas, en todos los idiomas. */
+  readonly unlockedAll: boolean;
+  /** Mejor prueba de velocidad por idioma. */
+  readonly speedBests: SpeedBests;
 }
 
 export type ProfileLook = Pick<Profile, 'alias' | 'avatarId'>;
@@ -53,6 +58,8 @@ export function newProfile(look: ProfileLook, now: Date): Profile {
     progress: {},
     keyStats: {},
     rewards: NO_REWARDS,
+    unlockedAll: false,
+    speedBests: {},
   };
 }
 
@@ -173,5 +180,7 @@ export function parseProfile(value: unknown): Profile | null {
       creatures: inAlbum(album),
       games: parseGames(rewards.games),
     },
+    unlockedAll: raw.unlockedAll === true,
+    speedBests: parseSpeedBests(raw.speedBests),
   };
 }

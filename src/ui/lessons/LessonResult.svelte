@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { LESSONS, nextLesson, type SessionResult } from '../../core/lessons';
+  import { nextLesson, routeLessons, type SessionResult } from '../../core/lessons';
   import type { RewardGain } from '../../core/rewards/rewards';
   import type { GameId } from '../../games/loader';
   import type { Podium } from '../../games/race/model';
@@ -26,9 +26,10 @@
   }
   let { result, gain, onrepeat, game }: Props = $props();
 
-  const next = $derived(game ? undefined : nextLesson(LESSONS, profiles.progress()));
+  const route = $derived(routeLessons());
+  const next = $derived(game ? undefined : nextLesson(route, profiles.progress(), profiles.unlockedAll()));
   /** Se ha completado la ruta: gran celebración. */
-  const finished = $derived(next === null && LESSONS.some(({ id }) => id === result.lessonId));
+  const finished = $derived(next === null && route.some(({ id }) => id === result.lessonId));
   let heading: HTMLElement;
 
   onMount(() => {

@@ -10,7 +10,7 @@ export interface SettingsStore {
   set(patch: SettingsPatch): void;
   /** Los de otro perfil, tal cual. */
   replace(next: Settings): void;
-  /** Valores iniciales, salvo el idioma: cambiarlo de golpe desorienta. */
+  /** Valores iniciales, salvo el idioma (cambiarlo de golpe desorienta) y los avisos ya vistos. */
   reset(): void;
   /** Falso si el navegador no deja guardar: los ajustes duran solo esta visita. */
   isPersistent(): boolean;
@@ -54,7 +54,10 @@ export function createSettingsStore(storage: SettingsStorage | null): SettingsSt
     get: () => current,
     set: (patch) => update(parseSettings({ ...current, ...patch })),
     replace: update,
-    reset: () => update({ ...DEFAULT_SETTINGS, locale: current.locale }),
+    reset: () => {
+      const { locale, voiceNotices } = current;
+      update({ ...DEFAULT_SETTINGS, locale, voiceNotices });
+    },
     isPersistent: () => persistent,
     subscribe(fn) {
       listeners.add(fn);

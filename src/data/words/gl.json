@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "lang": "gl",
+  "words": [
+    { "word": "oso", "creature": "bear" },
+    { "word": "gato", "creature": "cat" },
+    { "word": "can", "creature": "dog" },
+    { "word": "raposo", "creature": "fox" },
+    { "word": "león", "creature": "lion" },
+    { "word": "tigre", "creature": "tiger" },
+    { "word": "cabalo", "creature": "horse" },
+    { "word": "vaca", "creature": "cow" },
+    { "word": "xirafa", "creature": "giraffe" },
+    { "word": "elefante", "creature": "elephant" },
+    { "word": "hipopótamo", "creature": "hippo" },
+    { "word": "tartaruga", "creature": "turtle" },
+    { "word": "caracol", "creature": "snail" },
+    { "word": "bufo", "creature": "owl" },
+    { "word": "pingüín", "creature": "penguin" },
+    { "word": "morcego", "creature": "bat" },
+    { "word": "balea", "creature": "whale" },
+    { "word": "baleas", "creature": "whale" },
+    { "word": "dinosauro", "creature": "dinosaur" },
+    { "word": "dragón", "creature": "dragon" },
+    { "word": "fada", "creature": "fairy" },
+    { "word": "sol", "creature": "sun" },
+    { "word": "lúa", "creature": "moon" },
+    { "word": "estrela", "creature": "star" },
+    { "word": "nube", "creature": "cloud" },
+    { "word": "amorodo", "creature": "strawberry" },
+    { "word": "mazá", "creature": "apple" }
+  ]
+}

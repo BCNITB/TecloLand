@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "words-25-short",
+  "order": 25,
+  "stage": "words",
+  "titleKey": "lessons.words25.title",
+  "introKey": "voice.lessons.words25-intro",
+  "newKeys": [],
+  "exercises": [
+    {
+      "id": "e1",
+      "kind": "word",
+      "items": ["sol", "pan", "mesa", "vaca"],
+      "repeat": 1
+    },
+    {
+      "id": "e2",
+      "kind": "word",
+      "items": ["bufo", "leite", "man"],
+      "repeat": 1
+    },
+    {
+      "id": "e3",
+      "kind": "word",
+      "items": ["amigo", "piña", "chave"],
+      "repeat": 1
+    }
+  ],
+  "unlock": {
+    "requires": ["caps-24-mix"]
+  },
+  "games": ["balloons", "race", "catch", "magicWords"]
+}

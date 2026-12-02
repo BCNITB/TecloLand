@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import { ROUTES, routeHref } from '../../src/core/router/router';
 import type { SettingsPatch } from '../../src/core/settings/model';
+import { LOCALES } from '../../src/i18n/locale';
 import { begin } from './play';
 
 const visit = (hash: string) => async (page: Page) => {
@@ -33,7 +34,7 @@ export async function useSettings(page: Page, settings: SettingsPatch) {
     (value) => {
       localStorage.setItem('tecloland.settings', value);
     },
-    JSON.stringify({ locale: 'es', ...settings }),
+    JSON.stringify({ locale: 'es', voiceNotices: LOCALES, ...settings }),
   );
 }
 

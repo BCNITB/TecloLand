@@ -31,6 +31,8 @@ export interface GameLook {
   palette: GamePalette;
   highContrast: boolean;
   objectScale: number;
+  /** Aro alrededor del globo que toca. */
+  targetRing: boolean;
   /** Coche elegido para Carrera. */
   car: CarId;
   /** Escenario elegido para Lluvia mágica. */

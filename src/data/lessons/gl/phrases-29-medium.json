@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "phrases-29-medium",
+  "order": 29,
+  "stage": "phrases",
+  "titleKey": "lessons.phrases29.title",
+  "introKey": "voice.lessons.phrases29-intro",
+  "newKeys": [],
+  "exercises": [
+    {
+      "id": "e1",
+      "kind": "phrase",
+      "items": ["Hoxe leo un conto.", "O meu can salta moito."],
+      "repeat": 1
+    },
+    {
+      "id": "e2",
+      "kind": "phrase",
+      "items": ["Merendo pan, queixo e mel."],
+      "repeat": 1
+    },
+    {
+      "id": "e3",
+      "kind": "phrase",
+      "items": ["O tren chega ás 9."],
+      "repeat": 1
+    }
+  ],
+  "unlock": {
+    "requires": ["phrases-28-short"]
+  },
+  "games": ["balloons", "race", "catch", "magicWords"]
+}

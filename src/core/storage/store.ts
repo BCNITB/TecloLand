@@ -3,6 +3,7 @@ import type { Unsubscribe } from '../input/types';
 import type { ProgressMap, SessionResult } from '../lessons';
 import type { CreatureId } from '../rewards/creatures';
 import type { RewardGain } from '../rewards/rewards';
+import type { SpeedMetrics } from '../speedTest';
 import {
   applyPlay,
   AVATARS,
@@ -15,6 +16,7 @@ import {
 import type { Settings } from '../settings/model';
 import { createSettingsStore, type SettingsStore } from '../settings/store';
 import { createProfileSettings } from './profileSettings';
+import { betterSpeed } from './speedBests';
 import type { ProfileRepository, StoredProfiles } from './repository';
 
 export interface ProfilesState {
@@ -29,12 +31,17 @@ export interface ProfileStore {
   get(): ProfilesState;
   /** Del perfil activo y en su idioma. */
   progress(): ProgressMap;
+  /** Si el perfil activo tiene abiertas todas las lecciones. */
+  unlockedAll(): boolean;
   /** El perfil nuevo pasa a ser el activo. */
   create(look: ProfileLook, locale?: Locale): Profile;
   edit(id: string, look: ProfileLook): void;
+  setUnlockedAll(id: string, unlockedAll: boolean): void;
   select(id: string): void;
   /** Sin perfil, crea uno sin nombre: nadie pierde lo que ha hecho. */
   record(result: SessionResult, source: PlaySource, made?: readonly CreatureId[]): RewardGain;
+  /** Guarda la prueba de velocidad si es la mejor del idioma (sin estrellas); `true` si lo es. */
+  recordSpeed(result: SpeedMetrics, locale: Locale): boolean;
   /** Falso si no se pudo borrar lo guardado; entonces no cambia nada. */
   remove(id: string): Promise<boolean>;
   clear(): Promise<boolean>;
@@ -149,11 +156,18 @@ export function createProfileStore(repository: ProfileRepository, options: Optio
     },
     get: state,
     progress: () => state().active?.progress[settings.get().locale] ?? {},
+    unlockedAll: () => state().active?.unlockedAll ?? false,
     create,
     edit(id, look) {
       const profile = profiles.find((item) => item.id === id);
       if (!profile) return;
       put({ ...profile, alias: cleanAlias(look.alias), avatarId: look.avatarId });
+      notify();
+    },
+    setUnlockedAll(id, unlockedAll) {
+      const profile = profiles.find((item) => item.id === id);
+      if (!profile) return;
+      put({ ...profile, unlockedAll });
       notify();
     },
     select(id) {
@@ -167,6 +181,14 @@ export function createProfileStore(repository: ProfileRepository, options: Optio
       put(profile);
       notify();
       return gain;
+    },
+    recordSpeed(result, locale) {
+      const before = state().active ?? create({ alias: '', avatarId: AVATARS[0] });
+      const best = betterSpeed(before.speedBests[locale], result, now());
+      if (!best) return false;
+      put({ ...before, speedBests: { ...before.speedBests, [locale]: best } });
+      notify();
+      return true;
     },
     remove: (id) =>
       wipe(

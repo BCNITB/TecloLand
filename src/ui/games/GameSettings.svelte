@@ -28,6 +28,11 @@
   onchange={(ageLevel) => settings.set({ ageLevel })}
 />
 <Toggle
+  label={t('settings.targetRing')}
+  checked={current.targetRing}
+  onchange={(targetRing) => settings.set({ targetRing })}
+/>
+<Toggle
   label={t('settings.gameKeyboardHelp')}
   checked={current.gameKeyboardHelp}
   onchange={(gameKeyboardHelp) => settings.set({ gameKeyboardHelp })}

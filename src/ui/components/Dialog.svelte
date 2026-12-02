@@ -16,13 +16,19 @@
     if (open && !dialog.open) dialog.showModal();
     else if (!open && dialog.open) dialog.close();
   });
+
+  // `close` llega tarde: puede haberse vuelto a abrir. Por eso Escape se atiende ya en `cancel`.
+  function onclose() {
+    if (!dialog.open) open = false;
+  }
 </script>
 
 <dialog
   bind:this={dialog}
   aria-labelledby="{id}-title"
   aria-describedby="{id}-text"
-  onclose={() => (open = false)}
+  oncancel={() => (open = false)}
+  {onclose}
 >
   <h2 id="{id}-title">{title}</h2>
   <div id="{id}-text">{@render children()}</div>
